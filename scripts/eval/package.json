@@ -2,7 +2,7 @@
   "name": "everlast-retrieval-eval",
   "private": true,
   "type": "module",
-  "description": "Prüft und misst Gemini File Search gegen die echte API. Läuft nicht in scripts/check.sh.",
+  "description": "Prüft und misst Gemini File Search gegen die echte API. scripts/check.sh prüft nur die Typen, die Messung läuft dort nicht.",
   "engines": {
     "node": ">=22.18"
   },

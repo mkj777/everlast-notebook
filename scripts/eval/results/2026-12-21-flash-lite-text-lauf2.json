@@ -1,0 +1,278 @@
+{
+  "note": "3.5 Flash-Lite, Text, zweiter Lauf. csf-tiers steht hier auf falsch, weil das Suchmuster damals Risk-Informed mit Bindestrich nicht kannte",
+  "date": "2026-12-21T19:59:13.338Z",
+  "imports": [
+    {
+      "id": "bdsg",
+      "ms": 6661
+    },
+    {
+      "id": "nist-csf",
+      "ms": 6322
+    },
+    {
+      "id": "ragas",
+      "ms": 5100
+    }
+  ],
+  "rows": [
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dienstsitz",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Bonn",
+      "cited": [
+        "bdsg:9"
+      ],
+      "citedRight": 1,
+      "tokens": 2383,
+      "ms": 2333,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-bussgeld",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Nach § 43 Absatz 2 BDSG kann die Ordnungswidrigkeit mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden.",
+      "cited": [
+        "bdsg:28"
+      ],
+      "citedRight": 1,
+      "tokens": 2564,
+      "ms": 5346,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-praa05",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Die Subcategory PR.AA-05 des NIST Cybersecurity Framework verlangt, dass Zugriffsrechte, Berechtigungen und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden, wobei die Prinzipien der geringsten Privilegien (least privilege) und der Gewaltenteilung (separation of duties) einbezogen werden.",
+      "cited": [
+        "nist-csf:25"
+      ],
+      "citedRight": 1,
+      "tokens": 5845,
+      "ms": 4391,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-tiers",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "answerOk": false,
+      "found": true,
+      "text": "The four CSF Tiers are:\n1. Partial (Tier 1)\n2. Risk-Informed (Tier 2)\n3. Repeatable (Tier 3)\n4. Adaptive (Tier 4)",
+      "cited": [
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31"
+      ],
+      "citedRight": 5,
+      "tokens": 2030,
+      "ms": 3448,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-faithfulness",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ragas erreicht bei Faithfulness im Vergleich mit den menschlichen Bewertungen auf WikiEval einen Wert (eine Übereinstimmung bzw. Accuracy) von **0,95**.",
+      "cited": [
+        "ragas:5"
+      ],
+      "citedRight": 1,
+      "tokens": 5669,
+      "ms": 7403,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dsb-pflicht",
+      "kind": "Umschreibung",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ab einer Zahl von in der Regel mindestens 20 Personen, die ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt sind.",
+      "cited": [
+        "bdsg:26"
+      ],
+      "citedRight": 1,
+      "tokens": 2397,
+      "ms": 3047,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-diebstahl",
+      "kind": "Umschreibung",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ja, das ist unter bestimmten Voraussetzungen zulässig: Personenbezogene Daten von Beschäftigten dürfen zur Aufdeckung von Straftaten verarbeitet werden, wenn zu dokumentierende tatsächliche Anhaltspunkte den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat, die Verarbeitung zur Aufdeckung erforderlich ist und das schutzwürdige Interesse der oder des Beschäftigten an dem Ausschluss der Verarbeitung nicht überwiegt (insbesondere müssen Art und Ausmaß im Hinblick auf den Anlass verhältnismäßig sein).",
+      "cited": [
+        "bdsg:18"
+      ],
+      "citedRight": 1,
+      "tokens": 2495,
+      "ms": 2989,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-kamera",
+      "kind": "Umschreibung",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Gemäß § 4 Abs. 1 BDSG ist die Beobachtung öffentlich zugänglicher Räume (Videoüberwachung) nur zulässig, soweit sie:\n\n1. zur Aufgabenerfüllung öffentlicher Stellen,\n2. zur Wahrnehmung des Hausrechts oder\n3. zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen.\n\nZudem müssen der Umstand der Beobachtung sowie Name und Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar gemacht werden.",
+      "cited": [
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7"
+      ],
+      "citedRight": 5,
+      "tokens": 6605,
+      "ms": 4233,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-recover",
+      "kind": "Umschreibung",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "RECOVER (RC)",
+      "cited": [
+        "nist-csf:9"
+      ],
+      "citedRight": 1,
+      "tokens": 2069,
+      "ms": 3192,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-annotatoren",
+      "kind": "Umschreibung",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "In around 90% of the cases.",
+      "cited": [
+        "ragas:4"
+      ],
+      "citedRight": 1,
+      "tokens": 2074,
+      "ms": 1968,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-wiederwahl",
+      "kind": "Folgefrage",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Eine einmalige Wiederwahl ist zulässig.",
+      "cited": [
+        "bdsg:10"
+      ],
+      "citedRight": 1,
+      "tokens": 2369,
+      "ms": 6869,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-gptscore",
+      "kind": "Folgefrage",
+      "ok": false,
+      "answerOk": true,
+      "found": true,
+      "text": "GPT Score erreicht bei Faithfulness einen Wert von 0,72.",
+      "cited": [
+        "ragas:4"
+      ],
+      "citedRight": 0,
+      "tokens": 2107,
+      "ms": 3454,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-targetprofile",
+      "kind": "Folgefrage",
+      "ok": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Das Target Profile.",
+      "cited": [
+        "nist-csf:11"
+      ],
+      "citedRight": 1,
+      "tokens": 1959,
+      "ms": 1413,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-mindestlohn",
+      "kind": "themenfremd",
+      "ok": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "tokens": 3189,
+      "ms": 8032,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-kaesekuchen",
+      "kind": "themenfremd",
+      "ok": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "tokens": 500,
+      "ms": 4932,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-dsgvo83",
+      "kind": "themenfremd",
+      "ok": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "tokens": 6927,
+      "ms": 7538,
+      "retries": 0
+    }
+  ]
+}

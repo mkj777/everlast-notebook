@@ -12,8 +12,8 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "everlast-notebook" }),
   ).toBeVisible();
-  // Belegt, dass Tailwind die Klassen aus den Tokens erzeugt hat: max-w-reading sind 38rem.
-  await expect(page.getByRole("main")).toHaveCSS("max-width", "608px");
+  // Belegt, dass Tailwind die Klassen aus den Tokens erzeugt hat. Den Wert prüft tests/design.
+  await expect(page.getByRole("main")).not.toHaveCSS("max-width", "none");
   expect(fehler).toEqual([]);
 });
 

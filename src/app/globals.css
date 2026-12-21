@@ -177,6 +177,12 @@
     @apply relative bg-canvas font-sans text-body text-ink;
   }
 
+  /* Der Browser malt <mark> gelb. Bei uns kommt der Strich aus `bg-marker`. */
+  mark {
+    background-color: transparent;
+    color: inherit;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;

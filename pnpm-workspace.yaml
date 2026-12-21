@@ -1,0 +1,4 @@
+# Install-Skripte von Abhängigkeiten laufen nur, wenn sie hier erlaubt sind.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* iOS 26: Nur so decken die Backdrops von Base UI den ganzen Bildschirm ab. */
+body {
+  position: relative;
+}

@@ -4,7 +4,14 @@ import { loadApiKey } from "./key.ts";
 export type Mode = "text" | "json";
 export type Turn = { role: "user" | "model"; text: string };
 export type Citation = { sourceId: string; page: number | null; text: string };
-export type Answer = { found: boolean; text: string; citations: Citation[]; tokens: number; ms: number; retries: number };
+export type Answer = {
+  found: boolean;
+  text: string;
+  citations: Citation[];
+  tokens: number;
+  ms: number;
+  retries: number;
+};
 
 export const ai = new GoogleGenAI({ apiKey: loadApiKey() });
 
@@ -28,7 +35,12 @@ export const limits = new Set<string>();
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Lädt ein PDF in den Store und wartet, bis es durchsuchbar ist. */
-export async function importPdf(store: string, sourceId: string, file: string, chunkTokens?: number) {
+export async function importPdf(
+  store: string,
+  sourceId: string,
+  file: string,
+  chunkTokens?: number,
+) {
   const start = Date.now();
   let op = await ai.fileSearchStores.uploadToFileSearchStore({
     file,
@@ -38,16 +50,23 @@ export async function importPdf(store: string, sourceId: string, file: string, c
       mimeType: "application/pdf",
       customMetadata: [{ key: "source_id", stringValue: sourceId }],
       ...(chunkTokens && {
-        chunkingConfig: { whiteSpaceConfig: { maxTokensPerChunk: chunkTokens, maxOverlapTokens: Math.round(chunkTokens / 10) } },
+        chunkingConfig: {
+          whiteSpaceConfig: {
+            maxTokensPerChunk: chunkTokens,
+            maxOverlapTokens: Math.round(chunkTokens / 10),
+          },
+        },
       }),
     },
   });
   while (!op.done) {
-    if (Date.now() - start > 280_000) throw new Error(`Import von ${sourceId} dauert länger als 280 s`);
+    if (Date.now() - start > 280_000)
+      throw new Error(`Import von ${sourceId} dauert länger als 280 s`);
     await sleep(1000);
     op = await ai.operations.get({ operation: op });
   }
-  if (op.error) throw new Error(`Import von ${sourceId}: ${JSON.stringify(op.error)}`);
+  if (op.error)
+    throw new Error(`Import von ${sourceId}: ${JSON.stringify(op.error)}`);
   return { document: op.response!.documentName!, ms: Date.now() - start };
 }
 
@@ -61,7 +80,9 @@ async function pace(model: string) {
 }
 
 /** Wiederholt bei Minutenlimit, Zeitüberschreitung und Serverfehlern. Ein erschöpftes Tageslimit bricht sofort ab. */
-async function withRetry<T>(call: () => Promise<T>): Promise<{ value: T; retries: number }> {
+async function withRetry<T>(
+  call: () => Promise<T>,
+): Promise<{ value: T; retries: number }> {
   for (let retries = 0; ; retries++) {
     try {
       return { value: await call(), retries };
@@ -70,36 +91,61 @@ async function withRetry<T>(call: () => Promise<T>): Promise<{ value: T; retries
       const message = String((error as Error).message);
       if (status === 429) limits.add(message.replace(/ Please retry.*/s, ""));
       const timeout = /timed? ?out/i.test(message);
-      const transient = status === 429 ? !/per ?day/i.test(message) : timeout || (status !== undefined && status >= 500);
+      const transient =
+        status === 429
+          ? !/per ?day/i.test(message)
+          : timeout || (status !== undefined && status >= 500);
       if (!transient || retries === 3) throw error;
-      const seconds = Number(/retry in ([\d.]+)s/i.exec(message)?.[1] ?? 5 * 2 ** retries);
+      const seconds = Number(
+        /retry in ([\d.]+)s/i.exec(message)?.[1] ?? 5 * 2 ** retries,
+      );
       await sleep(Math.min(seconds + 1, 60) * 1000);
     }
   }
 }
 
-export async function ask(store: string, model: string, mode: Mode, question: string, history: Turn[] = []): Promise<Answer> {
+export async function ask(
+  store: string,
+  model: string,
+  mode: Mode,
+  question: string,
+  history: Turn[] = [],
+): Promise<Answer> {
   await pace(model);
   const start = Date.now();
   const { value: result, retries } = await withRetry(() =>
-    ai.interactions.create({
-      model,
-      store: false,
-      system_instruction: SYSTEM[mode],
-      input: [...history, { role: "user" as const, text: question }].map((turn) => ({
-        type: turn.role === "user" ? ("user_input" as const) : ("model_output" as const),
-        content: [{ type: "text" as const, text: turn.text }],
-      })),
-      tools: [{ type: "file_search", file_search_store_names: [store] }],
-      generation_config: { thinking_level: "low" },
-      ...(mode === "json" && {
-        response_format: { type: "text" as const, mime_type: "application/json" as const, schema: SCHEMA },
-      }),
-    }, { timeout: 45_000, maxRetries: 0 }),
+    ai.interactions.create(
+      {
+        model,
+        store: false,
+        system_instruction: SYSTEM[mode],
+        input: [...history, { role: "user" as const, text: question }].map(
+          (turn) => ({
+            type:
+              turn.role === "user"
+                ? ("user_input" as const)
+                : ("model_output" as const),
+            content: [{ type: "text" as const, text: turn.text }],
+          }),
+        ),
+        tools: [{ type: "file_search", file_search_store_names: [store] }],
+        generation_config: { thinking_level: "low" },
+        ...(mode === "json" && {
+          response_format: {
+            type: "text" as const,
+            mime_type: "application/json" as const,
+            schema: SCHEMA,
+          },
+        }),
+      },
+      { timeout: 45_000, maxRetries: 0 },
+    ),
   );
 
   const blocks = (result.steps ?? [])
-    .flatMap((step) => (step.type === "model_output" ? (step.content ?? []) : []))
+    .flatMap((step) =>
+      step.type === "model_output" ? (step.content ?? []) : [],
+    )
     .filter((block) => block.type === "text");
   const raw = blocks.map((block) => block.text).join("");
   const citations = blocks

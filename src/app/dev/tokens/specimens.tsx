@@ -128,7 +128,7 @@ function textStyle(name: string): CSSProperties {
     fontSize: `var(${name})`,
     lineHeight: `var(${name}--line-height)`,
     letterSpacing: `var(${name}--letter-spacing, normal)`,
-    fontWeight: `var(${name}--font-weight, 400)`,
+    fontWeight: `var(${name}--font-weight, var(--font-weight-normal))`,
   };
 }
 

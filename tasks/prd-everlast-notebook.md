@@ -11,11 +11,11 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 | Bereich | Wahl |
 | --- | --- |
 | Sprache, Framework | TypeScript, Next.js (App Router). Die Fachlogik ist weitgehend reines TypeScript |
-| Architektur | Domain-Driven Design: Fachbereiche mit einer Fachschicht ohne Framework-Imports, Ports zu Supabase und Mistral |
+| Architektur | Domain-Driven Design: Fachbereiche mit einer Fachschicht ohne Framework-Imports, Ports zu Supabase und Gemini |
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
-| KI | Mistral im Gratis-Tarif „Experiment“ mit einem kleinen Modell (zum Beispiel `mistral-small-latest`), bei Bedarf `mistral-embed` für Embeddings. Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
+| KI | Google Gemini API im Gratis-Tarif mit einem Flash- oder Flash-Lite-Modell, bei Bedarf Googles Embedding-Modell. Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
 | Suche in den Quellen | RAG-Pipeline mit Open-Source-Werkzeugen. Welche Stufen und welche Tools das Modell bekommt, wird recherchiert und gemessen (US-010) |
 
 ## 2. Ziele
@@ -152,7 +152,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
   Für jede Stufe steht: jetzt bauen, später oder nicht
 - [ ] Die Tools des Modells sind festgelegt, zum Beispiel `search_sources`, `read_page` und `list_sources`, mit der höchsten Zahl an Suchschritten und der Regel für die Zusammenführung. Alternativ ist begründet, warum eine feste Pipeline mit einem Schritt reicht
-- [ ] Es kommen nur Open-Source-Werkzeuge und der vorhandene Stack zum Einsatz (Postgres-Volltext, pgvector), dazu Mistral im Gratis-Tarif. Es wird nichts gekauft
+- [ ] Es kommen nur Open-Source-Werkzeuge und der vorhandene Stack zum Einsatz (Postgres-Volltext, pgvector), dazu die Gemini API im Gratis-Tarif. Es wird nichts gekauft. Das fertige RAG von Google („File Search“) wird nicht genutzt
 - [ ] Ein Testsatz im Repo (2 bis 3 PDFs, etwa 15 Fragen mit erwarteter Quelle und Seite) und ein wiederholbares Skript messen mindestens zwei Varianten: Treffer unter den besten k, Erkennen von „keine passende Stelle“, gültiges JSON
 - [ ] Die Entscheidung liegt als `docs/decisions/001-retrieval.md` vor: Kontext, Optionen, Messergebnisse, Wahl, Folgen. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
 
@@ -334,7 +334,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif von Mistral
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif der Gemini API
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
 - Notebooks mit anderen teilen und gemeinsames Bearbeiten
@@ -364,7 +364,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - **Schichten pro Fachbereich:**
   - Fachschicht (`domain`): reines TypeScript ohne Imports aus `next`, `react`, `@supabase/*` oder dem KI-SDK
   - Anwendungsschicht (`application`): Anwendungsfälle wie „Frage beantworten“, die über Ports (Interfaces) auf Daten und KI zugreifen
-  - Infrastruktur (`infrastructure`): Adapter für Supabase und Mistral
+  - Infrastruktur (`infrastructure`): Adapter für Supabase und Gemini (`@google/genai`)
 
   Next.js (`app/`) und die UI-Komponenten sind nur die äußere Schicht. Eine Regel in `scripts/check.sh` erzwingt die Grenzen.
 - Weitgehend reines TypeScript: Fachlogik und Anwendungsfälle sind ohne Next.js, Datenbank oder Netz testbar. Eine Bibliothek kommt nur dazu, wo sie klar mehr bringt als eigener Code, zum Beispiel pdf.js, Base UI oder zod.
@@ -412,7 +412,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 
 ## 9. Offene Fragen
 
-1. **KI-Anbieter:** vorläufig entschieden, es ist Mistral (`docs/decisions/002-llm-provider.md`). Noch offen: Welches kleine Modell genau, und reichen die Limits des Gratis-Tarifs für die Bewertung? Das klärt der Test in US-010.
+1. **KI-Anbieter:** vorläufig entschieden, es ist Google Gemini (`docs/decisions/002-llm-provider.md`). Noch offen: Welches Flash-Modell genau? Reichen die Limits des Gratis-Tarifs für die Bewertung? Werden Eingaben zum Training genutzt? Das klärt der Test in US-010.
 2. **Suche:** Volltextsuche, Embeddings, hybrid oder ganze Dokumente. Wird in US-010 entschieden.
 3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
 4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das hängt vom Laufzeitlimit auf Vercel Hobby ab.

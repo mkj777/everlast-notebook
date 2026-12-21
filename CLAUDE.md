@@ -12,7 +12,7 @@ Fachbereiche liegen unter `src/modules/<fachbereich>/`. `scripts/check.sh` prüf
 | --- | --- | --- |
 | `domain` | Regeln und Typen des Fachbereichs, reines TypeScript | nur die eigene `domain`, keine Pakete |
 | `application` | Anwendungsfälle und Ports (Interfaces zu Datenbank, Storage, KI) | eigene `domain`, `application` aller Fachbereiche, keine Pakete |
-| `infrastructure` | Adapter, die Ports mit Supabase oder Gemini umsetzen | alles außer `src/app` und `src/components` |
+| `infrastructure` | Adapter, die Ports mit Supabase oder Gemini umsetzen | alles außer `src/app` und `src/components`, von anderen Fachbereichen nur `application` |
 | `src/components` | UI auf Base UI und Tailwind | alles außer `infrastructure` |
 | `src/app` | Routen und Server Actions, wählt die Adapter aus | alles |
 

@@ -430,7 +430,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 
 ## 9. Offene Fragen
 
-1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Noch offen: Die Nutzungsbedingungen verlangen für Nutzer im EWR den bezahlten Tarif. Wie der Testzugang damit umgeht, entscheidet Max.
+1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Es bleibt beim Gratis-Tarif, weil die App ein befristetes Testprojekt ist.
 2. **Suche:** entschieden und gemessen, es ist Gemini File Search (`docs/decisions/001-retrieval.md`).
 3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
 4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.

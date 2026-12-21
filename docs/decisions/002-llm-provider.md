@@ -1,6 +1,6 @@
 # 002: KI-Anbieter ist Google Gemini
 
-- **Status:** angenommen. Modell und Limits sind durch #5 geklärt. **Offen, Entscheidung von Max:** Die Nutzungsbedingungen verlangen für Nutzer im EWR den bezahlten Tarif (siehe unten).
+- **Status:** angenommen. Modell und Limits sind durch #5 geklärt. Es bleibt beim Gratis-Tarif, auch für den Testzugang (siehe unten).
 - **Datum:** 2026-12-21. Eine erste Fassung vom selben Tag nannte Mistral. Sie wurde verworfen, die Gründe stehen unten.
 
 ## Kontext
@@ -55,12 +55,12 @@ Gegen Mistral spricht vor allem, dass unklar ist, ob die API im kostenlosen Modu
 
 Im Gratis-Tarif nutzt Google Eingaben und Antworten grundsätzlich zur Verbesserung seiner Produkte, auch durch menschliche Prüfer. Für den EWR, die Schweiz und das Vereinigte Königreich gelten aber die Datenregeln der bezahlten Dienste, also keine solche Nutzung ([Bedingungen, „Unpaid Services“](https://ai.google.dev/gemini-api/terms), Fassung vom 23.03.2026). Das gehört ins README, zusammen mit dem Rat, keine vertraulichen PDFs hochzuladen.
 
-### Offen: Gratis-Tarif und Nutzer im EWR
+### Gratis-Tarif und Nutzer im EWR
 
-In denselben Bedingungen steht unter „Use Restrictions“, dass man Nutzern im EWR, in der Schweiz und im Vereinigten Königreich eine App nur über „Paid Services“ anbieten darf. „Paid“ ist die API erst, wenn das Projekt ein aktives Abrechnungskonto hat. Ein öffentlicher Testzugang für Prüfer in Deutschland passt nach diesem Wortlaut nicht zum Gratis-Tarif. Technisch wird das nicht verhindert.
+In denselben Bedingungen steht unter „Use Restrictions“, dass man Nutzern im EWR, in der Schweiz und im Vereinigten Königreich eine App nur über „Paid Services“ anbieten darf. „Paid“ ist die API erst, wenn das Projekt ein aktives Abrechnungskonto hat. Technisch wird das nicht verhindert.
 
-Das betrifft jede Nutzung der Gemini API, also auch den Ausweg aus 001. Die Wahl liegt bei Max, weil die eine Seite Geld kostet und die andere gegen die Bedingungen verstößt:
+**Entscheidung von Max (21.12.2026):** Es bleibt beim Gratis-Tarif. Die App ist ein Testprojekt für eine Bewerbung und wird danach abgeschaltet. Die Einschränkung ist bekannt.
 
-1. **Abrechnung aktivieren.** Prepay beginnt üblicherweise bei 5 $ ([Usage tiers](https://ai.google.dev/gemini-api/docs/rate-limits#usage-tiers)). Eine Antwort mit rund 2.500 Tokens kostet mit `gemini-3.5-flash-lite` etwa 0,1 Cent (0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe). Dazu kommen höhere Limits. Das widerspricht der Vorgabe „nichts kaufen“.
-2. **Anbieter wechseln**, dessen Gratis-Tarif Nutzer im EWR erlaubt. Dann entfällt File Search, und 001 fällt auf die eigene Pipeline zurück.
-3. **Gemini nur lokal und im Video zeigen**, das Deployment läuft mit der Fake-Implementierung. Dann fehlt den Prüfern der echte Testzugang.
+Folgen:
+- Nach der Bewertung werden das Deployment abgeschaltet und alle File-Search-Stores gelöscht. Sie haben kein Ablaufdatum.
+- Würde die App weiterbetrieben, bräuchte sie vorher ein Abrechnungskonto. Am Code ändert das nichts. Eine Antwort mit rund 2.500 Tokens kostet mit `gemini-3.5-flash-lite` etwa 0,1 Cent (0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe).

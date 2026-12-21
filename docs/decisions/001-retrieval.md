@@ -1,6 +1,6 @@
 # 001: Suche in den Quellen über Gemini File Search
 
-- **Status:** angenommen, technisch bestätigt durch die Messung in #5 (siehe [Ergebnisse](#ergebnisse-der-prüfung)). Offen ist eine Frage zu den Nutzungsbedingungen, die Max entscheidet (002).
+- **Status:** angenommen, technisch bestätigt durch die Messung in #5 (siehe [Ergebnisse](#ergebnisse-der-prüfung)).
 - **Datum:** 2026-12-21
 
 ## Kontext

@@ -36,11 +36,16 @@ export function locate(
   const text = normalize(cited);
   const first = pages[page - 1] ?? "";
   const next = pages[page] ?? "";
-  const end = text.slice(-30);
-  const spillsOver = !first.includes(end) && next.includes(end);
   const windows: string[] = [];
   for (let i = 0; i === 0 || i + 40 <= text.length; i += 20)
     windows.push(text.slice(i, i + 40));
+  // Nur das Ende zu prüfen reicht nicht: Es kann zufällig auch auf der ersten Seite stehen.
+  const end = text.slice(-30);
+  const onlyNext = windows.filter(
+    (window) => !first.includes(window) && next.includes(window),
+  );
+  const spillsOver =
+    onlyNext.length >= 2 || (!first.includes(end) && next.includes(end));
   const hits = windows.filter(
     (window) => first.includes(window) || (spillsOver && next.includes(window)),
   );

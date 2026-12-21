@@ -7,15 +7,29 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { Busy } from "./busy";
+import { FILES, Files } from "./files";
 import { ArrowUp, Close, Plus } from "./icons";
 
-type Area = "sources" | "chat" | "document";
+type Area = "files" | "chat" | "document";
 
 const AREAS: [Area, string][] = [
-  ["sources", "Quellen"],
+  ["files", "Dateien"],
   ["chat", "Chat"],
-  ["document", "PDF"],
+  ["document", "Dokument"],
 ];
+
+type Open = {
+  /** Leer: Kein Dokument ist offen. */
+  file: string;
+  /** 0: Das Dokument ist ohne Zitat offen. */
+  citation: number;
+};
+
+const cited = (citation: number): Open => ({
+  file: citation === 5 ? "Regeln im Team" : "Arbeitszeitgesetz",
+  citation,
+});
 
 /**
  * Die App-Ansicht, nur aus Tokens. Ein Muster und keine Komponente: Die Bausteine der App
@@ -23,20 +37,19 @@ const AREAS: [Area, string][] = [
  */
 export function Scene() {
   const [area, setArea] = useState<Area>("chat");
-  // 0: Das PDF ist zu. Dann ist auch kein Zitat offen.
-  const [citation, setCitation] = useState(1);
-  const open = citation > 0;
+  const [{ file, citation }, setOpen] = useState(cited(1));
+  const open = file !== "";
 
   const visible = (name: Area) => {
     if (name === area) return "flex";
     // Tablet: Chat bleibt stehen, Quellen und PDF teilen sich den Platz daneben.
     if (name === "chat") return "hidden tablet:flex";
-    if (name === "sources" && area === "chat") return "hidden tablet:flex";
+    if (name === "files" && area === "chat") return "hidden tablet:flex";
     return name === "document" && !open ? "hidden" : "hidden desktop:flex";
   };
 
-  const show = (number: number) => {
-    setCitation(number);
+  const show = (next: Open) => {
+    setOpen(next);
     setArea("document");
   };
 
@@ -62,7 +75,9 @@ export function Scene() {
             type="button"
             aria-pressed={name === area}
             onClick={() =>
-              name === "document" ? show(citation || 1) : setArea(name)
+              name === "document"
+                ? show(open ? { file, citation } : cited(1))
+                : setArea(name)
             }
             className="min-h-target border-b-2 border-transparent py-4 text-label text-ink-muted transition-colors hover:text-ink aria-pressed:border-ink aria-pressed:text-ink"
           >
@@ -74,89 +89,27 @@ export function Scene() {
       <div
         className={`grid min-h-0 flex-1 grid-cols-1 tablet:grid-cols-2 ${open ? "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)_minmax(0,1fr)]" : "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]"}`}
       >
-        <Sources
-          className={visible("sources")}
-          open={open}
-          onOpen={() => show(citation || 1)}
+        <Files
+          className={visible("files")}
+          open={file}
+          onOpen={(name) => show({ file: name, citation: 0 })}
         />
-        <Chat className={visible("chat")} active={citation} onCite={show} />
+        <Chat
+          className={visible("chat")}
+          active={citation}
+          onCite={(number) => show(cited(number))}
+        />
         <Document
           className={visible("document")}
+          file={file}
           active={citation}
           onClose={() => {
-            setCitation(0);
+            setOpen({ file: "", citation: 0 });
             setArea("chat");
           }}
         />
       </div>
     </div>
-  );
-}
-
-function Sources({
-  className,
-  open,
-  onOpen,
-}: {
-  className: string;
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const row =
-    "min-h-target w-full rounded-edge px-3 text-left transition-colors hover:text-ink aria-[current=true]:bg-surface-hover aria-[current=true]:text-ink forced-colors:aria-[current=true]:underline";
-
-  return (
-    <section
-      aria-label="Quellen"
-      className={`flex-col gap-8 px-3 pt-4 pb-8 text-label text-ink-muted tablet:px-4 ${className}`}
-    >
-      <h1 className="flex min-h-target items-center px-3 text-ink">
-        Arbeitszeit
-      </h1>
-      <ul className="grid gap-1">
-        <li>
-          <button
-            type="button"
-            aria-current={open}
-            onClick={onOpen}
-            className={row}
-          >
-            Arbeitszeitgesetz
-          </button>
-        </li>
-        <li>
-          <button type="button" onClick={onOpen} className={row}>
-            Tarifvertrag 2026
-          </button>
-        </li>
-        <li className="grid gap-2 px-3 py-3">
-          Gleitzeit
-          <Busy label="Wird verarbeitet" />
-        </li>
-        <li className="flex min-h-target items-center pl-3">
-          <span className="grid flex-1 gap-1">
-            Aushang
-            <span className="text-caption text-danger">
-              Scan ohne lesbaren Text
-            </span>
-          </span>
-          <button
-            type="button"
-            aria-label="Aushang entfernen"
-            className="grid size-target place-items-center transition-colors hover:text-ink"
-          >
-            <Close />
-          </button>
-        </li>
-      </ul>
-      <button
-        type="button"
-        className="mt-auto flex min-h-target items-center gap-3 border-b-2 border-transparent px-3 transition-colors hover:text-ink"
-      >
-        <Plus />
-        PDF hinzufügen
-      </button>
-    </section>
   );
 }
 
@@ -169,10 +122,13 @@ function Chat({
   active: number;
   onCite: (number: number) => void;
 }) {
+  // Sagt, worauf sich die Antwort stützt: Nur fertige Dateien zählen.
+  const question = `Frage an ${FILES.filter(({ state }) => !state).length} Dateien`;
+
   const cite = (number: number) => (
     <button
       type="button"
-      aria-label={`Zitat ${number}, Arbeitszeitgesetz, Seite 3`}
+      aria-label={`Zitat ${number}, ${cited(number).file}`}
       aria-current={number === active}
       onClick={() => onCite(number)}
       className="relative mx-1 rounded-edge border border-transparent bg-citation-soft px-2 py-1 text-caption font-medium text-citation tabular-nums transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-target after:-translate-1/2 hover:bg-citation hover:text-on-fill aria-[current=true]:bg-citation aria-[current=true]:text-on-fill"
@@ -194,7 +150,8 @@ function Chat({
             Stunden am Stück geht es nicht ohne Pause.{cite(3)}
           </Exchange>
           <Exchange question="Und bei zehn?">
-            45 Minuten, sobald es mehr als neun Stunden sind.{cite(4)}
+            45 Minuten, sobald es mehr als neun Stunden sind.{cite(4)} In deinem
+            Team ist es immer eine Stunde.{cite(5)}
           </Exchange>
         </div>
       </div>
@@ -204,8 +161,8 @@ function Chat({
       >
         <div className="mx-auto flex max-w-reading border-b-2 border-line-strong has-[input:focus]:border-ink">
           <input
-            aria-label="Frage"
-            placeholder="Frage"
+            aria-label={question}
+            placeholder={question}
             autoComplete="off"
             className="peer min-h-target min-w-0 flex-1 outline-none placeholder:text-ink-muted"
           />
@@ -225,10 +182,12 @@ function Chat({
 
 function Document({
   className,
+  file,
   active,
   onClose,
 }: {
   className: string;
+  file: string;
   active: number;
   onClose: () => void;
 }) {
@@ -239,12 +198,16 @@ function Document({
   useEffect(() => {
     const view = scroller.current;
     const passage = view?.querySelector<HTMLElement>("[data-open]");
-    if (!view || !passage) return;
+    if (!view) return;
+    if (!passage) {
+      view.scrollTop = 0;
+      return;
+    }
 
     const top = passage.offsetTop - view.scrollTop;
     if (top < 0 || top + passage.offsetHeight > view.clientHeight)
       view.scrollTop = passage.offsetTop - view.clientHeight / 3;
-  }, [active, className]);
+  }, [file, active, className]);
 
   const passage = (number: number, text: string) => (
     <mark
@@ -267,14 +230,18 @@ function Document({
 
   return (
     <section
-      aria-label="PDF"
+      aria-label="Dokument"
       className={`min-h-0 flex-col gap-8 pt-4 bg-wood bg-grain bg-cover bg-center ${className}`}
     >
       <div className="flex min-h-target items-center justify-between pr-3 pl-6 text-label tabular-nums desktop:pr-9 desktop:pl-12">
-        <span>
-          <span className="sr-only">Seite </span>3
-          <span className="text-ink-muted"> / 14</span>
-        </span>
+        <h2>{file}</h2>
+        {/* Seiten hat nur ein PDF. */}
+        {file === "Arbeitszeitgesetz" && (
+          <span className="ml-auto pr-3">
+            <span className="sr-only">Seite </span>3
+            <span className="text-ink-muted"> / 14</span>
+          </span>
+        )}
         <button
           type="button"
           aria-label="Zurück zum Chat"
@@ -285,56 +252,93 @@ function Document({
         </button>
       </div>
       <div ref={scroller} className="flex-1 overflow-y-auto px-6 desktop:px-12">
-        <article
-          className="relative mx-auto grid min-h-full max-w-reading content-start gap-6 bg-paper px-8 py-12 text-label text-paper-ink shadow-page desktop:px-16 desktop:py-16"
-          // Die Seite bringt wie ein echtes PDF ihre eigene Schrift mit.
-          style={{
-            fontFamily: "'Times New Roman', serif",
-            fontStretch: "normal",
-            lineHeight: 1.65,
-          }}
+        <Page
+          font={
+            file === "Regeln im Team" ? undefined : "'Times New Roman', serif"
+          }
         >
-          <Paragraph title="§ 3 Arbeitszeit der Arbeitnehmer">
-            Die werktägliche Arbeitszeit der Arbeitnehmer darf acht Stunden
-            nicht überschreiten. Sie kann auf bis zu zehn Stunden nur verlängert
-            werden, wenn innerhalb von sechs Kalendermonaten oder innerhalb von
-            24 Wochen im Durchschnitt acht Stunden werktäglich nicht
-            überschritten werden.
-          </Paragraph>
-          <Paragraph title="§ 4 Ruhepausen">
-            Die Arbeit ist durch im voraus feststehende{" "}
-            {passage(
-              1,
-              "Ruhepausen von mindestens 30 Minuten bei einer Arbeitszeit von mehr als sechs bis zu neun Stunden",
-            )}{" "}
-            und{" "}
-            {passage(
-              4,
-              "45 Minuten bei einer Arbeitszeit von mehr als neun Stunden",
-            )}{" "}
-            insgesamt zu unterbrechen. Die Ruhepausen nach Satz 1 können{" "}
-            {passage(
-              2,
-              "in Zeitabschnitte von jeweils mindestens 15 Minuten aufgeteilt werden.",
-            )}{" "}
-            {passage(
-              3,
-              "Länger als sechs Stunden hintereinander dürfen Arbeitnehmer nicht ohne Ruhepause beschäftigt werden.",
-            )}
-          </Paragraph>
-          <Paragraph title="§ 5 Ruhezeit">
-            (1) Die Arbeitnehmer müssen nach Beendigung der täglichen
-            Arbeitszeit eine ununterbrochene Ruhezeit von mindestens elf Stunden
-            haben.
-          </Paragraph>
-          <Paragraph title="§ 6 Nacht- und Schichtarbeit">
-            (1) Die Arbeitszeit der Nacht- und Schichtarbeitnehmer ist nach den
-            gesicherten arbeitswissenschaftlichen Erkenntnissen über die
-            menschengerechte Gestaltung der Arbeit festzulegen.
-          </Paragraph>
-        </article>
+          {file === "Arbeitszeitgesetz" && (
+            <>
+              {" "}
+              <Paragraph title="§ 3 Arbeitszeit der Arbeitnehmer">
+                Die werktägliche Arbeitszeit der Arbeitnehmer darf acht Stunden
+                nicht überschreiten. Sie kann auf bis zu zehn Stunden nur
+                verlängert werden, wenn innerhalb von sechs Kalendermonaten oder
+                innerhalb von 24 Wochen im Durchschnitt acht Stunden werktäglich
+                nicht überschritten werden.
+              </Paragraph>
+              <Paragraph title="§ 4 Ruhepausen">
+                Die Arbeit ist durch im voraus feststehende{" "}
+                {passage(
+                  1,
+                  "Ruhepausen von mindestens 30 Minuten bei einer Arbeitszeit von mehr als sechs bis zu neun Stunden",
+                )}{" "}
+                und{" "}
+                {passage(
+                  4,
+                  "45 Minuten bei einer Arbeitszeit von mehr als neun Stunden",
+                )}{" "}
+                insgesamt zu unterbrechen. Die Ruhepausen nach Satz 1 können{" "}
+                {passage(
+                  2,
+                  "in Zeitabschnitte von jeweils mindestens 15 Minuten aufgeteilt werden.",
+                )}{" "}
+                {passage(
+                  3,
+                  "Länger als sechs Stunden hintereinander dürfen Arbeitnehmer nicht ohne Ruhepause beschäftigt werden.",
+                )}
+              </Paragraph>
+              <Paragraph title="§ 5 Ruhezeit">
+                (1) Die Arbeitnehmer müssen nach Beendigung der täglichen
+                Arbeitszeit eine ununterbrochene Ruhezeit von mindestens elf
+                Stunden haben.
+              </Paragraph>
+              <Paragraph title="§ 6 Nacht- und Schichtarbeit">
+                (1) Die Arbeitszeit der Nacht- und Schichtarbeitnehmer ist nach
+                den gesicherten arbeitswissenschaftlichen Erkenntnissen über die
+                menschengerechte Gestaltung der Arbeit festzulegen.
+              </Paragraph>
+            </>
+          )}
+          {file === "Regeln im Team" && (
+            <>
+              <h3 className="text-title">Regeln im Team</h3>
+              <ul className="grid list-disc gap-3 pl-4">
+                <li>Kernzeit ist von 10 bis 15 Uhr.</li>
+                <li>{passage(5, "Mittags machen alle eine Stunde Pause.")}</li>
+                <li>Wer später kommt, sagt am Vortag Bescheid.</li>
+              </ul>
+            </>
+          )}
+          {file === "Tarifvertrag 2026" && (
+            <>
+              <h3 className="text-title">Tarifvertrag 2026</h3>
+              <p>
+                Die regelmäßige wöchentliche Arbeitszeit beträgt 38 Stunden. Sie
+                verteilt sich auf fünf Tage.
+              </p>
+              <p>Der Urlaub beträgt 30 Arbeitstage im Kalenderjahr.</p>
+            </>
+          )}
+        </Page>
       </div>
     </section>
+  );
+}
+
+/** Jede Datei liegt als Papier auf dem Tisch. PDF und Word bringen ihre eigene Schrift mit. */
+function Page({ font, children }: { font?: string; children: ReactNode }) {
+  return (
+    <article
+      className="relative mx-auto grid min-h-full max-w-reading content-start gap-6 bg-paper px-8 py-12 text-label text-paper-ink shadow-page desktop:px-16 desktop:py-16"
+      style={
+        font
+          ? { fontFamily: font, fontStretch: "normal", lineHeight: 1.65 }
+          : undefined
+      }
+    >
+      {children}
+    </article>
   );
 }
 
@@ -368,15 +372,6 @@ function Exchange({
   );
 }
 
-function Busy({ label }: { label: string }) {
-  return (
-    <div role="status" className="h-joint overflow-hidden bg-line">
-      <div className="w-1/3 animate-busy border-t-2 border-busy" />
-      <span className="sr-only">{label}</span>
-    </div>
-  );
-}
-
 export function States() {
   return (
     <section
@@ -389,7 +384,12 @@ export function States() {
           className="flex items-start gap-4 text-left text-display transition-colors hover:text-accent-hover"
         >
           <Plus className="mt-3 size-8 text-accent" />
-          PDF hinzufügen
+          <span className="grid gap-4">
+            Dateien hinzufügen
+            <span className="text-label text-ink-muted">
+              PDF, Word, Markdown oder Text
+            </span>
+          </span>
         </button>
       </State>
       <State>

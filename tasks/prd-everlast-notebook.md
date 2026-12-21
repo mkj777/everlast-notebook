@@ -14,7 +14,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
 | KI | Mistral im Gratis-Tarif „Experiment“ mit einem kleinen Modell (zum Beispiel `mistral-small-latest`), bei Bedarf `mistral-embed` für Embeddings. Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
-| Suche in den Quellen | offen, wird recherchiert (US-010) |
+| Suche in den Quellen | RAG-Pipeline mit Open-Source-Werkzeugen. Welche Stufen und welche Tools das Modell bekommt, wird recherchiert und gemessen (US-010) |
 
 ## 2. Ziele
 
@@ -132,19 +132,25 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Typecheck und Lint sind grün
 - [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
 
-### US-010: Entscheidung über die Suche (Recherche)
-**Beschreibung:** Als Entwickler brauche ich eine begründete Entscheidung, wie die passenden Stellen zu einer Frage gefunden werden. Davon hängen US-008 und US-011 ab.
+### US-010: RAG-Pipeline und Such-Tools entscheiden (Recherche)
+**Beschreibung:** Als Entwickler brauche ich eine begründete und gemessene Entscheidung. Sie legt fest, welche Stufen der RAG-Kette wir bauen und welche Tools das Modell bekommt, um zu suchen und Stellen zusammenzuführen. Davon hängen US-008, US-011 und US-013 ab.
 
 **Akzeptanzkriterien:**
-- [ ] Mindestens diese Optionen sind verglichen:
-  - Volltextsuche in Postgres
-  - Embeddings mit pgvector
-  - hybrid (beides)
-  - ganze Dokumente an das Modell
-- [ ] Die Kriterien sind: Qualität bei Umschreibungen, Kosten, zusätzliche Anbieter, Grenzen von Supabase Hobby und Vercel Hobby, Aufwand
-- [ ] Die Entscheidung liegt als `docs/decisions/001-retrieval.md` vor: Kontext, Optionen, Wahl, Folgen
-- [ ] Der Anbieter ist bereits Mistral (`docs/decisions/002-llm-provider.md`). Embeddings kämen also von `mistral-embed`. Zu prüfen sind die aktuellen Limits des Gratis-Tarifs für Chat und Embeddings
-- [ ] Ein kurzer Test mit 2 bis 3 Beispiel-PDFs und je 5 Fragen belegt die Wahl: Treffen die Zitate, und erkennt das Modell „keine passende Stelle“? Reicht das kleine Mistral-Modell dafür nicht, steht das in der Notiz, mit einem Vorschlag
+- [ ] Bewertet sind die Stufen:
+  - Zerlegen nach Seiten und Struktur
+  - Volltextsuche
+  - Embeddings
+  - hybride Suche mit Zusammenführung
+  - Reranker
+  - Kontext vor jedem Abschnitt
+  - Umformulieren der Frage
+  - agentische Suche mit Tools
+
+  Für jede Stufe steht: jetzt bauen, später oder nicht
+- [ ] Die Tools des Modells sind festgelegt, zum Beispiel `search_sources`, `read_page` und `list_sources`, mit der höchsten Zahl an Suchschritten und der Regel für die Zusammenführung. Alternativ ist begründet, warum eine feste Pipeline mit einem Schritt reicht
+- [ ] Es kommen nur Open-Source-Werkzeuge und der vorhandene Stack zum Einsatz (Postgres-Volltext, pgvector), dazu Mistral im Gratis-Tarif. Es wird nichts gekauft
+- [ ] Ein Testsatz im Repo (2 bis 3 PDFs, etwa 15 Fragen mit erwarteter Quelle und Seite) und ein wiederholbares Skript messen mindestens zwei Varianten: Treffer unter den besten k, Erkennen von „keine passende Stelle“, gültiges JSON
+- [ ] Die Entscheidung liegt als `docs/decisions/001-retrieval.md` vor: Kontext, Optionen, Messergebnisse, Wahl, Folgen. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
 
 ### US-011: Frage stellen, Antwort mit Zitaten
 **Beschreibung:** Als Nutzer möchte ich eine Frage zu den Quellen eines Notebooks stellen und eine Antwort bekommen, die ihre Belege nennt.
@@ -253,6 +259,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 ## 5. Nicht im Umfang
 
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif von Mistral
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
 - Notebooks mit anderen teilen und gemeinsames Bearbeiten

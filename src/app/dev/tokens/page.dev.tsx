@@ -14,28 +14,19 @@ export default function TokensPage() {
   const groups = [...new Set(tokens.map((token) => token.group))];
 
   return (
-    <main className="mx-auto grid grid-cols-1 max-w-[90rem] gap-16 px-4 py-12 tablet:px-6">
-      <header className="grid max-w-reading gap-4">
-        <h1 className="text-display">Design-Tokens</h1>
-        <p>
-          Oben die Tokens im Zusammenspiel, darunter jedes einzeln. Namen, Werte
-          und Texte kommen aus <code>docs/design-tokens.md</code>, die Farben
-          und Maße aus dem Theme.
-        </p>
-      </header>
-
+    <main className="grid grid-cols-1 gap-joint">
       <Scene />
       <States />
-
-      {groups.map((group) => (
-        <TokenGroup
-          key={group}
-          title={group}
-          tokens={tokens.filter((token) => token.group === group)}
-        >
-          {group === "Farben" && <Contrasts pairs={contrasts} />}
-        </TokenGroup>
-      ))}
+      <div className="grid grid-cols-1 gap-24 px-6 py-24 tablet:px-8">
+        {groups.map((group) => (
+          <TokenGroup
+            key={group}
+            title={group}
+            tokens={tokens.filter((token) => token.group === group)}
+          />
+        ))}
+        <Contrasts pairs={contrasts} />
+      </div>
     </main>
   );
 }

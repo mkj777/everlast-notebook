@@ -4,64 +4,70 @@ import type { ContrastPair, Token } from "./token-doc";
 export function TokenGroup({
   title,
   tokens,
-  children,
 }: {
   title: string;
   tokens: Token[];
-  children?: ReactNode;
 }) {
-  // Breiten brauchen die ganze Zeile, sonst schneidet die Spalte die Balken ab.
-  const wide = tokens.some(({ name }) => name.startsWith("--container-"));
+  // Schrift und Breiten brauchen die ganze Zeile, der Rest steht im Raster.
+  const wide = tokens.some(({ name }) => /^--(text|container)-/.test(name));
 
   return (
-    <section className="grid grid-cols-1 gap-6">
-      <h2 className="text-heading">{title}</h2>
+    <Group title={title}>
       <ul
-        className={`grid grid-cols-1 gap-x-8 gap-y-6 ${wide ? "" : "tablet:grid-cols-2 desktop:grid-cols-3"}`}
+        className={`grid gap-x-8 gap-y-12 ${wide ? "grid-cols-1" : "grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-4"}`}
       >
-        {tokens.map((token) => (
-          <li key={token.name} className="grid grid-cols-1 content-start gap-2">
-            <Specimen token={token} />
-            <div className="grid gap-1 text-label">
-              <code className="font-semibold wrap-anywhere">{token.name}</code>
-              <code className="text-caption wrap-anywhere text-ink-muted">
-                {token.value}
-              </code>
-              <code className="text-caption wrap-anywhere text-ink-muted">
-                {token.utility}
-              </code>
-              <p>{token.usage.replaceAll("`", "")}</p>
-            </div>
-          </li>
-        ))}
+        {tokens
+          .filter(({ name }) => !isPartOfTextToken(name))
+          .map((token) => (
+            <li
+              key={token.name}
+              className="grid grid-cols-1 content-start gap-4"
+            >
+              <Specimen token={token} />
+              <div className="grid gap-1 text-caption">
+                <span className="wrap-anywhere">{token.name.slice(2)}</span>
+                {valuesOf(token, tokens).map((value) => (
+                  <span key={value} className="wrap-anywhere text-ink-muted">
+                    {value}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
       </ul>
-      {children}
-    </section>
+    </Group>
   );
+}
+
+/** `--text-body--line-height` gehört zu `--text-body` und steht dort mit dabei. */
+function isPartOfTextToken(name: string): boolean {
+  return /^--text-[a-z]+--/.test(name);
+}
+
+function valuesOf({ name, value }: Token, tokens: Token[]): string[] {
+  const parts = tokens.filter((token) => token.name.startsWith(`${name}--`));
+  return [
+    value,
+    ...parts.map((part) => `${part.name.slice(name.length + 2)} ${part.value}`),
+  ];
 }
 
 /** Zeigt den Wert so, wie er wirkt. Was sich nicht zeigen lässt, bleibt Text. */
 function Specimen({ token: { name } }: { token: Token }) {
   const value = `var(${name})`;
-  const box = "h-16 rounded-control";
 
   if (name.startsWith("--color-"))
-    return <div className={`${box} border`} style={{ background: value }} />;
+    return <div className="h-24 border" style={{ background: value }} />;
 
   if (name.startsWith("--background-image-"))
     return (
-      <p className="rounded-control bg-surface p-4 font-source text-quote">
-        <span
-          className="box-decoration-clone px-1"
-          style={{ backgroundImage: value }}
-        >
-          Ruhepausen von mindestens 30 Minuten
-        </span>
-      </p>
+      <div
+        className="h-24 bg-cover bg-center"
+        style={{ backgroundImage: value }}
+      />
     );
 
-  if (/^--text-[a-z]+$/.test(name))
-    return <TextSample style={textStyle(name)} />;
+  if (name.startsWith("--text-")) return <TextSample style={textStyle(name)} />;
   if (name.startsWith("--font-weight-"))
     return <TextSample style={{ fontWeight: value }} />;
   if (name.startsWith("--font-"))
@@ -69,38 +75,40 @@ function Specimen({ token: { name } }: { token: Token }) {
 
   if (name.startsWith("--spacing-") || name.startsWith("--container-"))
     return (
-      <div
-        className="h-4 max-w-full rounded-page bg-accent"
-        style={{ width: value }}
-      />
+      <div className="h-4 max-w-full bg-line-strong" style={{ width: value }} />
     );
 
   if (name.startsWith("--radius-"))
     return (
-      <div
-        className="size-16 border border-line-strong bg-surface"
-        style={{ borderRadius: value }}
-      />
+      <div className="size-24 bg-accent" style={{ borderRadius: value }} />
     );
 
   if (name.startsWith("--shadow-"))
     return (
-      <div className="bg-surface-sunken p-6">
-        <div className="h-16 bg-surface" style={{ boxShadow: value }} />
+      <div className="grid h-24 place-items-center bg-wood bg-grain bg-cover">
+        <div className="size-12 bg-paper" style={{ boxShadow: value }} />
       </div>
     );
 
   if (name === "--animate-mark")
     return (
-      <p className="group rounded-control bg-surface p-4" tabIndex={0}>
-        <span className="bg-marker bg-no-repeat px-1 group-hover:animate-mark group-focus:animate-mark">
-          Maus oder Fokus streicht an
-        </span>
+      <p
+        className="group bg-paper px-4 py-6 text-paper-ink outline-offset-4"
+        tabIndex={0}
+      >
+        <mark className="bg-citation-paper bg-marker bg-no-repeat group-hover:animate-mark group-focus:animate-mark">
+          mindestens 30 Minuten
+        </mark>
       </p>
     );
   if (name === "--animate-busy")
     return (
-      <div className="h-4 rounded-page bg-busy" style={{ animation: value }} />
+      <div className="h-joint overflow-hidden bg-line">
+        <div
+          className="w-1/3 border-t-2 border-busy"
+          style={{ animation: value }}
+        />
+      </div>
     );
 
   if (name.startsWith("--transition-duration-"))
@@ -121,23 +129,22 @@ function textStyle(name: string): CSSProperties {
     lineHeight: `var(${name}--line-height)`,
     letterSpacing: `var(${name}--letter-spacing, normal)`,
     fontWeight: `var(${name}--font-weight, 400)`,
-    fontFamily: name === "--text-quote" ? "var(--font-source)" : undefined,
   };
 }
 
 function TextSample({ style }: { style: CSSProperties }) {
   return (
-    <p className="rounded-control bg-surface p-4 wrap-anywhere" style={style}>
-      Größe Il1 O0 ß „Seite 6“
+    <p className="wrap-anywhere" style={style}>
+      Größe zählt
     </p>
   );
 }
 
 function MotionSample({ style }: { style: CSSProperties }) {
   return (
-    <div className="group rounded-control bg-surface p-4" tabIndex={0}>
+    <div className="group py-6 outline-offset-4" tabIndex={0}>
       <div
-        className="h-4 w-1/4 rounded-page bg-accent transition-[width] group-hover:w-full group-focus:w-full"
+        className="h-joint w-1/4 bg-ink transition-[width] group-hover:w-full group-focus:w-full"
         style={style}
       />
     </div>
@@ -146,34 +153,33 @@ function MotionSample({ style }: { style: CSSProperties }) {
 
 export function Contrasts({ pairs }: { pairs: ContrastPair[] }) {
   return (
-    <div className="grid gap-4">
-      <h3 className="text-title">Kontraste</h3>
-      <ul className="grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-4">
-        {pairs.map(({ foreground, background, ratio, minimum }) => (
+    <Group title="Kontraste">
+      <ul className="grid grid-cols-1 gap-joint tablet:grid-cols-3 desktop:grid-cols-4">
+        {pairs.map(({ foreground, background, ratio }) => (
           <li
             key={`${foreground} ${background}`}
-            className="flex min-h-target items-center justify-between gap-3 rounded-control px-3 py-2 text-label"
+            className="flex min-h-target items-center justify-between gap-4 border px-4 py-3 text-caption"
             style={{
               background: `var(--color-${background})`,
-              color: minimum > 3 ? `var(--color-${foreground})` : undefined,
+              color: `var(--color-${foreground})`,
             }}
           >
-            {minimum === 3 ? (
-              <span
-                className="rounded-control border-2 px-2 py-1"
-                style={{ borderColor: `var(--color-${foreground})` }}
-              >
-                {foreground} auf {background}
-              </span>
-            ) : (
-              <span>
-                {foreground} auf {background}
-              </span>
-            )}
-            <span className="tabular-nums">{ratio.toFixed(2)}</span>
+            {foreground} auf {background}
+            <span className="tabular-nums">
+              {ratio.toLocaleString("de", { minimumFractionDigits: 2 })}
+            </span>
           </li>
         ))}
       </ul>
-    </div>
+    </Group>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid grid-cols-1 gap-12 desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]">
+      <h2 className="text-title">{title}</h2>
+      {children}
+    </section>
   );
 }

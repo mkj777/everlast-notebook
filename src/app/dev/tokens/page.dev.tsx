@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import type { Metadata } from "next";
-import { Scene, States } from "./scene";
+import { Scene } from "./scene";
 import { Contrasts, TokenGroup } from "./specimens";
+import { States } from "./states";
 import { parseTokenDoc } from "./token-doc";
 
 export const metadata: Metadata = { title: "Design-Tokens" };
@@ -14,7 +15,7 @@ export default function TokensPage() {
   const groups = [...new Set(tokens.map((token) => token.group))];
 
   return (
-    <main className="grid grid-cols-1 gap-joint">
+    <main className="grid grid-cols-1">
       <Scene />
       <States />
       <div className="grid grid-cols-1 gap-24 px-6 py-24 tablet:px-8">

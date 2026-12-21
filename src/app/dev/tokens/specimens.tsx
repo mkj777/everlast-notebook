@@ -85,8 +85,11 @@ function Specimen({ token: { name } }: { token: Token }) {
 
   if (name.startsWith("--shadow-"))
     return (
-      <div className="grid h-24 place-items-center bg-wood bg-grain bg-cover">
-        <div className="size-12 bg-paper" style={{ boxShadow: value }} />
+      <div className="grid h-24 place-items-center bg-surface">
+        <div
+          className="size-12 rounded-control bg-surface-raised"
+          style={{ boxShadow: value }}
+        />
       </div>
     );
 
@@ -103,12 +106,10 @@ function Specimen({ token: { name } }: { token: Token }) {
     );
   if (name === "--animate-busy")
     return (
-      <div className="h-joint overflow-hidden bg-line">
-        <div
-          className="w-1/3 border-t-2 border-busy"
-          style={{ animation: value }}
-        />
-      </div>
+      <div
+        className="size-6 rounded-panel bg-busy"
+        style={{ animation: value }}
+      />
     );
 
   if (name.startsWith("--transition-duration-"))
@@ -144,7 +145,7 @@ function MotionSample({ style }: { style: CSSProperties }) {
   return (
     <div className="group py-6 outline-offset-4" tabIndex={0}>
       <div
-        className="h-joint w-1/4 bg-ink transition-[width] group-hover:w-full group-focus:w-full"
+        className="h-1 w-1/4 bg-ink transition-[width] group-hover:w-full group-focus:w-full"
         style={style}
       />
     </div>
@@ -154,11 +155,11 @@ function MotionSample({ style }: { style: CSSProperties }) {
 export function Contrasts({ pairs }: { pairs: ContrastPair[] }) {
   return (
     <Group title="Kontraste">
-      <ul className="grid grid-cols-1 gap-joint tablet:grid-cols-3 desktop:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-1 tablet:grid-cols-3 desktop:grid-cols-4">
         {pairs.map(({ foreground, background, ratio }) => (
           <li
             key={`${foreground} ${background}`}
-            className="flex min-h-target items-center justify-between gap-4 border px-4 py-3 text-caption"
+            className="flex min-h-target items-center justify-between gap-4 rounded-control border px-4 py-3 text-caption"
             style={{
               background: `var(--color-${background})`,
               color: `var(--color-${foreground})`,

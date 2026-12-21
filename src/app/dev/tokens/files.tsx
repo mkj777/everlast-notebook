@@ -1,169 +1,84 @@
-import { Close, Plus } from "./icons";
-import { Busy } from "./busy";
+import { FileIcon, Plus, Trash } from "./icons";
+import type { SourceFile, Workspace } from "./workspace";
 
-type Format = "PDF" | "DOCX" | "MD" | "TXT";
-
-type SourceFile = {
-  name: string;
-  format: Format;
-  state?: "busy" | "failed";
-  /** Ein Zitat im Chat stammt aus dieser Datei. */
-  cited?: boolean;
-};
-
-export const FILES: SourceFile[] = [
-  { name: "Arbeitszeitgesetz", format: "PDF", cited: true },
-  { name: "Regeln im Team", format: "MD", cited: true },
-  { name: "Tarifvertrag 2026", format: "DOCX" },
-  { name: "Gleitzeit", format: "TXT", state: "busy" },
-  { name: "Aushang", format: "PDF", state: "failed" },
-];
-
-/** Die Ablage: Jede Datei steckt als Blatt hinter der Vorderkante ihres Fachs. */
 export function Files({
-  className,
-  open,
+  workspace,
   onOpen,
 }: {
-  className: string;
-  open: string;
-  onOpen: (name: string) => void;
+  workspace: Workspace;
+  onOpen: (id: string) => void;
 }) {
   return (
-    <section
-      aria-label="Dateien"
-      className={`min-h-0 flex-col gap-8 pt-4 text-ink-muted ${className}`}
-    >
-      <div className="flex items-center justify-between pr-3 pl-6 text-label">
-        <h1 className="text-ink">Arbeitszeit</h1>
+    <>
+      <div className="flex items-center justify-between gap-2 py-2 pr-3 pl-6">
+        <h1 className="text-title">Arbeitszeit</h1>
         <button
           type="button"
-          aria-label="Dateien hinzufügen"
-          className="grid size-target place-items-center transition-colors hover:text-ink"
+          onClick={workspace.add}
+          className="flex min-h-target items-center gap-2 rounded-control border border-transparent bg-surface-raised pr-4 pl-3 text-label font-medium transition-colors hover:bg-surface-hover"
         >
           <Plus />
+          Hinzufügen
         </button>
       </div>
-      <ul className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-x-3 gap-y-6 overflow-x-clip overflow-y-auto mx-3 pb-8 text-caption">
-        {FILES.map((file) => (
-          <Slot
-            key={file.name}
+      <ul className="grid min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto p-3 pt-0">
+        {workspace.files.map((file) => (
+          <Tile
+            key={file.id}
             file={file}
-            open={file.name === open}
-            onOpen={() => onOpen(file.name)}
+            open={file.id === workspace.file?.id}
+            onOpen={() => onOpen(file.id)}
+            onRemove={() => workspace.remove(file.id)}
           />
         ))}
       </ul>
-    </section>
+    </>
   );
 }
 
-function Slot({
-  file: { name, format, state, cited },
+function Tile({
+  file: { name, format, info, state },
   open,
   onOpen,
+  onRemove,
 }: {
   file: SourceFile;
   open: boolean;
   onOpen: () => void;
+  onRemove: () => void;
 }) {
-  const content = (
-    <>
-      <span className="block h-24 overflow-hidden px-3">
-        <Sheet format={format} state={state} cited={cited} />
-      </span>
-      {/* Die Vorderkante. Jede Datei hat ihre eigene. */}
-      <span className="relative flex flex-1 flex-col bg-surface-raised px-3 py-3">
-        {state === "busy" && (
-          <span className="absolute inset-x-0 top-0">
-            <Busy label="Wird verarbeitet" />
-          </span>
-        )}
-        <span className="wrap-anywhere hyphens-auto">{name}</span>
-        {state === "failed" && (
-          <span className="text-danger">Kein lesbarer Text</span>
-        )}
-        <span className="sr-only">
-          {" "}
-          {format}
-          {cited && ", im Chat zitiert"}
-        </span>
-      </span>
-    </>
-  );
-
   return (
-    <li className="relative grid">
-      {state ? (
-        <div className="flex flex-col">{content}</div>
-      ) : (
-        <button
-          type="button"
-          aria-current={open}
-          onClick={onOpen}
-          // Der Fokusrahmen liegt als ::after über der Vorderkante, sonst verdeckt sie ihn.
-          className="group/file relative flex flex-col text-left transition-colors outline-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:border-2 focus-visible:after:border-focus hover:text-ink aria-[current=true]:text-ink forced-colors:aria-[current=true]:underline"
-        >
-          {content}
-        </button>
-      )}
-      {state === "failed" && (
-        <button
-          type="button"
-          aria-label={`${name} entfernen`}
-          className="absolute top-2 right-3 grid size-target place-items-center text-paper-ink -outline-offset-2 outline-paper-ink"
-        >
-          <Close />
-        </button>
-      )}
-    </li>
-  );
-}
-
-/** Je weiter ein Blatt aus dem Fach ragt, desto näher ist es dem Gespräch. */
-function Sheet({ format, state, cited }: Omit<SourceFile, "name">) {
-  const position =
-    state === "busy"
-      ? "translate-y-12"
-      : "translate-y-3 group-hover/file:translate-y-1 group-aria-[current=true]/file:translate-y-0 group-aria-[current=true]/file:bg-paper";
-
-  return (
-    <span
-      aria-hidden
-      className={`relative block h-full border border-transparent bg-paper-shade p-3 text-paper-ink transition-[translate,background-color] duration-move ${position}`}
-    >
-      {cited && (
-        <span className="absolute top-8 -left-1 h-4 w-3 rounded-edge border border-transparent bg-citation" />
-      )}
-      <span
-        className="block font-medium"
-        // Schmal gestellt, damit auch DOCX neben das Kreuz passt.
-        style={{ fontStretch: "75%" }}
+    <li className="group relative grid">
+      <button
+        type="button"
+        aria-current={open}
+        onClick={onOpen}
+        className="grid content-start gap-3 rounded-control border border-transparent bg-surface-raised p-3 text-left -outline-offset-2 transition-colors hover:bg-surface-hover aria-[current=true]:border-accent forced-colors:aria-[current=true]:underline"
       >
-        {format}
-      </span>
-      {state !== "failed" && <Lines format={format} />}
-    </span>
-  );
-}
-
-/** Schriftbild des Formats: gesetzte Seite, Fließtext, Gliederung, reine Zeilen. */
-const LINES: Record<Format, string> = {
-  PDF: "M20 3h32M0 13h72M0 20h72M0 27h72M0 34h72M0 41h72",
-  DOCX: "M0 3h40M0 13h72M0 20h66M0 27h70M0 34h30",
-  MD: "M3 0v10M8 0v10M0 3h11M0 7h11M18 5h34M4 20h3M12 20h52M4 28h3M12 28h40M4 36h3M12 36h46",
-  TXT: "M0 3h58M0 10h72M0 17h44M0 24h66M0 31h52",
-};
-
-function Lines({ format }: { format: Format }) {
-  return (
-    <svg
-      viewBox="0 0 72 44"
-      fill="none"
-      stroke="currentColor"
-      className="mt-3 w-full"
-    >
-      <path d={LINES[format]} vectorEffect="non-scaling-stroke" />
-    </svg>
+        <FileIcon
+          format={format}
+          className={`w-12 ${state === "busy" ? "animate-busy" : ""}`}
+        />
+        <span className="grid gap-1">
+          <span className="text-label font-medium wrap-anywhere hyphens-auto">
+            {name}
+          </span>
+          <span
+            className={`text-caption ${state === "failed" ? "text-danger" : "text-ink-muted"}`}
+          >
+            {info}
+          </span>
+        </span>
+      </button>
+      {/* Bei einem Fehler ist Entfernen der nächste Schritt und deshalb immer zu sehen. */}
+      <button
+        type="button"
+        aria-label={`${name} entfernen`}
+        onClick={onRemove}
+        className={`absolute top-1 right-1 grid size-target place-items-center rounded-control text-ink-muted -outline-offset-2 transition-[color,opacity] hover:text-ink focus-visible:opacity-100 pointer-coarse:opacity-100 ${state === "failed" ? "" : "opacity-0 group-hover:opacity-100"}`}
+      >
+        <Trash />
+      </button>
+    </li>
   );
 }

@@ -1,6 +1,184 @@
 @import "tailwindcss";
 
-/* iOS 26: Nur so decken die Backdrops von Base UI den ganzen Bildschirm ab. */
-body {
-  position: relative;
+/*
+ * Design-Tokens. Bedeutung und Verwendung stehen in docs/design-tokens.md, ein Test hält
+ * beide gleich. `static` gibt alle Variablen aus, auch wenn noch keine Klasse sie nutzt.
+ */
+@theme static {
+  /* Schaltet die Vorgaben von Tailwind ab: `bg-red-500` oder `p-7` gibt es hier nicht. */
+  --*: initial;
+
+  /* Farben: Flächen */
+  --color-canvas: #dbe5e5;
+  --color-surface: #ffffff;
+  --color-surface-hover: #ebf1f1;
+  --color-surface-sunken: #b4c6c8;
+  --color-overlay: #0c2a3280;
+
+  /* Farben: Schrift und Linien */
+  --color-ink: #0c2a32;
+  --color-ink-muted: #38525a;
+  --color-on-fill: #ffffff;
+  --color-line: #bccccd;
+  --color-line-strong: #64808a;
+
+  /* Farben: Bedienung */
+  --color-accent: #0b5463;
+  --color-accent-hover: #073b47;
+  --color-accent-soft: #c5dcdf;
+  --color-focus: #0b5463;
+
+  /* Farben: Zitat */
+  --color-citation: #4b4300;
+  --color-citation-mark: #f6ef45;
+  --color-citation-mark-active: #ffc21f;
+
+  /* Farben: keine passende Stelle */
+  --color-no-match: #55524f;
+  --color-no-match-soft: #eeecea;
+
+  /* Farben: Status und Fehler */
+  --color-busy: #2c55a0;
+  --color-busy-soft: #e0e8f7;
+  --color-success: #1c6440;
+  --color-success-soft: #dbeee1;
+  --color-danger: #a3211b;
+  --color-danger-hover: #7d1510;
+  --color-danger-soft: #fbe5e1;
+
+  /* Markerstrich: schräge Enden wie von einer Keilspitze */
+  --background-image-marker: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--color-citation-mark) 0.22em calc(100% - 0.22em),
+    transparent calc(100% - 0.2em)
+  );
+  --background-image-marker-active: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--color-citation-mark-active) 0.22em calc(100% - 0.22em),
+    transparent calc(100% - 0.2em)
+  );
+
+  /* Schriften */
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-source: var(--font-literata), Georgia, serif;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  /* Schriftgrößen */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.4;
+  --text-quote: 1rem;
+  --text-quote--line-height: 1.65;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 600;
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.02em;
+  --text-heading--font-weight: 600;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+
+  /* Abstände */
+  --spacing-0: 0rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-icon: 1.25rem;
+  --spacing-target: 2.75rem;
+
+  /* Breiten */
+  --container-rail: 18rem;
+  --container-popover: 20rem;
+  --container-dialog: 28rem;
+  --container-reading: 38rem;
+
+  /* Radien */
+  --radius-page: 0.125rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+
+  /* Schatten */
+  --shadow-page: 0 1px 2px #0c2a3240, 0 6px 16px -6px #0c2a3259;
+  --shadow-popup: 0 2px 4px #0c2a321f, 0 12px 28px -8px #0c2a3266;
+  --shadow-dialog: 0 4px 8px #0c2a321f, 0 32px 64px -16px #0c2a3280;
+
+  /* Bewegung */
+  --transition-duration-quick: 120ms;
+  --transition-duration-move: 240ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --default-transition-duration: var(--transition-duration-quick);
+  --default-transition-timing-function: var(--ease-enter);
+  --animate-mark: mark 480ms var(--ease-enter) both;
+  --animate-busy: busy 1.4s ease-in-out infinite;
+
+  /* Breakpoints */
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 75rem;
+
+  /* Ebenen */
+  --z-index-sticky: 10;
+  --z-index-dialog: 20;
+  --z-index-popup: 30;
+  --z-index-toast: 40;
+
+  @keyframes mark {
+    from {
+      background-size: 0% 100%;
+    }
+  }
+
+  @keyframes busy {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Weniger Bewegung gilt überall, ohne dass eine Komponente daran denken muss. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-duration-quick: 0ms;
+    --transition-duration-move: 0ms;
+    --animate-mark: none;
+    --animate-busy: none;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-line);
+  }
+
+  /* iOS 26: Nur mit `position: relative` decken die Backdrops von Base UI den ganzen Bildschirm ab. */
+  body {
+    @apply relative bg-canvas font-sans text-body text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }

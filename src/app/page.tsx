@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="text-3xl font-semibold">everlast-notebook</h1>
+    <main className="mx-auto max-w-reading px-4 py-16">
+      <h1 className="text-display">everlast-notebook</h1>
       <p className="mt-4">
         PDFs in Notebooks hochladen, Fragen stellen und Antworten mit Zitaten
         bekommen.

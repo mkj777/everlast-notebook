@@ -1,6 +1,6 @@
 # 001: Suche in den Quellen über Gemini File Search
 
-- **Status:** angenommen, vorläufig. Die Prüfung und Messung in #5 bestätigt oder kippt die Entscheidung.
+- **Status:** angenommen, technisch bestätigt durch die Messung in #5 (siehe [Ergebnisse](#ergebnisse-der-prüfung)). Offen ist eine Frage zu den Nutzungsbedingungen, die Max entscheidet (002).
 - **Datum:** 2026-12-21
 
 ## Kontext
@@ -26,17 +26,68 @@ Sie bestätigt, dass die fertige Lösung für unsere PDFs reicht.
 
 ## Folgen
 
-- **Ein File-Search-Store pro Notebook.** Fragen suchen nur im Store des aktuellen Notebooks. Ein Fehler in einem Metadaten-Filter kann deshalb keine Stellen aus fremden Notebooks liefern. Löschen ist einfach: Mit dem Notebook verschwindet sein Store, mit einer Quelle ihr Dokument im Store. Erlaubt das Projekt nicht genug Stores, nehmen wir einen Store pro Nutzer mit dem Filter `notebook_id`, und Tests sichern ihn ab (#5 prüft das).
+- **Ein File-Search-Store pro Notebook.** Fragen suchen nur im Store des aktuellen Notebooks. Ein Fehler in einem Metadaten-Filter kann deshalb keine Stellen aus fremden Notebooks liefern. Löschen ist einfach: Mit dem Notebook verschwindet sein Store, mit einer Quelle ihr Dokument im Store. Das Projekt erlaubt genug Stores: 60 ließen sich ohne Fehler anlegen.
 - **Port statt fester Bindung.** Die Suche ist ein Port im Fachbereich `retrieval`. Der Adapter für File Search ist austauschbar gegen eine eigene Pipeline (Option 1), und Tests laufen mit einer Fake-Implementierung.
-- **Keine eigene Tabelle für Abschnitte.** Die Datenbank speichert pro Notebook den Namen des Stores und pro Quelle den Namen des Dokuments darin.
-- **Zitate bleiben geprüft.** Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Sie werden mit Quelle, Seite und Textausschnitt gespeichert, damit sie nach dem Neuladen funktionieren.
-- **Hervorhebung im Viewer.** Seite und Text des Zitats kommen von File Search. Der Viewer sucht diesen Text im Textlayer von pdf.js auf der Seite.
+- **Keine eigene Tabelle für Abschnitte.** Die Datenbank speichert pro Notebook den Namen des Stores und pro Quelle den Namen des Dokuments darin. Der Dokumentname dient nur zum Löschen, denn Zitate enthalten ihn nicht.
+- **Zitate bleiben geprüft.** Der Server übernimmt nur Zitate, deren `custom_metadata.source_id` zu einer bereiten Quelle dieses Notebooks gehört. Die ID setzt der Server beim Import. Sie werden mit Quelle, Seite und Textausschnitt gespeichert, damit sie nach dem Neuladen funktionieren.
+- **Hervorhebung im Viewer.** Seite und Text des Zitats kommen von File Search. Der Viewer sucht diesen Text im Textlayer von pdf.js auf der genannten Seite und auf der Folgeseite.
 - **Eigene Prüfung bleibt.** Die Datei wird vor dem Import auf Typ, Größe, Seitenzahl und lesbaren Text geprüft, so wie im PRD beschrieben.
 - **Daten bei Google.** Die PDFs liegen im Store bei Google, bis wir sie löschen. Das steht im README, zusammen mit der Frage nach der Nutzung zum Training (002).
 
+## Ergebnisse der Prüfung
+
+Gemessen am 21.12.2026 mit einem Schlüssel ohne Abrechnung, `@google/genai` 3.12.0 und der Interactions API. Die Angaben aus der Doku stammen vom selben Tag.
+
+### Suchqualität
+
+Testsatz: drei PDFs (deutsches Gesetz, englisches Framework, zweispaltiges Paper) und 16 Fragen in `tests/fixtures/retrieval/`. 13 Fragen sind beantwortbar (fünf genaue Begriffe, fünf Umschreibungen, drei Folgefragen), drei sind themenfremd.
+
+| Variante | richtige Seite zitiert | Antwort richtig | themenfremd erkannt | Median pro Antwort |
+| --- | --- | --- | --- | --- |
+| **`gemini-3.5-flash-lite`, Text (gewählt)**, drei Läufe | 13/13, 12/13, 12/13 | 13/13 in jedem Lauf | 3/3 in jedem Lauf | 3,6 s, 2.500 Tokens |
+| `gemini-3.5-flash-lite`, JSON-Schema | **1/13**, sonst fehlt das Zitat | 13/13 | 3/3 | – |
+| `gemini-3.5-flash-lite`, Text, Abschnitte mit 100 Tokens | 11/13, zweimal fälschlich „nicht gefunden“ | 11/13 | 3/3 | 5,5 s, 1.600 Tokens |
+| `gemini-3.1-flash-lite`, Text und JSON, nur sechs Fragen | 5/5 und 5/5 | 5/5 und 5/5 | 1/1 und 1/1 | – |
+| `gemini-helium`, Text und JSON, abgebrochen am Tageslimit | 2/2 und 5/5 | 2/2 und 5/5 | – | – |
+
+- Beide Fehltreffer der gewählten Variante sind dieselbe Frage. Der zitierte Abschnitt beginnt auf Seite 4, die Tabelle mit der Antwort steht auf Seite 5. Zählt die Folgeseite mit, sind es 13/13.
+- „Themenfremd“ enthält eine schwere Frage: das Höchstbußgeld nach Artikel 83 DSGVO. Das BDSG verweist nur darauf, Modelle kennen den Betrag aus dem Training. Sie wurde jedes Mal abgelehnt.
+- 16 Fragen zeigen, ob das Verfahren trägt. Für feine Unterschiede zwischen Modellen sind es zu wenige.
+
+Rohdaten: `scripts/eval/results/`. Wiederholen (Node ab 22.18, rund 90 Sekunden, 17 Anfragen):
+
+```bash
+cd scripts/eval && npm ci && npm run eval
+```
+
+Der Schlüssel kommt aus `GEMINI_API_KEY` oder aus der `.env.local` im Haupt-Checkout. Das Skript prüft auch das Löschen und räumt seinen Store am Ende auf.
+
+### Was funktioniert, und was beim Bauen zu beachten ist
+
+- **Zitate** sind Annotationen vom Typ `file_citation` am Textblock ([Referenz](https://aistudio.google.com/api-reference/interactions-api)). Wir brauchen `custom_metadata.source_id`, `page_number`, `source` (der Textausschnitt), `start_index` und `end_index`.
+  - `document_uri` enthält den Namen des Stores, **nicht** den des Dokuments. Zuordnen lässt sich ein Zitat nur über `source_id`.
+  - `start_index` und `end_index` zählen **Bytes** in UTF-8, keine Zeichen. Mit Umlauten sitzt die Marke sonst falsch.
+  - `page_number` zählt PDF-Seiten ab 1, nicht die gedruckten Seitenzahlen. Es ist die Seite, auf der der Abschnitt **beginnt**.
+  - `source` ist der ganze Abschnitt, etwa 1.200 bis 1.600 Zeichen, nicht nur der belegende Satz. Tabellen kommen mit `|` als Trenner. Ohne Leer- und Satzzeichen verglichen, stehen im Median 96 % des Textes im Textlayer der Seite, im schlechtesten Fall 68 %.
+- **Strukturierte Ausgabe** lässt sich mit File Search kombinieren, aber beim gewählten Modell verschwinden dabei fast alle Zitate. Deshalb: normaler Text mit Annotationen, und für „keine passende Stelle“ ein festes Codewort im Systemprompt. Eine Antwort ohne Zitat gilt ebenfalls als „keine passende Stelle“.
+- **Folgefragen** funktionieren, wenn der Verlauf als `user_input` und `model_output` in `input` mitgeht.
+- **Löschen** funktioniert: Nach dem Löschen eines Dokuments kamen keine Zitate mehr daraus. Ein gelöschter Store antwortet mit 404. Beides braucht `force: true`, sobald Inhalt da ist.
+- **`store: false`** gehört in jede Anfrage. Sonst speichert Google Frage und Antwort im Gratis-Tarif einen Tag lang ([Doku](https://aistudio.google.com/docs/interactions-overview#data-storage-retention)).
+
+### Limits und Kosten
+
+| Frage | Antwort | Quelle |
+| --- | --- | --- |
+| Kostet das Indexieren etwas? | Nein, File Search ist im Gratis-Tarif „Free of charge“ | [Preise](https://ai.google.dev/gemini-api/docs/pricing), Importe liefen ohne Abrechnung |
+| Speicher | 1 GB pro Projekt, 100 MB pro Datei. Gezählt wird mit Embeddings, etwa das Dreifache der Datei. Real passen also rund 330 MB PDFs hinein | [Doku](https://ai.google.dev/gemini-api/docs/file-search#rate-limits) |
+| Stores pro Projekt | kein Limit in der Doku, 60 leere Stores ohne Fehler angelegt | gemessen |
+| Dauer eines Imports | 8 bis 46 Seiten: 5 bis 11 s. 325 Seiten mit 3,5 MB: 25 s | gemessen |
+| Passt das in eine Vercel-Funktion? | Ja, Hobby erlaubt 300 s | [Vercel](https://vercel.com/docs/functions/configuring-functions/duration) |
+| Anfragen an das Modell | siehe 002 | |
+
 ## Ausweg
 
-Fällt eine dieser Prüfungen in #5 durch, gilt Option 1 mit Postgres-Volltextsuche, pgvector und Gemini-Embeddings:
+Keine der Bedingungen für den Ausweg ist eingetreten. Er bleibt hier stehen, falls sich das ändert. Dann gilt Option 1 mit Postgres-Volltextsuche, pgvector und Gemini-Embeddings:
 - File Search ist mit einem Gratis-Schlüssel ohne Abrechnung nicht nutzbar
 - `page_number` fehlt bei PDFs
 - die Treffer im Testsatz sind deutlich zu schlecht

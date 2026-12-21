@@ -4,7 +4,7 @@
 
 everlast-notebook ist ein kleiner Klon von NotebookLM. Ein Nutzer legt Notebooks an und lädt PDFs als Quellen hoch. Danach stellt er Fragen zu diesen Quellen und bekommt Antworten mit Zitaten. Ein Klick auf ein Zitat springt an die passende Stelle im PDF. Jeder Nutzer sieht nur seine eigenen Notebooks. Alles bleibt nach dem Neuladen erhalten. Die App ist auch auf dem Handy benutzbar.
 
-Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funktionsumfang auch die Codequalität und die Tests. Ebenso zählen die Wahl der Werkzeuge (bewährte Bibliotheken oder selbst gebaut), die Sicherheit bei Login und Upload, die Dokumentation und die Architektur. Ein weiterer Punkt ist die Arbeit mit KI-Agenten, die man im Git-Verlauf nachvollziehen kann. Wie schnell abgegeben wird, fließt ebenfalls in die Bewertung ein.
+Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/testaufgabe.md](../docs/testaufgabe.md). Bewertet werden neben dem Funktionsumfang auch die Codequalität und die Tests. Ebenso zählen die Wahl der Werkzeuge (bewährte Bibliotheken oder selbst gebaut), die Sicherheit bei Login und Upload, die Dokumentation und die Architektur. Ein weiterer Punkt ist die Arbeit mit KI-Agenten, die man im Git-Verlauf nachvollziehen kann. Wie schnell abgegeben wird, fließt ebenfalls in die Bewertung ein.
 
 **Feste Entscheidungen**
 

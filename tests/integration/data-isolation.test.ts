@@ -148,9 +148,8 @@ describe("eigene Daten", () => {
       .single()
       .throwOnError();
     expect(data.title).toBe("Neuer Titel");
-    expect(Date.parse(data.updated_at)).toBeGreaterThan(
-      Date.parse(ofA.notebooks.updated_at),
-    );
+    // Nicht „größer als“: Die Uhr der Docker-VM kann beim Abgleich zurückspringen.
+    expect(data.updated_at).not.toBe(ofA.notebooks.updated_at);
   });
 
   it("verschwinden mit dem Notebook", async () => {

@@ -36,6 +36,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Next.js mit TypeScript (strict), ESLint und Prettier sind eingerichtet
 - [ ] Vitest ist für Unit-Tests eingerichtet, Playwright für E2E-Tests
 - [ ] `scripts/check.sh` führt Lint, Typecheck und Tests aus und endet bei einem Fehler mit einem Exit-Code ungleich 0
+- [ ] `scripts/check.sh` prüft auch die Workflows unter `.github/workflows/` mit actionlint (mit shellcheck)
 - [ ] Die GitHub Actions CI ruft `scripts/check.sh` bei jedem PR auf
 - [ ] Die lokale Entwicklung läuft gegen eine lokale Supabase (`supabase start`, Docker). Migrationen liegen unter `supabase/migrations/`
 - [ ] Eine `CLAUDE.md` enthält, was man im Code nicht sieht

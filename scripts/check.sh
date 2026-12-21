@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Der eine Prüfbefehl, lokal und in der CI. Endet beim ersten Fehler mit einem
+# Exit-Code ungleich 0. Kein Schritt wird übersprungen, wenn ein Werkzeug fehlt.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+PATH="$PWD/node_modules/.bin:$PATH"
+
+# Das Image enthält actionlint und shellcheck. Der Digest legt beide Versionen fest.
+ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Workflows (actionlint mit shellcheck)"
+# MSYS_NO_PATHCONV: Git Bash unter Windows soll die Pfade im Container nicht umschreiben.
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT_IMAGE" -color
+
+step "Lint und Formatierung (ESLint, Prettier)"
+eslint . --max-warnings 0
+prettier --check .
+
+step "Schichtgrenzen (dependency-cruiser)"
+depcruise src
+
+step "Typecheck"
+next typegen
+tsc --noEmit
+
+step "Lokale Supabase mit allen Migrationen"
+# Die Ausgabe enthält Schlüssel, wenn auch nur die lokalen. Fehler stehen auf stderr.
+supabase start >/dev/null
+supabase migration up
+supabase_env=$(supabase status -o env \
+  --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+  --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+  --override-name auth.secret_key=SUPABASE_SECRET_KEY)
+set -a
+eval "$supabase_env"
+set +a
+
+step "Unit- und Integrationstests (Vitest)"
+vitest run
+
+step "Build"
+next build
+
+step "Rauchtest im Browser (Playwright)"
+playwright test
+
+step "Alles grün"

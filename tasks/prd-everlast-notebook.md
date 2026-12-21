@@ -15,8 +15,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
-| KI | Google Gemini API im Gratis-Tarif mit einem Flash- oder Flash-Lite-Modell, bei Bedarf Googles Embedding-Modell. Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
-| Suche in den Quellen | RAG-Pipeline mit Open-Source-Werkzeugen. Welche Stufen und welche Tools das Modell bekommt, wird recherchiert und gemessen (US-010) |
+| KI | Google Gemini API im Gratis-Tarif mit einem Flash- oder Flash-Lite-Modell (ab Gemini 3). Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
+| Suche in den Quellen | Gemini File Search (fertiges RAG der Gemini API), ein Store pro Notebook, hinter einem Port. Vorläufig, siehe `docs/decisions/001-retrieval.md`. Die Prüfung und Messung macht US-010 |
 
 ## 2. Ziele
 
@@ -59,10 +59,10 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 **Beschreibung:** Als Entwickler brauche ich Tabellen mit Row Level Security, damit Daten auch bei einem Fehler im Code nicht zu fremden Nutzern gelangen.
 
 **Akzeptanzkriterien:**
-- [ ] Die Tabellen `notebooks`, `sources`, `chunks` und `messages` sind per Migration angelegt (Felder siehe 7.)
+- [ ] Die Tabellen `notebooks`, `sources` und `messages` sind per Migration angelegt (Felder siehe 7.)
 - [ ] RLS ist auf allen Tabellen aktiv. Jede Policy prüft `user_id = auth.uid()`
 - [ ] Der Storage-Bucket `sources` ist privat. Die Storage-Policies erlauben nur Pfade unter `{auth.uid()}/…`
-- [ ] Löschen kaskadiert: Mit einem Notebook verschwinden seine Quellen, Abschnitte und Nachrichten
+- [ ] Löschen kaskadiert: Mit einem Notebook verschwinden seine Quellen und Nachrichten
 - [ ] Ein Test belegt: Nutzer B bekommt beim Lesen, Ändern und Löschen der Daten von Nutzer A nichts zurück bzw. einen Fehler. Das gilt für Tabellen und Storage
 - [ ] Typecheck ist grün
 
@@ -91,7 +91,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 **Akzeptanzkriterien:**
 - [ ] Vor dem Löschen erscheint ein Bestätigungsdialog. Er nennt den Titel und die Zahl der Quellen
-- [ ] Gelöscht werden das Notebook, seine Datenbankzeilen und die PDF-Dateien im Storage
+- [ ] Gelöscht werden das Notebook, seine Datenbankzeilen, die PDF-Dateien im Storage und sein File-Search-Store bei Google
 - [ ] Danach führt die App auf die Notebook-Liste zurück. Der alte Link zeigt „Notebook nicht gefunden“
 - [ ] Typecheck und Lint sind grün
 - [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
@@ -104,7 +104,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Die Datei geht direkt vom Browser in Supabase Storage, über eine signierte Upload-URL. Sie läuft nicht durch eine Vercel-Funktion, denn deren Limit liegt bei 4,5 MB pro Request
 - [ ] Der Server vergibt den Speicherpfad selbst (`{user_id}/{notebook_id}/{source_id}.pdf`). Der Dateiname des Nutzers landet nur als angezeigter Name in der Datenbank
 - [ ] Jede Quelle zeigt ihren Status: hochladen → verarbeiten → bereit oder fehlgeschlagen
-- [ ] Eine Quelle lässt sich einzeln löschen
+- [ ] Eine Quelle lässt sich einzeln löschen, auch ihr Dokument im File-Search-Store
 - [ ] Typecheck und Lint sind grün
 - [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
 
@@ -113,10 +113,10 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 **Akzeptanzkriterien:**
 - [ ] Der Server prüft die Datei selbst. Die Magic Bytes müssen `%PDF-` lauten, Größe und Seitenzahl müssen unter den Limits liegen. Dem MIME-Typ und der Endung vom Client wird nicht vertraut
-- [ ] Der Text wird pro Seite ausgelesen und in Abschnitte zerlegt. Jeder Abschnitt kennt seine Quelle, seine Seite und seine Position
-- [ ] Die Abschnitte werden so gespeichert, wie es die Entscheidung aus US-010 verlangt (zum Beispiel Volltextindex und/oder Embedding)
-- [ ] Am Ende steht `ready` mit der Seitenzahl oder `failed` mit einem Fehlercode
-- [ ] Unit-Tests decken das Zerlegen ab: Seitengrenzen, leere Seiten, sehr lange Absätze
+- [ ] Der Server prüft mit pdf.js, ob das PDF lesbaren Text hat. Ein Scan ohne Text wird abgelehnt, weil Zitate und Hervorhebung Text brauchen
+- [ ] Erst die geprüfte Datei wird in den File-Search-Store des Notebooks importiert, mit `source_id` als Metadatum. Der Server wartet, bis der Import fertig ist
+- [ ] Am Ende steht `ready` mit der Seitenzahl und dem Namen des Dokuments im Store, oder `failed` mit einem Fehlercode. Ein Fehler beim Import (auch 429) wird verständlich gemeldet
+- [ ] Unit-Tests decken die Prüfung ab, der Import läuft in den Tests gegen eine Fake-Implementierung des Ports
 - [ ] Typecheck ist grün
 
 ### US-009: Verständliche Fehler beim Upload
@@ -136,25 +136,24 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Typecheck und Lint sind grün
 - [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
 
-### US-010: RAG-Pipeline und Such-Tools entscheiden (Recherche)
-**Beschreibung:** Als Entwickler brauche ich eine begründete und gemessene Entscheidung. Sie legt fest, welche Stufen der RAG-Kette wir bauen und welche Tools das Modell bekommt, um zu suchen und Stellen zusammenzuführen. Davon hängen US-008, US-011 und US-013 ab.
+### US-010: Gemini File Search prüfen und messen
+**Beschreibung:** Als Entwickler brauche ich die Bestätigung, dass Gemini File Search im Gratis-Tarif für diese App reicht, bevor Upload und Chat darauf gebaut werden. Davon hängen US-008, US-011, US-013 und US-014 ab.
 
 **Akzeptanzkriterien:**
-- [ ] Bewertet sind die Stufen:
-  - Zerlegen nach Seiten und Struktur
-  - Volltextsuche
-  - Embeddings
-  - hybride Suche mit Zusammenführung
-  - Reranker
-  - Kontext vor jedem Abschnitt
-  - Umformulieren der Frage
-  - agentische Suche mit Tools
-
-  Für jede Stufe steht: jetzt bauen, später oder nicht
-- [ ] Die Tools des Modells sind festgelegt, zum Beispiel `search_sources`, `read_page` und `list_sources`, mit der höchsten Zahl an Suchschritten und der Regel für die Zusammenführung. Alternativ ist begründet, warum eine feste Pipeline mit einem Schritt reicht
-- [ ] Es kommen nur Open-Source-Werkzeuge und der vorhandene Stack zum Einsatz (Postgres-Volltext, pgvector), dazu die Gemini API im Gratis-Tarif. Es wird nichts gekauft. Das fertige RAG von Google („File Search“) wird nicht genutzt
-- [ ] Ein Testsatz im Repo (2 bis 3 PDFs, etwa 15 Fragen mit erwarteter Quelle und Seite) und ein wiederholbares Skript messen mindestens zwei Varianten: Treffer unter den besten k, Erkennen von „keine passende Stelle“, gültiges JSON
-- [ ] Die Entscheidung liegt als `docs/decisions/001-retrieval.md` vor: Kontext, Optionen, Messergebnisse, Wahl, Folgen. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
+- [ ] Mit einem Gratis-Schlüssel ohne Abrechnung ist nachgewiesen:
+  - PDFs lassen sich in einen Store importieren
+  - eine Anfrage mit dem Tool File Search liefert Zitate mit Dokument, `page_number` und Textausschnitt
+  - strukturierte Ausgabe lässt sich mit File Search kombinieren
+- [ ] Geklärt sind:
+  - die Limits (Anfragen pro Minute und pro Tag, Speicher)
+  - ob das Indexieren im Gratis-Tarif etwas kostet
+  - wie viele Stores ein Projekt haben darf (ein Store pro Notebook oder pro Nutzer mit Filter)
+  - wie lange ein Import dauert
+  - ob Eingaben zum Training genutzt werden
+- [ ] Ein Testsatz im Repo (2 bis 3 PDFs mit erlaubter Lizenz, etwa 15 Fragen mit erwarteter Quelle und Seite, darunter genaue Begriffe, Umschreibungen, Folgefragen und themenfremde Fragen) und ein wiederholbares Skript messen:
+  - wie oft die richtige Seite zitiert wird
+  - ob „keine passende Stelle“ erkannt wird
+- [ ] `docs/decisions/001-retrieval.md` enthält die Ergebnisse und bestätigt die Entscheidung oder wechselt auf den dort beschriebenen Ausweg. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
 
 ### US-011: Frage stellen, Antwort mit Zitaten
 **Beschreibung:** Als Nutzer möchte ich eine Frage zu den Quellen eines Notebooks stellen und eine Antwort bekommen, die ihre Belege nennt.
@@ -162,13 +161,13 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 **Akzeptanzkriterien:**
 - [ ] Eingabefeld im Notebook. Enter sendet, Shift+Enter macht einen Zeilenumbruch
 - [ ] Ohne Quelle im Status `ready` ist die Eingabe gesperrt, mit einem Hinweis „Lade zuerst ein PDF hoch“
-- [ ] Gesucht wird nur in den bereiten Quellen dieses Notebooks
-- [ ] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf einen tatsächlich gefundenen Abschnitt, also auf Quelle, Seite und zitierten Text. Ein Zitat, das auf keinen bekannten Abschnitt zeigt, wird verworfen und nie angezeigt
-- [ ] Die Zitate baut die App selbst, weil kleine Modelle keine eingebaute Zitierfunktion haben. Das Modell bekommt die Abschnitte mit kurzen IDs, zum Beispiel `S3`. Es antwortet als strukturiertes JSON: Text mit Marken plus die verwendeten IDs. Der Server prüft jede ID gegen die übergebenen Abschnitte. Liefert das Modell kein gültiges JSON, folgt genau ein neuer Versuch, danach eine Fehlermeldung
+- [ ] Gesucht wird nur im File-Search-Store dieses Notebooks und nur in seinen bereiten Quellen
+- [ ] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf eine Stelle, die File Search geliefert hat, also auf Quelle, Seite und zitierten Text
+- [ ] Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Alle anderen werden verworfen und nie angezeigt
 - [ ] Fährt man mit der Maus über eine Zitatmarke oder tippt sie an, erscheinen Quellname, Seite und Textausschnitt
 - [ ] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent des Gratis-Tarifs (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“
 - [ ] Frage und Antwort samt Zitaten werden gespeichert
-- [ ] Unit-Tests decken das Zuordnen der Zitate ab. Der KI-Anbieter steckt hinter einem Interface und wird in den Tests ersetzt
+- [ ] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Der KI-Anbieter und File Search stecken hinter Ports und werden in den Tests ersetzt
 - [ ] Typecheck und Lint sind grün
 - [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
 
@@ -187,7 +186,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 **Akzeptanzkriterien:**
 - [ ] Jedes Notebook hat einen Chatverlauf. Neue Fragen hängen sich an
-- [ ] Die Suche und das Modell bekommen die letzten Nachrichten als Kontext. So findet eine Folgefrage mit „dort“ oder „das“ die richtigen Stellen, zum Beispiel weil die Frage vor der Suche umformuliert wird
+- [ ] Das Modell bekommt die letzten Nachrichten als Kontext. So findet File Search auch bei einer Folgefrage mit „dort“ oder „das“ die richtigen Stellen
 - [ ] Der Kontext ist begrenzt (Anzahl der Nachrichten oder Tokens), damit lange Verläufe nicht scheitern
 - [ ] „Verlauf leeren“ entfernt alle Nachrichten des Notebooks, nach einer Bestätigung
 - [ ] Typecheck und Lint sind grün
@@ -198,7 +197,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 **Akzeptanzkriterien:**
 - [ ] Ein Klick auf eine Zitatmarke öffnet die Quelle in einem PDF-Viewer (pdf.js, zum Beispiel `react-pdf`) auf der richtigen Seite
-- [ ] Der zitierte Text ist auf der Seite hervorgehoben. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
+- [ ] Der zitierte Text aus File Search ist auf der Seite hervorgehoben, über eine Suche im Textlayer von pdf.js. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
 - [ ] Die PDF-Datei wird über eine kurzlebige signierte URL geladen (wenige Minuten gültig). Der Bucket bleibt privat
 - [ ] Auf dem Desktop steht der Viewer neben dem Chat, auf dem Handy erscheint er als Vollbild-Ansicht mit „Zurück zum Chat“
 - [ ] Auch Zitate aus älteren Antworten springen nach dem Neuladen an die richtige Stelle
@@ -319,9 +318,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - FR-3: Das System muss Notebooks anlegen, auflisten, umbenennen (Titel mit 1 bis 120 Zeichen) und löschen. Beim Löschen verschwinden alle zugehörigen Daten und Dateien.
 - FR-4: Das System muss PDF-Uploads direkt in einen privaten Storage-Bucket annehmen, an einen Pfad, den der Server vergibt.
 - FR-5: Das System muss jede hochgeladene Datei serverseitig prüfen (Magic Bytes, Größe, Seitenzahl, lesbarer Text) und mit einem dieser Status markieren: `processing`, `ready`, `failed` plus Fehlercode.
-- FR-6: Das System muss den Text von `ready`-Quellen in Abschnitte mit Quelle, Seite und Position zerlegen und für die Suche speichern.
-- FR-7: Das System muss zu einer Frage passende Abschnitte nur aus den `ready`-Quellen des aktuellen Notebooks finden.
-- FR-8: Das System muss Antworten erzeugen, deren Zitate ausschließlich auf gefundene Abschnitte verweisen. Ein Zitat ohne passenden Abschnitt wird verworfen.
+- FR-6: Das System muss geprüfte PDFs in den File-Search-Store ihres Notebooks importieren und beim Löschen von Quelle oder Notebook dort wieder entfernen.
+- FR-7: Das System muss zu einer Frage nur im Store des aktuellen Notebooks und nur in seinen `ready`-Quellen suchen.
+- FR-8: Das System muss Antworten erzeugen, deren Zitate ausschließlich auf Dokumente bereiter Quellen dieses Notebooks verweisen. Jedes andere Zitat wird verworfen.
 - FR-9: Das System muss den Fall „keine passende Stelle“ erkennen und als eigene Antwortart anzeigen.
 - FR-10: Das System muss Fragen, Antworten und Zitate pro Notebook speichern und beim Laden in der richtigen Reihenfolge anzeigen.
 - FR-11: Das System muss bei einer Folgefrage die vorherigen Nachrichten (begrenzt) in die Suche und die Antwort einbeziehen.
@@ -334,7 +333,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif der Gemini API
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif der Gemini API, inklusive File Search
+- Eine eigene RAG-Pipeline (Zerlegen, Embeddings, eigene Suche). Sie ist nur der Ausweg aus `docs/decisions/001-retrieval.md`
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
 - Notebooks mit anderen teilen und gemeinsames Bearbeiten
@@ -357,8 +357,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - Next.js App Router. Datenzugriff über Server Components und Route Handlers oder Server Actions. Der Supabase-Client im Browser dient nur für Auth und den direkten Upload.
 - **Domain-Driven Design.** Die Fachlogik ist nach Fachbereichen getrennt. Ein Vorschlag, die genaue Struktur legt US-001 fest:
   - `notebooks`: Notebooks und ihre Regeln
-  - `sources`: Upload, Prüfung, Zerlegen der PDFs
-  - `retrieval`: Suche nach passenden Abschnitten
+  - `sources`: Upload und Prüfung der PDFs
+  - `retrieval`: Index und Suche, als Port mit einem Adapter für Gemini File Search
   - `conversation`: Fragen, Antworten, Zitate, Verlauf
   - `identity`: Nutzer und Session, dünn über Supabase Auth
 - **Schichten pro Fachbereich:**
@@ -371,12 +371,11 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - Der KI-Anbieter steckt hinter einem Port. Tests und E2E laufen mit einer Fake-Implementierung, ohne Schlüssel und Kosten.
 
 **Datenmodell (Entwurf)**
-- `notebooks`: id, user_id, title, created_at, updated_at
-- `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, created_at
-- `chunks`: id, source_id, notebook_id, user_id, page, ordinal, content, Positionsdaten für die Hervorhebung, plus Suchfelder je nach US-010 (tsvector und/oder embedding)
-- `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: chunk_id, source_id, page, quoted_text), created_at
+- `notebooks`: id, user_id, title, file_search_store (Name des Stores bei Google), created_at, updated_at
+- `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (Name des Dokuments im Store), created_at
+- `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: source_id, page, quoted_text), created_at
 
-Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich die Suche später ändert.
+Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich der Store später ändert.
 
 **Grenzen von Vercel Hobby**
 - Ein Request darf höchstens 4,5 MB groß sein. Deshalb gehen Uploads direkt an Supabase Storage (US-007).
@@ -393,10 +392,12 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 - Eine hochgeladene Datei gilt als nicht vertrauenswürdig. Der Server prüft sie, vergibt einen eigenen Pfad und zeigt den Dateinamen nur escaped an. Der PDF-Inhalt wird nie als HTML gerendert.
 - Eingaben werden mit zod validiert. Fremde Notebook-IDs führen zu 404, nicht zu 403, damit nicht verraten wird, ob die ID existiert.
 - Rate Limit auf den Endpunkt, der Fragen beantwortet (FR-16).
-- Prompt Injection aus den Quellen: Der Quelltext geht als Daten an das Modell, nicht als Anweisung. Zitate werden gegen die gefundenen Abschnitte geprüft (FR-8).
+- Prompt Injection aus den Quellen: Der Quelltext geht als Daten an das Modell, nicht als Anweisung. Zitate werden gegen die Quellen des Notebooks geprüft (FR-8).
+- File Search: Der Gemini-Schlüssel bleibt auf dem Server. Jede Anfrage nennt nur den Store des Notebooks, dessen Besitz vorher über die Session geprüft wurde. Ein Store pro Notebook verhindert, dass ein falscher Filter fremde Stellen liefert.
 
 **Tests**
-- Unit-Tests (Vitest): PDF-Prüfung, Zerlegen, Zuordnen der Zitate, Erkennen von „keine passende Stelle“, Validierung.
+- Unit-Tests (Vitest): PDF-Prüfung, Zuordnen und Verwerfen der Zitate, Erkennen von „keine passende Stelle“, Validierung.
+- Messung der Suchqualität mit dem Testsatz aus US-010, gegen die echte API und außerhalb von `scripts/check.sh`, weil sie Kontingent verbraucht.
 - Integrationstests gegen die lokale Supabase: RLS-Isolation zwischen zwei Nutzern für alle Tabellen und Storage.
 - E2E-Tests (Playwright, Desktop und Mobil) mit dem Fake für den KI-Anbieter: einloggen, Notebook anlegen, hochladen, fragen, Zitat öffnen, neu laden, Fehlerfälle.
 - `scripts/check.sh` bündelt alles. In der CI läuft die lokale Supabase im Docker.
@@ -413,7 +414,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 ## 9. Offene Fragen
 
 1. **KI-Anbieter:** vorläufig entschieden, es ist Google Gemini (`docs/decisions/002-llm-provider.md`). Noch offen: Welches Flash-Modell genau? Reichen die Limits des Gratis-Tarifs für die Bewertung? Werden Eingaben zum Training genutzt? Das klärt der Test in US-010.
-2. **Suche:** Volltextsuche, Embeddings, hybrid oder ganze Dokumente. Wird in US-010 entschieden.
+2. **Suche:** vorläufig entschieden, es ist Gemini File Search (`docs/decisions/001-retrieval.md`). Noch offen ist, ob es im Gratis-Tarif mit Seitenzahlen reicht. Das klärt US-010.
 3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
 4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das hängt vom Laufzeitlimit auf Vercel Hobby ab.
 5. **Streaming:** Soll die Antwort beim Schreiben schon erscheinen? Für ein besseres Gefühl ja, aber die Zitate müssen dann am Ende geprüft werden. Nicht gefordert.

@@ -13,8 +13,13 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm exec supabase start
 cp .env.example .env.local   # Werte aus: pnpm exec supabase status
+pnpm seed                    # legt den Testnutzer an
 pnpm dev
 ```
+
+Anmelden geht lokal mit `test@example.com` und `nur-lokal-nie-im-deployment`. Dieses Passwort steht öffentlich im Repo und gilt deshalb nie für ein Deployment. Das Skript weigert sich, den Nutzer in einer anderen als der lokalen Supabase anzulegen.
+
+Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
 
 ## Prüfen
 
@@ -22,7 +27,7 @@ pnpm dev
 scripts/check.sh
 ```
 
-Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build und einen Rauchtest im Browser. Die CI führt bei jedem PR denselben Befehl aus.
+Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.
 

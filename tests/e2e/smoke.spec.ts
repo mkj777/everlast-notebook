@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { signIn, test } from "./test";
 
 test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   const fehler: string[] = [];
@@ -7,7 +8,7 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
     if (message.type() === "error") fehler.push(message.text());
   });
 
-  await page.goto("/");
+  await signIn(page);
 
   await expect(
     page.getByRole("heading", { level: 1, name: "everlast-notebook" }),

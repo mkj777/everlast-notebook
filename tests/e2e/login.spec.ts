@@ -1,0 +1,104 @@
+import { expect } from "@playwright/test";
+import { TEST_USER } from "../../scripts/seed";
+import { signIn, submitLogin, test } from "./test";
+
+const WRONG = "E-Mail oder Passwort ist falsch.";
+
+test.describe("ohne Session", () => {
+  for (const path of ["/", "/gibt-es-nicht", "/_next/image?url=/x.png"]) {
+    test(`Seite ${path} leitet auf /login um`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(303);
+      expect(new URL(response.headers().location!, "http://x").pathname).toBe(
+        "/login",
+      );
+    });
+  }
+
+  // Die Routen gibt es nicht. 401 statt 404 belegt: Auch eine neue Route ist sofort geschützt.
+  for (const path of ["/api", "/api/neu", "/api/bericht.png"]) {
+    test(`API-Route ${path} antwortet mit 401`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(401);
+      expect((await request.post(path)).status()).toBe(401);
+    });
+  }
+});
+
+test("Login führt immer zur Startseite und setzt sichere Cookies", async ({
+  page,
+}) => {
+  await page.goto("/login?next=https://example.com");
+  await submitLogin(page);
+
+  await expect(page.getByText(TEST_USER.email)).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/");
+
+  const cookies = await page.context().cookies();
+  expect(cookies.length).toBeGreaterThan(0);
+  for (const cookie of cookies)
+    expect(cookie).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: "Lax",
+    });
+  // Mit Session kommt die Anfrage bei der (fehlenden) Route an.
+  expect((await page.request.get("/api/neu")).status()).toBe(404);
+  // Wer angemeldet ist, sieht das Formular nicht mehr.
+  await page.goto("/login");
+  expect(new URL(page.url()).pathname).toBe("/");
+});
+
+test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  for (const email of [TEST_USER.email, "unbekannt@example.com"]) {
+    await submitLogin(page, { email, password: "falsch" });
+    // Nach der Antwort ist das Passwort leer und die E-Mail steht noch da.
+    await expect(page.getByLabel("Passwort")).toHaveValue("");
+    await expect(page.getByLabel("E-Mail")).toHaveValue(email);
+    await expect(page.getByText(WRONG)).toBeVisible();
+  }
+  await page.goto("/");
+  expect(new URL(page.url()).pathname).toBe("/login");
+});
+
+test("Nach zehn Versuchen hilft auch das richtige Passwort nicht", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    await submitLogin(page, { ...TEST_USER, password: "falsch" });
+    await expect(page.getByLabel("Passwort")).toHaveValue("");
+  }
+  await expect(page.getByText(WRONG)).toBeVisible();
+
+  await submitLogin(page);
+  await expect(page.getByText("Zu viele Versuche.")).toBeVisible();
+});
+
+test("Logout beendet die Session, auch der Zurück-Button zeigt nichts", async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  await signIn(page);
+  // Voll laden: Nur dann kann der Browser die Seite für „Zurück“ aufheben.
+  const home = await page.goto("/");
+  expect(home?.headers()["cache-control"]).toContain("no-store");
+  await expect(page.getByText(TEST_USER.email)).toBeVisible();
+  const storageState = await page.context().storageState();
+
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await page.waitForURL("/login");
+  expect(await page.context().cookies()).toEqual([]);
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect(page.getByText(TEST_USER.email)).toHaveCount(0);
+
+  // Vorher kopierte Cookies helfen nicht: Die Session ist auch auf dem Server beendet.
+  const thief = await playwright.request.newContext({ baseURL, storageState });
+  expect((await thief.get("/api/neu")).status()).toBe(401);
+  await thief.dispose();
+});

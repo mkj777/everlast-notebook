@@ -53,13 +53,16 @@ set -a
 eval "$supabase_env"
 set +a
 
+step "Testnutzer anlegen"
+node scripts/seed.ts
+
 step "Unit- und Integrationstests (Vitest)"
 vitest run
 
 step "Build"
 next build
 
-step "Rauchtest im Browser (Playwright)"
+step "Tests im Browser (Playwright)"
 playwright test
 
 step "Alles grün"

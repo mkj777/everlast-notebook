@@ -58,6 +58,18 @@ const VERBOTEN = [
     regel: "infrastructure-kennt-keine-oberflaeche",
   },
   {
+    fall: "Adapter importiert den Adapter eines anderen Fachbereichs",
+    datei: "src/modules/sources/infrastructure/fremder-adapter.ts",
+    code: 'import { adapter } from "../../notebooks/infrastructure/adapter"; export default adapter;',
+    regel: "infrastructure-nutzt-andere-nur-ueber-application",
+  },
+  {
+    fall: "Adapter greift in die Fachschicht eines anderen Fachbereichs",
+    datei: "src/modules/sources/infrastructure/fremde-domain.ts",
+    code: 'import { titel } from "../../notebooks/domain/titel"; export default titel;',
+    regel: "infrastructure-nutzt-andere-nur-ueber-application",
+  },
+  {
     fall: "UI-Komponente importiert einen Adapter",
     datei: "src/components/liste.tsx",
     code: 'import { adapter } from "@/modules/notebooks/infrastructure/adapter"; export default adapter;',
@@ -69,9 +81,22 @@ const VERBOTEN = [
     code: 'import { titel } from "./domain/titel"; export default titel;',
     regel: "keine-datei-ausserhalb-der-schichten",
   },
+  {
+    fall: "Import einer Datei neben den Schichten, die selbst nichts importiert",
+    datei: "src/app/typen.ts",
+    code: 'import type { Typ } from "@/modules/notebooks/types"; export type T = Typ;',
+    regel: "kein-import-ausserhalb-der-schichten",
+  },
+  {
+    fall: "Datei ohne jeden Import liegt neben den Schichten",
+    datei: "src/modules/notebooks/konstanten.ts",
+    code: "export const grenze = 1;",
+    regel: "keine-verwaiste-datei-ausserhalb-der-schichten",
+  },
 ];
 
 const ERLAUBT = {
+  "src/modules/notebooks/types.ts": "export type Typ = string;",
   "src/modules/notebooks/domain/titel.ts": 'export const titel = "Titel";',
   "src/modules/notebooks/application/anlegen.ts":
     'import { titel } from "../domain/titel"; export const anlegen = () => titel;',
@@ -79,6 +104,8 @@ const ERLAUBT = {
     'import { anlegen } from "@/modules/notebooks/application/anlegen"; export default anlegen;',
   "src/modules/notebooks/infrastructure/adapter.ts":
     'import { createClient } from "@supabase/supabase-js"; import { titel } from "../domain/titel"; export const adapter = [createClient, titel];',
+  "src/modules/sources/infrastructure/ueber-application.ts":
+    'import { anlegen } from "../../notebooks/application/anlegen"; export default anlegen;',
   "src/components/button.tsx": "export const Button = () => null;",
   "src/app/page.tsx":
     'import { adapter } from "@/modules/notebooks/infrastructure/adapter"; import { anlegen } from "@/modules/notebooks/application/anlegen"; export default [adapter, anlegen];',

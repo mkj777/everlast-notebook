@@ -39,6 +39,20 @@ const config = {
       to: { path: "^src/", pathNot: "^src/modules/" },
     },
     {
+      name: "infrastructure-nutzt-andere-nur-ueber-application",
+      comment:
+        "Adapter nutzen einen anderen Fachbereich nur über dessen Anwendungsschicht.",
+      severity: "error",
+      from: {
+        path: "^src/modules/([^/]+)/infrastructure/",
+        pathNot: "[.]test[.]tsx?$",
+      },
+      to: {
+        path: "^src/modules/[^/]+/(domain|infrastructure)/",
+        pathNot: "^src/modules/$1/",
+      },
+    },
+    {
       name: "adapter-nur-in-app-verdrahten",
       comment:
         "Nur Next.js-Einstiegspunkte (src/app, src/proxy.ts) wählen Adapter aus. UI-Komponenten könnten sonst Server-Code in den Browser ziehen.",
@@ -60,6 +74,28 @@ const config = {
         "Dateien in einem Fachbereich liegen in domain, application oder infrastructure, sonst greift keine der Regeln oben.",
       severity: "error",
       from: {
+        path: "^src/modules/",
+        pathNot: "^src/modules/[^/]+/(domain|application|infrastructure)/",
+      },
+      to: {},
+    },
+    {
+      name: "kein-import-ausserhalb-der-schichten",
+      comment:
+        "Fängt falsch abgelegte Dateien, die selbst nichts importieren, beim Import.",
+      severity: "error",
+      from: {},
+      to: {
+        path: "^src/modules/",
+        pathNot: "^src/modules/[^/]+/(domain|application|infrastructure)/",
+      },
+    },
+    {
+      name: "keine-verwaiste-datei-ausserhalb-der-schichten",
+      comment: "Fängt falsch abgelegte Dateien ohne jeden Import.",
+      severity: "error",
+      from: {
+        orphan: true,
         path: "^src/modules/",
         pathNot: "^src/modules/[^/]+/(domain|application|infrastructure)/",
       },

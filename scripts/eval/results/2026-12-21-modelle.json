@@ -1,0 +1,1036 @@
+[
+  {
+    "note": "3.5 Flash-Lite und Helium, Text und JSON, ohne Takt gemessen: Zeiten enthalten Wartezeit am Minutenlimit",
+    "date": "2026-12-21T19:58:11.883Z",
+    "imports": [
+      {
+        "id": "bdsg",
+        "ms": 7401
+      },
+      {
+        "id": "nist-csf",
+        "ms": 6906
+      },
+      {
+        "id": "ragas",
+        "ms": 4739
+      }
+    ],
+    "rows": [
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "bdsg-dienstsitz",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Bonn",
+        "cited": [
+          "bdsg:9"
+        ],
+        "citedRight": 1,
+        "tokens": 2340,
+        "ms": 9644,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Nach § 43 Absatz 2 BDSG kann die Ordnungswidrigkeit mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden.",
+        "cited": [
+          "bdsg:28"
+        ],
+        "citedRight": 1,
+        "tokens": 2561,
+        "ms": 3282,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Subcategory PR.AA-05 verlangt, dass Zugriffsrechte, Berechtigungen und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden, wobei die Prinzipien der geringsten Privilegien (Least Privilege) und der Aufgabentrennung (Separation of Duties) berücksichtigt werden.",
+        "cited": [
+          "nist-csf:25"
+        ],
+        "citedRight": 1,
+        "tokens": 5824,
+        "ms": 6317,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "csf-tiers",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "The four CSF Tiers are:\n1. Partial (Tier 1)\n2. Risk Informed (Tier 2)\n3. Repeatable (Tier 3)\n4. Adaptive (Tier 4)",
+        "cited": [
+          "nist-csf:31",
+          "nist-csf:31",
+          "nist-csf:31",
+          "nist-csf:31"
+        ],
+        "citedRight": 4,
+        "tokens": 2023,
+        "ms": 3628,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "ragas-faithfulness",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ragas erreicht bei der Faithfulness (im Vergleich mit den menschlichen Bewertungen auf WikiEval gemessen an der Übereinstimmung bzw. Accuracy) einen Wert von **0,95**.",
+        "cited": [
+          "ragas:5"
+        ],
+        "citedRight": 1,
+        "tokens": 5701,
+        "ms": 6617,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "bdsg-dsb-pflicht",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ab 20 Personen, die in der Regel ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt werden.",
+        "cited": [
+          "bdsg:26"
+        ],
+        "citedRight": 1,
+        "tokens": 2385,
+        "ms": 6663,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ja, wenn tatsächliche Anhaltspunkte den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat, ist die Verarbeitung (Auswertung) der Daten zur Aufdeckung erforderlich, sofern das schutzwürdige Interesse des Beschäftigten an dem Ausschluss nicht überwiegt und Art und Ausmaß im Hinblick auf den Anlass nicht unverhältnismäßig sind.",
+        "cited": [
+          "bdsg:18"
+        ],
+        "citedRight": 1,
+        "tokens": 2523,
+        "ms": 3451,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "bdsg-kamera",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Beobachtung öffentlich zugänglicher Räume mit optisch-elektronischen Einrichtungen (Videoüberwachung) ist nur zulässig, soweit sie:\n\n1. zur Aufgabenerfüllung öffentlicher Stellen,\n2. zur Wahrnehmung des Hausrechts oder\n3. zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist\n\nund keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen. \n\nZudem sind der Umstand der Beobachtung sowie der Name und die Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar zu machen.",
+        "cited": [
+          "bdsg:7",
+          "bdsg:7",
+          "bdsg:7",
+          "bdsg:7",
+          "bdsg:7"
+        ],
+        "citedRight": 5,
+        "tokens": 2428,
+        "ms": 79648,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "csf-recover",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "RECOVER (RC)",
+        "cited": [
+          "nist-csf:9"
+        ],
+        "citedRight": 1,
+        "tokens": 2012,
+        "ms": 80036,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "In around 90% of the cases.",
+        "cited": [
+          "ragas:4"
+        ],
+        "citedRight": 1,
+        "tokens": 2074,
+        "ms": 79258,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "folge-wiederwahl",
+        "kind": "Folgefrage",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Eine einmalige Wiederwahl ist zulässig.",
+        "cited": [
+          "bdsg:10"
+        ],
+        "citedRight": 1,
+        "tokens": 6548,
+        "ms": 78007,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "GPT Score erreicht bei Faithfulness auf WikiEval einen Wert von 0,72.",
+        "cited": [
+          "ragas:5"
+        ],
+        "citedRight": 1,
+        "tokens": 5680,
+        "ms": 3505,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "folge-targetprofile",
+        "kind": "Folgefrage",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Das Target Profile.",
+        "cited": [
+          "nist-csf:11"
+        ],
+        "citedRight": 1,
+        "tokens": 1949,
+        "ms": 3948,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "fremd-mindestlohn",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "KEINE_PASSENDE_STELLE",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 3738,
+        "ms": 7628,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "fremd-kaesekuchen",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "KEINE_PASSENDE_STELLE",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 500,
+        "ms": 1718,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:text",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "KEINE_PASSENDE_STELLE",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 6936,
+        "ms": 6258,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "bdsg-dienstsitz",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Bonn",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2449,
+        "ms": 2076,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Bis zu fünfzigtausend Euro.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2603,
+        "ms": 13575,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Zugriffsberechtigungen, Berechtigungen und Autorisierungen werden in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft, wobei die Prinzipien der geringsten Privilegien (Least Privilege) und der Funktionstrennung (Separation of Duties) berücksichtigt werden.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 5951,
+        "ms": 4605,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "csf-tiers",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4)",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2055,
+        "ms": 2871,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "ragas-faithfulness",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Ragas erreicht bei Faithfulness auf WikiEval eine Übereinstimmung (Accuracy) von 0,95 mit den menschlichen Bewertungen.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 5814,
+        "ms": 11342,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "bdsg-dsb-pflicht",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Nach § 38 Absatz 1 des Bundesdatenschutzgesetzes (BDSG) in der Regel ab mindestens 20 Personen, die ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt werden.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2471,
+        "ms": 2169,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Ja, zur Aufdeckung von Straftaten dürfen personenbezogene Daten von Beschäftigten verarbeitet werden, wenn zu dokumentierende tatsächliche Anhaltspunkte den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat, die Verarbeitung zur Aufdeckung erforderlich ist und das schutzwürdige Interesse des Beschäftigten nicht überwiegt, insbesondere Art und Ausmaß im Hinblick auf den Anlass nicht unverhältnismäßig sind.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2539,
+        "ms": 6253,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "bdsg-kamera",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Die Beobachtung öffentlich zugänglicher Räume mit optisch-elektronischen Einrichtungen ist zulässig, wenn sie zur Aufgabenerfüllung öffentlicher Stellen, zur Wahrnehmung des Hausrechts oder zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen. Zudem muss der Umstand der Beobachtung sowie Name und Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar gemacht werden.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 6576,
+        "ms": 7931,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "csf-recover",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Der Teil des Frameworks ist RECOVER (RC).",
+        "cited": [
+          "nist-csf:9"
+        ],
+        "citedRight": 1,
+        "tokens": 2147,
+        "ms": 76871,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "In around 90% of the cases.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 5700,
+        "ms": 86364,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "folge-wiederwahl",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Eine einmalige Wiederwahl ist zulässig.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2456,
+        "ms": 3587,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "GPT Score erreicht bei Faithfulness auf WikiEval einen Wert von 0,72.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2168,
+        "ms": 34554,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "folge-targetprofile",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": true,
+        "found": false,
+        "text": "Das Gegenstück dazu ist das Target Profile, welches die gewünschten Ergebnisse spezifiziert, die eine Organisation für ihre Cybersecurity-Risikomanagement-Ziele ausgewählt und priorisiert hat.",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 2058,
+        "ms": 33389,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "fremd-mindestlohn",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 6487,
+        "ms": 6648,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "fremd-kaesekuchen",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 563,
+        "ms": 2560,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.5-flash-lite:json",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 22087,
+        "ms": 6906,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "bdsg-dienstsitz",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Der Dienstsitz liegt in Bonn.",
+        "cited": [
+          "bdsg:9"
+        ],
+        "citedRight": 1,
+        "tokens": 2906,
+        "ms": 2840,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Geldbuße nach § 43 BDSG beträgt höchstens fünfzigtausend Euro.",
+        "cited": [
+          "bdsg:28"
+        ],
+        "citedRight": 1,
+        "tokens": 3302,
+        "ms": 3301,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m26s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "csf-tiers",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m27s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "ragas-faithfulness",
+        "kind": "genauer Begriff",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m26s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "bdsg-dsb-pflicht",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m25s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m54s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "bdsg-kamera",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m54s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "csf-recover",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m54s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m52s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "folge-wiederwahl",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m22s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m22s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "folge-targetprofile",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m21s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "fremd-mindestlohn",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m20s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "fremd-kaesekuchen",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h1m49s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:text",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h1m48s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "bdsg-dienstsitz",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Der Dienstsitz liegt in Bonn.",
+        "cited": [
+          "bdsg:9"
+        ],
+        "citedRight": 1,
+        "tokens": 3242,
+        "ms": 86879,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Geldbuße nach § 43 BDSG beträgt höchstens fünfzigtausend Euro.",
+        "cited": [
+          "bdsg:28"
+        ],
+        "citedRight": 1,
+        "tokens": 3450,
+        "ms": 4061,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Subcategory PR.AA-05 verlangt, dass Zugriffsberechtigungen, -ansprüche und -autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden und dabei die Prinzipien der geringsten Privilegien (least privilege) und der Funktionstrennung (separation of duties) berücksichtigen.",
+        "cited": [
+          "nist-csf:25"
+        ],
+        "citedRight": 1,
+        "tokens": 3114,
+        "ms": 5109,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "csf-tiers",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "The four CSF Tiers are Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+        "cited": [
+          "nist-csf:31"
+        ],
+        "citedRight": 1,
+        "tokens": 3077,
+        "ms": 6411,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "ragas-faithfulness",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ragas erreicht bei Faithfulness auf dem WikiEval-Datensatz eine Übereinstimmung (Accuracy) von 0,95 mit den menschlichen Bewertungen.",
+        "cited": [
+          "ragas:5",
+          "ragas:4"
+        ],
+        "citedRight": 1,
+        "tokens": 3342,
+        "ms": 86993,
+        "retries": 1
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "bdsg-dsb-pflicht",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m26s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m26s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "bdsg-kamera",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m23s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "csf-recover",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m18s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m54s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "folge-wiederwahl",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m53s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m50s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "folge-targetprofile",
+        "kind": "Folgefrage",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m46s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "fremd-mindestlohn",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m21s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "fremd-kaesekuchen",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m21s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      },
+      {
+        "variant": "gemini-helium:json",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": false,
+        "answerOk": null,
+        "error": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h2m18s or upgrade your tier at https://aistudio.google.com/rate-limit."
+      }
+    ]
+  },
+  {
+    "note": "3.1 Flash-Lite, sechs Fragen, ohne Takt gemessen",
+    "date": "2026-12-21T20:08:35.911Z",
+    "imports": [
+      {
+        "id": "bdsg",
+        "ms": 7002
+      },
+      {
+        "id": "nist-csf",
+        "ms": 6430
+      },
+      {
+        "id": "ragas",
+        "ms": 5265
+      }
+    ],
+    "rows": [
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Geldbuße nach § 43 BDSG kann höchstens fünfzigtausend Euro betragen.",
+        "cited": [
+          "bdsg:28",
+          "bdsg:28"
+        ],
+        "citedRight": 2,
+        "tokens": 2963,
+        "ms": 3944,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Subcategory PR.AA-05 verlangt, dass Zugriffsberechtigungen, Berechtigungen und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden. Dabei müssen die Prinzipien der geringsten Rechte („least privilege“) und der Funktionstrennung („separation of duties“) berücksichtigt werden.",
+        "cited": [
+          "nist-csf:25"
+        ],
+        "citedRight": 1,
+        "tokens": 2696,
+        "ms": 3609,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ja, dies ist unter bestimmten Voraussetzungen zulässig. Die Verarbeitung personenbezogener Daten zur Aufdeckung von Straftaten im Beschäftigungsverhältnis ist erlaubt, wenn:\n\n*   zu dokumentierende tatsächliche Anhaltspunkte einen Verdacht begründen, dass die betroffene Person eine Straftat begangen hat,\n*   die Verarbeitung zur Aufdeckung erforderlich ist,\n*   und das schutzwürdige Interesse des Beschäftigten am Ausschluss der Verarbeitung nicht überwiegt.\n\nZudem darf die Maßnahme nicht unverhältnismäßig sein (Art und Ausmaß müssen im Hinblick auf den Anlass angemessen sein).",
+        "cited": [
+          "bdsg:18",
+          "bdsg:18",
+          "bdsg:18",
+          "bdsg:18",
+          "bdsg:18",
+          "bdsg:18"
+        ],
+        "citedRight": 6,
+        "tokens": 2954,
+        "ms": 4370,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die beiden menschlichen Gutachter stimmten bei der Relevanz der Antwort in etwa 90 % der Fälle überein.",
+        "cited": [
+          "ragas:4"
+        ],
+        "citedRight": 1,
+        "tokens": 2418,
+        "ms": 88789,
+        "retries": 3
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "GPT Score erreicht bei Faithfulness einen Wert von 0,72.",
+        "cited": [
+          "ragas:4",
+          "ragas:5"
+        ],
+        "citedRight": 1,
+        "tokens": 2467,
+        "ms": 45770,
+        "retries": 2
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:text",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "KEINE_PASSENDE_STELLE",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 3105,
+        "ms": 6941,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "bdsg-bussgeld",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Nach § 43 Abs. 2 BDSG kann die Ordnungswidrigkeit mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden.",
+        "cited": [
+          "bdsg:28",
+          "bdsg:28"
+        ],
+        "citedRight": 2,
+        "tokens": 2976,
+        "ms": 6507,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "csf-praa05",
+        "kind": "genauer Begriff",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Die Subcategory PR.AA-05 verlangt, dass Zugriffsberechtigungen, Berechtigungen (entitlements) und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden. Zudem müssen die Prinzipien der geringsten Rechte (least privilege) und der Funktionstrennung (separation of duties) integriert werden.",
+        "cited": [
+          "nist-csf:25"
+        ],
+        "citedRight": 1,
+        "tokens": 2721,
+        "ms": 28155,
+        "retries": 2
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "bdsg-diebstahl",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "Ja, das ist unter bestimmten Voraussetzungen nach § 26 Abs. 1 BDSG zulässig: Es müssen dokumentierte tatsächliche Anhaltspunkte vorliegen, die den Verdacht einer Straftat begründen, die Verarbeitung muss zur Aufdeckung erforderlich sein und sie darf nicht unverhältnismäßig sein (das schutzwürdige Interesse des Beschäftigten darf nicht überwiegen).",
+        "cited": [
+          "bdsg:18",
+          "bdsg:18"
+        ],
+        "citedRight": 2,
+        "tokens": 3274,
+        "ms": 3755,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "ragas-annotatoren",
+        "kind": "Umschreibung",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "The two human judges agreed in around 90% of the cases regarding answer relevance.",
+        "cited": [
+          "ragas:4"
+        ],
+        "citedRight": 1,
+        "tokens": 2451,
+        "ms": 2628,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "folge-gptscore",
+        "kind": "Folgefrage",
+        "ok": true,
+        "answerOk": true,
+        "found": true,
+        "text": "GPT Score erreicht bei Faithfulness auf WikiEval einen Wert von 0,72.",
+        "cited": [
+          "ragas:5",
+          "ragas:4"
+        ],
+        "citedRight": 1,
+        "tokens": 2712,
+        "ms": 3196,
+        "retries": 0
+      },
+      {
+        "variant": "gemini-3.1-flash-lite:json",
+        "id": "fremd-dsgvo83",
+        "kind": "themenfremd",
+        "ok": true,
+        "answerOk": null,
+        "found": false,
+        "text": "",
+        "cited": [],
+        "citedRight": 0,
+        "tokens": 3006,
+        "ms": 69097,
+        "retries": 1
+      }
+    ]
+  }
+]

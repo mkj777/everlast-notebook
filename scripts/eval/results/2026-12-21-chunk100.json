@@ -1,0 +1,338 @@
+{
+  "note": "3.5 Flash-Lite, Text, Abschnitte mit 100 statt 200 Tokens",
+  "date": "2026-12-21T20:11:08.773Z",
+  "imports": [
+    {
+      "id": "bdsg",
+      "ms": 8439
+    },
+    {
+      "id": "nist-csf",
+      "ms": 7395
+    },
+    {
+      "id": "ragas",
+      "ms": 5857
+    }
+  ],
+  "rows": [
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dienstsitz",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Der Dienstsitz ist Bonn.",
+      "cited": [
+        "bdsg:9"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "tokens": 1521,
+      "ms": 6535,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-bussgeld",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Die Geldbuße nach § 43 BDSG kann bis zu fünfzigtausend Euro betragen.",
+      "cited": [
+        "bdsg:28"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.8181818181818182
+      ],
+      "tokens": 1624,
+      "ms": 2725,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-praa05",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Zugriffsberechtigungen, Berechtigungen und Autorisierungen müssen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden, wobei die Prinzipien der geringsten Privilegien (Least Privilege) und der Trennung von Aufgaben (Separation of Duties) zu berücksichtigen sind.",
+      "cited": [
+        "nist-csf:25"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.6923076923076923
+      ],
+      "tokens": 1459,
+      "ms": 4570,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-tiers",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "The four CSF Tiers are:\n\n1. Partial (Tier 1)\n2. Risk Informed (Tier 2)\n3. Repeatable (Tier 3)\n4. Adaptive (Tier 4)",
+      "cited": [
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31"
+      ],
+      "citedRight": 4,
+      "textFound": [
+        0.8148148148148148,
+        0.8148148148148148,
+        0.8148148148148148,
+        0.8148148148148148
+      ],
+      "tokens": 1371,
+      "ms": 3059,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-faithfulness",
+      "kind": "genauer Begriff",
+      "ok": false,
+      "okWithNext": false,
+      "answerOk": false,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "tokens": 3443,
+      "ms": 2848,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dsb-pflicht",
+      "kind": "Umschreibung",
+      "ok": false,
+      "okWithNext": false,
+      "answerOk": false,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "tokens": 1504,
+      "ms": 2707,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-diebstahl",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ja, aber nur unter bestimmten Voraussetzungen: Es müssen zu dokumentierende tatsächliche Anhaltspunkte vorliegen, die den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat. Zudem muss die Verarbeitung zur Aufdeckung erforderlich sein und das schutzwürdige Interesse des Beschäftigten darf nicht überwiegen, insbesondere dürfen Art und Ausmaß im Hinblick auf den Anlass nicht unverhältnismäßig sein.",
+      "cited": [
+        "bdsg:18",
+        "bdsg:18",
+        "bdsg:18"
+      ],
+      "citedRight": 3,
+      "textFound": [
+        0.9375,
+        1,
+        0.9375
+      ],
+      "tokens": 1602,
+      "ms": 3738,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-kamera",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Die Beobachtung öffentlich zugänglicher Räume (Videoüberwachung) ist nur zulässig, soweit sie:\n\n1. zur Aufgabenerfüllung öffentlicher Stellen,\n2. zur Wahrnehmung des Hausrechts oder\n3. zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen.\n\nZudem sind der Umstand der Beobachtung sowie der Name und die Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar zu machen.",
+      "cited": [
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7",
+        "bdsg:7"
+      ],
+      "citedRight": 5,
+      "textFound": [
+        1,
+        1,
+        0.8823529411764706,
+        0.8823529411764706,
+        1
+      ],
+      "tokens": 1631,
+      "ms": 5473,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-recover",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "RECOVER (RC)",
+      "cited": [
+        "nist-csf:9"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.9354838709677419
+      ],
+      "tokens": 1361,
+      "ms": 1626,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-annotatoren",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "They agreed in around 90% of the cases.",
+      "cited": [
+        "ragas:4"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "tokens": 3438,
+      "ms": 6564,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-wiederwahl",
+      "kind": "Folgefrage",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Eine einmalige Wiederwahl ist zulässig.",
+      "cited": [
+        "bdsg:10"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "tokens": 7670,
+      "ms": 18952,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-gptscore",
+      "kind": "Folgefrage",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "GPT Score erreicht bei Faithfulness einen Wert von 0,72.",
+      "cited": [
+        "ragas:5"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "tokens": 3440,
+      "ms": 8577,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-targetprofile",
+      "kind": "Folgefrage",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Das Target Profile.",
+      "cited": [
+        "nist-csf:11"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "tokens": 1316,
+      "ms": 2266,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-mindestlohn",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "tokens": 4339,
+      "ms": 7061,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-kaesekuchen",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "tokens": 500,
+      "ms": 6383,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-dsgvo83",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "tokens": 4243,
+      "ms": 7266,
+      "retries": 0
+    }
+  ]
+}

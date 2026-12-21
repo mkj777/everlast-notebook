@@ -1,0 +1,21 @@
+{
+  "name": "everlast-retrieval-eval",
+  "private": true,
+  "type": "module",
+  "description": "Prüft und misst Gemini File Search gegen die echte API. scripts/check.sh prüft nur die Typen, die Messung läuft dort nicht.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "eval": "node eval.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "3.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "pdfjs-dist": "6.5.438",
+    "typescript": "^7.1.2"
+  }
+}

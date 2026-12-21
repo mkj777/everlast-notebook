@@ -15,8 +15,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
-| KI | Google Gemini API im Gratis-Tarif mit einem Flash- oder Flash-Lite-Modell (ab Gemini 3). Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
-| Suche in den Quellen | Gemini File Search (fertiges RAG der Gemini API), ein Store pro Notebook, hinter einem Port. Vorläufig, siehe `docs/decisions/001-retrieval.md`. Die Prüfung und Messung macht US-010 |
+| KI | Google Gemini API im Gratis-Tarif mit `gemini-3.5-flash-lite`, siehe `docs/decisions/002-llm-provider.md` |
+| Suche in den Quellen | Gemini File Search (fertiges RAG der Gemini API), ein Store pro Notebook, hinter einem Port, siehe `docs/decisions/001-retrieval.md`. Geprüft und gemessen in US-010 |
 
 ## 2. Ziele
 
@@ -141,20 +141,20 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 **Beschreibung:** Als Entwickler brauche ich die Bestätigung, dass Gemini File Search im Gratis-Tarif für diese App reicht, bevor Upload und Chat darauf gebaut werden. Davon hängen US-008, US-011, US-013 und US-014 ab.
 
 **Akzeptanzkriterien:**
-- [ ] Mit einem Gratis-Schlüssel ohne Abrechnung ist nachgewiesen:
+- [x] Mit einem Gratis-Schlüssel ohne Abrechnung ist nachgewiesen:
   - PDFs lassen sich in einen Store importieren
   - eine Anfrage mit dem Tool File Search liefert Zitate mit Dokument, `page_number` und Textausschnitt
   - strukturierte Ausgabe lässt sich mit File Search kombinieren
-- [ ] Geklärt sind:
+- [x] Geklärt sind:
   - die Limits (Anfragen pro Minute und pro Tag, Speicher)
   - ob das Indexieren im Gratis-Tarif etwas kostet
   - wie viele Stores ein Projekt haben darf (ein Store pro Notebook oder pro Nutzer mit Filter)
   - wie lange ein Import dauert
   - ob Eingaben zum Training genutzt werden
-- [ ] Ein Testsatz im Repo (2 bis 3 PDFs mit erlaubter Lizenz, etwa 15 Fragen mit erwarteter Quelle und Seite, darunter genaue Begriffe, Umschreibungen, Folgefragen und themenfremde Fragen) und ein wiederholbares Skript messen:
+- [x] Ein Testsatz im Repo (2 bis 3 PDFs mit erlaubter Lizenz, etwa 15 Fragen mit erwarteter Quelle und Seite, darunter genaue Begriffe, Umschreibungen, Folgefragen und themenfremde Fragen) und ein wiederholbares Skript messen:
   - wie oft die richtige Seite zitiert wird
   - ob „keine passende Stelle“ erkannt wird
-- [ ] `docs/decisions/001-retrieval.md` enthält die Ergebnisse und bestätigt die Entscheidung oder wechselt auf den dort beschriebenen Ausweg. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
+- [x] `docs/decisions/001-retrieval.md` enthält die Ergebnisse und bestätigt die Entscheidung oder wechselt auf den dort beschriebenen Ausweg. Die offenen Punkte aus `002-llm-provider.md` sind geklärt
 
 ### US-011: Frage stellen, Antwort mit Zitaten
 **Beschreibung:** Als Nutzer möchte ich eine Frage zu den Quellen eines Notebooks stellen und eine Antwort bekommen, die ihre Belege nennt.
@@ -431,9 +431,9 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 
 ## 9. Offene Fragen
 
-1. **KI-Anbieter:** vorläufig entschieden, es ist Google Gemini (`docs/decisions/002-llm-provider.md`). Noch offen: Welches Flash-Modell genau? Reichen die Limits des Gratis-Tarifs für die Bewertung? Werden Eingaben zum Training genutzt? Das klärt der Test in US-010.
-2. **Suche:** vorläufig entschieden, es ist Gemini File Search (`docs/decisions/001-retrieval.md`). Noch offen ist, ob es im Gratis-Tarif mit Seitenzahlen reicht. Das klärt US-010.
+1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Es bleibt beim Gratis-Tarif, weil die App ein befristetes Testprojekt ist.
+2. **Suche:** entschieden und gemessen, es ist Gemini File Search (`docs/decisions/001-retrieval.md`).
 3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
-4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das hängt vom Laufzeitlimit auf Vercel Hobby ab.
+4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.
 5. **Streaming:** Soll die Antwort beim Schreiben schon erscheinen? Für ein besseres Gefühl ja, aber die Zitate müssen dann am Ende geprüft werden. Nicht gefordert.
 6. **Verarbeitung:** Läuft die Verarbeitung im Request nach dem Upload, im Hintergrund (`after()` in Next.js) oder in einer Supabase Edge Function? Hängt von den Laufzeitlimits ab.

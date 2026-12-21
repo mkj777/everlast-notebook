@@ -5,3 +5,6 @@ pnpm-lock.yaml
 /playwright-report/
 /test-results/
 /supabase/.temp/
+# Messergebnisse und Testdaten bleiben so, wie sie entstanden sind.
+/scripts/eval/results/
+/tests/fixtures/retrieval/

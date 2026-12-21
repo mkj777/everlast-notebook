@@ -9,51 +9,53 @@
   --*: initial;
 
   /* Farben: Flächen */
-  --color-canvas: #0b0908;
-  --color-surface: #161210;
-  --color-surface-hover: #1f1a16;
-  --color-surface-raised: #241e1a;
-  --color-overlay: #0b0908cc;
+  --color-canvas: #0c0b0a;
+  --color-surface: #161513;
+  --color-surface-raised: #211f1c;
+  --color-surface-hover: #2b2825;
+  --color-overlay: #0c0b0acc;
 
-  /* Farben: Holz und Papier */
-  --color-wood: #462b1a;
-  --color-paper: #e9e5dc;
-  --color-paper-shade: #a39b8d;
-  --color-paper-ink: #1b1713;
+  /* Farben: Papier */
+  --color-paper: #f0ece4;
+  --color-paper-ink: #1d1a16;
 
   /* Farben: Schrift und Linien */
-  --color-ink: #ece6db;
-  --color-ink-muted: #a89e90;
-  --color-line: #2e2822;
-  --color-line-strong: #857a6c;
-  --color-focus: #ece6db;
+  --color-ink: #f3f0ea;
+  --color-ink-muted: #a59f95;
+  --color-line: #2b2825;
+  --color-line-strong: #7d766b;
+  --color-focus: #f3f0ea;
 
   /* Farben: Blattgrün */
-  --color-accent: #82b054;
-  --color-accent-hover: #9cc76f;
-  --color-on-fill: #11150b;
-  --color-citation: #82b054;
-  --color-citation-soft: #26351a;
-  --color-citation-paper: #c6dcae;
+  --color-accent: #86b86b;
+  --color-accent-hover: #9bca82;
+  --color-accent-soft: #26331f;
+  --color-on-fill: #0f160b;
+  --color-citation: #86b86b;
+  --color-citation-soft: #26331f;
+  --color-citation-paper: #cfe3bd;
 
   /* Farben: Zustände */
-  --color-no-match: #b8aa95;
-  --color-busy: #c89b6a;
-  --color-danger: #e8866f;
-  --color-danger-hover: #f3a48f;
+  --color-busy: #86b86b;
+  --color-danger: #ee917e;
+  --color-danger-hover: #f4ac9d;
 
-  /* Material und Marker */
-  --background-image-grain: url("/textures/walnut.webp");
+  /* Farben: Dateiformate */
+  --color-file-pdf: #e0705c;
+  --color-file-docx: #6f9be0;
+  --color-file-md: #c3b9a8;
+  --color-file-txt: #9a958c;
+
+  /* Marker */
   --background-image-marker: linear-gradient(
     var(--color-citation),
     var(--color-citation)
   );
 
   /* Schrift */
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --font-weight-light: 300;
-  --font-weight-normal: 360;
-  --font-weight-medium: 500;
+  --font-sans: var(--font-hanken-grotesk), system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 550;
 
   /* Schriftgrößen */
   --text-caption: 0.8125rem;
@@ -61,25 +63,25 @@
   --text-label: 0.9375rem;
   --text-label--line-height: 1.4;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.7;
-  --text-title: 1.75rem;
-  --text-title--line-height: 1.25;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 300;
-  --text-display: 3.25rem;
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.03em;
-  --text-display--font-weight: 300;
+  --text-body--line-height: 1.6;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.3;
+  --text-title--font-weight: 600;
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
 
   /* Abstände */
   --spacing-0: 0rem;
-  --spacing-joint: 0.125rem;
+  --spacing-mark: 0.125rem;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
   --spacing-4: 1rem;
   --spacing-6: 1.5rem;
   --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
   --spacing-12: 3rem;
   --spacing-16: 4rem;
   --spacing-24: 6rem;
@@ -87,27 +89,29 @@
   --spacing-target: 2.75rem;
 
   /* Breiten */
-  --container-rail: 19rem;
+  --container-rail: 20rem;
   --container-popover: 20rem;
   --container-dialog: 28rem;
-  --container-reading: 36rem;
+  --container-reading: 40rem;
 
   /* Radien */
-  --radius-edge: 0.125rem;
+  --radius-paper: 0.25rem;
+  --radius-mark: 0.375rem;
+  --radius-control: 0.75rem;
+  --radius-panel: 1rem;
 
   /* Schatten */
-  --shadow-page: 0 2px 3px #00000080, 0 28px 56px -12px #000000d9;
-  --shadow-popup: 0 24px 48px -8px #000000e6;
+  --shadow-popup: 0 16px 40px #000000b3;
 
   /* Bewegung */
   --transition-duration-quick: 120ms;
-  --transition-duration-move: 280ms;
+  --transition-duration-move: 240ms;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.6, 0, 1, 0.6);
   --default-transition-duration: var(--transition-duration-quick);
   --default-transition-timing-function: var(--ease-enter);
   --animate-mark: mark 480ms var(--ease-enter) both;
-  --animate-busy: busy 1.6s var(--ease-enter) infinite;
+  --animate-busy: busy 1.4s ease-in-out infinite;
 
   /* Breakpoints */
   --breakpoint-tablet: 48rem;
@@ -129,13 +133,10 @@
     }
   }
 
-  /* Ein kurzer Balken läuft in seiner Spur von links nach rechts. */
+  /* Atmet: nur an Symbolen und Punkten, nie an Schrift. */
   @keyframes busy {
-    from {
-      translate: -100%;
-    }
-    to {
-      translate: 300%;
+    50% {
+      opacity: 0.35;
     }
   }
 }
@@ -147,13 +148,6 @@
     --transition-duration-move: 0ms;
     --animate-mark: none;
     --animate-busy: none;
-  }
-}
-
-/* Mit erzwungenen Farben wählt der Browser die Schriftfarbe. Auf Holz wäre sie nicht lesbar. */
-@media (forced-colors: active) {
-  :root {
-    --background-image-grain: none;
   }
 }
 
@@ -174,8 +168,6 @@
   /* iOS 26: Nur mit `position: relative` decken die Backdrops von Base UI den ganzen Bildschirm ab. */
   body {
     @apply relative bg-canvas font-sans text-body font-normal text-ink;
-    /* Etwas breiter gestellt, wie die Beschriftung auf einem Gerät. */
-    font-stretch: 108%;
   }
 
   ::selection {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { archivo } from "./fonts";
+import { hankenGrotesk } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={archivo.variable}>
+    <html lang="de" className={hankenGrotesk.variable}>
       <body>
         {/* Eigener Stapelkontext: Popups von Base UI liegen damit immer über der Seite. */}
         <div className="isolate min-h-dvh">{children}</div>

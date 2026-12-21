@@ -1,12 +1,11 @@
 import localFont from "next/font/local";
 
 /**
- * Archivo liegt im Repo (OFL, Lizenztext daneben). So braucht der Build kein Netz, und kein
- * Browser lädt etwas von einem fremden Server. Die Datei enthält auch die Breitenachse.
+ * Hanken Grotesk liegt im Repo (OFL, Lizenztext daneben). So braucht der Build kein Netz, und
+ * kein Browser lädt etwas von einem fremden Server.
  */
-export const archivo = localFont({
-  src: "./fonts/archivo-latin-standard-normal.woff2",
+export const hankenGrotesk = localFont({
+  src: "./fonts/hanken-grotesk-latin-wght-normal.woff2",
   weight: "100 900",
-  variable: "--font-archivo",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  variable: "--font-hanken-grotesk",
 });

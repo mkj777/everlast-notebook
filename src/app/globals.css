@@ -9,87 +9,70 @@
   --*: initial;
 
   /* Farben: Flächen */
-  --color-canvas: #dbe5e5;
-  --color-surface: #ffffff;
-  --color-surface-hover: #ebf1f1;
-  --color-surface-sunken: #b4c6c8;
-  --color-overlay: #0c2a3280;
+  --color-canvas: #0b0908;
+  --color-surface: #161210;
+  --color-surface-hover: #1f1a16;
+  --color-surface-raised: #241e1a;
+  --color-overlay: #0b0908cc;
+
+  /* Farben: Holz und Papier */
+  --color-wood: #462b1a;
+  --color-paper: #e9e5dc;
+  --color-paper-ink: #1b1713;
 
   /* Farben: Schrift und Linien */
-  --color-ink: #0c2a32;
-  --color-ink-muted: #38525a;
-  --color-on-fill: #ffffff;
-  --color-line: #bccccd;
-  --color-line-strong: #64808a;
+  --color-ink: #ece6db;
+  --color-ink-muted: #a89e90;
+  --color-line: #2e2822;
+  --color-line-strong: #857a6c;
+  --color-focus: #ece6db;
 
-  /* Farben: Bedienung */
-  --color-accent: #0b5463;
-  --color-accent-hover: #073b47;
-  --color-accent-soft: #c5dcdf;
-  --color-focus: #0b5463;
+  /* Farben: Blattgrün */
+  --color-accent: #82b054;
+  --color-accent-hover: #9cc76f;
+  --color-on-fill: #11150b;
+  --color-citation: #82b054;
+  --color-citation-soft: #26351a;
+  --color-citation-paper: #c6dcae;
 
-  /* Farben: Zitat */
-  --color-citation: #4b4300;
-  --color-citation-mark: #f6ef45;
-  --color-citation-mark-active: #ffc21f;
+  /* Farben: Zustände */
+  --color-no-match: #b8aa95;
+  --color-busy: #c89b6a;
+  --color-danger: #e8866f;
+  --color-danger-hover: #f3a48f;
 
-  /* Farben: keine passende Stelle */
-  --color-no-match: #55524f;
-  --color-no-match-soft: #eeecea;
-
-  /* Farben: Status und Fehler */
-  --color-busy: #2c55a0;
-  --color-busy-soft: #e0e8f7;
-  --color-success: #1c6440;
-  --color-success-soft: #dbeee1;
-  --color-danger: #a3211b;
-  --color-danger-hover: #7d1510;
-  --color-danger-soft: #fbe5e1;
-
-  /* Markerstrich: schräge Enden wie von einer Keilspitze */
+  /* Material und Marker */
+  --background-image-grain: url("/textures/walnut.webp");
   --background-image-marker: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    var(--color-citation-mark) 0.22em calc(100% - 0.22em),
-    transparent calc(100% - 0.2em)
-  );
-  --background-image-marker-active: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    var(--color-citation-mark-active) 0.22em calc(100% - 0.22em),
-    transparent calc(100% - 0.2em)
+    var(--color-citation),
+    var(--color-citation)
   );
 
-  /* Schriften */
-  --font-sans: var(--font-atkinson), system-ui, sans-serif;
-  --font-source: var(--font-literata), Georgia, serif;
-  --font-weight-normal: 400;
-  --font-weight-semibold: 600;
+  /* Schrift */
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 360;
+  --font-weight-medium: 500;
 
   /* Schriftgrößen */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.4;
   --text-label: 0.9375rem;
   --text-label--line-height: 1.4;
-  --text-quote: 1rem;
-  --text-quote--line-height: 1.65;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.6;
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.3;
-  --text-title--letter-spacing: -0.01em;
-  --text-title--font-weight: 600;
-  --text-heading: 1.75rem;
-  --text-heading--line-height: 1.2;
-  --text-heading--letter-spacing: -0.02em;
-  --text-heading--font-weight: 600;
-  --text-display: 2.5rem;
-  --text-display--line-height: 1.1;
+  --text-body--line-height: 1.7;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 300;
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.03em;
-  --text-display--font-weight: 600;
+  --text-display--font-weight: 300;
 
   /* Abstände */
   --spacing-0: 0rem;
+  --spacing-joint: 0.125rem;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
@@ -98,6 +81,7 @@
   --spacing-8: 2rem;
   --spacing-12: 3rem;
   --spacing-16: 4rem;
+  --spacing-24: 6rem;
   --spacing-icon: 1.25rem;
   --spacing-target: 2.75rem;
 
@@ -105,27 +89,24 @@
   --container-rail: 18rem;
   --container-popover: 20rem;
   --container-dialog: 28rem;
-  --container-reading: 38rem;
+  --container-reading: 36rem;
 
   /* Radien */
-  --radius-page: 0.125rem;
-  --radius-control: 0.5rem;
-  --radius-panel: 0.875rem;
+  --radius-edge: 0.125rem;
 
   /* Schatten */
-  --shadow-page: 0 1px 2px #0c2a3240, 0 6px 16px -6px #0c2a3259;
-  --shadow-popup: 0 2px 4px #0c2a321f, 0 12px 28px -8px #0c2a3266;
-  --shadow-dialog: 0 4px 8px #0c2a321f, 0 32px 64px -16px #0c2a3280;
+  --shadow-page: 0 2px 3px #00000080, 0 28px 56px -12px #000000d9;
+  --shadow-popup: 0 24px 48px -8px #000000e6;
 
   /* Bewegung */
   --transition-duration-quick: 120ms;
-  --transition-duration-move: 240ms;
-  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-exit: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --transition-duration-move: 280ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.6, 0, 1, 0.6);
   --default-transition-duration: var(--transition-duration-quick);
   --default-transition-timing-function: var(--ease-enter);
   --animate-mark: mark 480ms var(--ease-enter) both;
-  --animate-busy: busy 1.4s ease-in-out infinite;
+  --animate-busy: busy 1.6s var(--ease-enter) infinite;
 
   /* Breakpoints */
   --breakpoint-tablet: 48rem;
@@ -137,6 +118,7 @@
   --z-index-popup: 30;
   --z-index-toast: 40;
 
+  /* Der Marker zieht von links nach rechts über die Stelle. */
   @keyframes mark {
     from {
       background-size: 0% 100%;
@@ -146,9 +128,13 @@
     }
   }
 
+  /* Ein kurzer Balken läuft in seiner Spur von links nach rechts. */
   @keyframes busy {
-    50% {
-      opacity: 0.35;
+    from {
+      translate: -100%;
+    }
+    to {
+      translate: 300%;
     }
   }
 }
@@ -163,9 +149,18 @@
   }
 }
 
+/* Mit erzwungenen Farben wählt der Browser die Schriftfarbe. Auf Holz wäre sie nicht lesbar. */
+@media (forced-colors: active) {
+  :root {
+    --background-image-grain: none;
+  }
+}
+
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
+    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-width: thin;
   }
 
   *,
@@ -177,10 +172,17 @@
 
   /* iOS 26: Nur mit `position: relative` decken die Backdrops von Base UI den ganzen Bildschirm ab. */
   body {
-    @apply relative bg-canvas font-sans text-body text-ink;
+    @apply relative bg-canvas font-sans text-body font-normal text-ink;
+    /* Etwas breiter gestellt, wie die Beschriftung auf einem Gerät. */
+    font-stretch: 108%;
   }
 
-  /* Der Browser malt <mark> gelb. Bei uns kommt der Strich aus `bg-marker`. */
+  ::selection {
+    background-color: var(--color-citation);
+    color: var(--color-on-fill);
+  }
+
+  /* Der Browser malt <mark> gelb. Bei uns kommt die Farbe aus den Zitat-Tokens. */
   mark {
     background-color: transparent;
     color: inherit;

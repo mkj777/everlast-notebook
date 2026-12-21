@@ -291,6 +291,26 @@ describe("Felder, die nur der Server setzt", () => {
     expect(source.error?.code).toBe(PERMISSION_DENIED);
   });
 
+  it.each([
+    ["ohne Art", {}],
+    ["mit Art", { kind: "answer" }],
+    ["mit Zitaten", { kind: "answer", citations: [{ page: 1 }] }],
+  ])("eine Antwort %s kann ein Nutzer nicht anlegen", async (_case, fields) => {
+    const { error } = await a.client.from("messages").insert({
+      notebook_id: ofA.notebooks.id,
+      role: "assistant",
+      content: "Erfunden",
+      ...fields,
+    });
+    expect(error?.code).toBe(PERMISSION_DENIED);
+    const { data } = await admin
+      .from("messages")
+      .select()
+      .eq("notebook_id", ofA.notebooks.id)
+      .throwOnError();
+    expect(data).toEqual([ofA.messages]);
+  });
+
   it("eine Quelle wird nur mit Seitenzahl und Dokument bereit", async () => {
     const update = (values: object) =>
       admin.from("sources").update(values).eq("id", ofA.sources.id);

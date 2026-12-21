@@ -85,10 +85,10 @@ grant select, delete on public.notebooks, public.sources, public.messages to aut
 
 grant insert (user_id, title), update (title) on public.notebooks to authenticated;
 grant insert (user_id, notebook_id, filename, size_bytes) on public.sources to authenticated;
-grant insert (user_id, notebook_id, role, kind, content, citations)
-  on public.messages to authenticated;
+grant insert (user_id, notebook_id, role, content) on public.messages to authenticated;
 
--- Der Server mit dem geheimen Schlüssel: Verarbeitung der Quellen und Name des Stores.
+-- Der Server mit dem geheimen Schlüssel: Verarbeitung der Quellen, Name des Stores und
+-- Antworten mit geprüften Zitaten.
 grant select, insert, update, delete
   on public.notebooks, public.sources, public.messages to service_role;
 
@@ -107,7 +107,8 @@ create policy "Eigene Quellen" on public.sources
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
+-- Nutzer legen nur Fragen an. Antworten schreibt der Server.
 create policy "Eigene Nachrichten" on public.messages
   for all to authenticated
   using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  with check (user_id = (select auth.uid()) and role = 'user');

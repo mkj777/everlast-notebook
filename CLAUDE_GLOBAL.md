@@ -28,13 +28,13 @@ Das ist die einzige Stelle für meine Arbeitsweise. Ich lese sie, und jeder Agen
 
 Nach Anthropics Post [Which Claude model should you build with?](https://claude.dev/blog/which-claude-model-should-you-build-with/) vom 9. November 2026. Weicht das Modell vom Standard ab, schreibe ich es beim Planen als Label ans Issue.
 
-- Bauen: standardmäßig Opus 5.5.
-- Große Umbauten, Migrationen, Architektur, lange Läufe ohne Aufsicht: Opus 5.5, `xhigh` (on max abo, if available use fable 5.2)
-- Review in der CI: Opus 5.5, `medium`.
-- Fixer nach dem Review: Sonnet 5.5.
+- Bauen: standardmäßig Opus 5.6.
+- Große Umbauten, Migrationen, Architektur, lange Läufe ohne Aufsicht: Opus 5.6, `xhigh` (on max abo, if available use fable 5.2)
+- Review in der CI: Opus 5.6, `medium`.
+- Fixer nach dem Review: Sonnet 5.6.
 - Ein Agent für ein Issue startet mit Effort `medium`, bei schweren Aufgaben mit `high`.
 - Reicht ein Ergebnis nicht: erst sicherstellen, dass der Agent seine Arbeit prüfen kann (Test, Build, Skript), dann eine Stufe mehr Effort, dann ein Modell höher mit weniger Effort.
-- Subagenten, die nur suchen, Logs lesen oder zusammenfassen, laufen auf Haiku 5.5 oder Sonnet 5.5. Code ändert das Hauptmodell, außer dem Fixer nach dem Review.
+- Subagenten, die nur suchen, Logs lesen oder zusammenfassen, laufen auf Haiku 5.5 oder Sonnet 5.6. Code ändert das Hauptmodell, außer dem Fixer nach dem Review.
 
 ## Was mein Ja braucht
 

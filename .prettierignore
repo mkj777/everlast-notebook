@@ -1,0 +1,7 @@
+# Fließtext und Tabellen in Markdown bleiben von Hand formatiert.
+*.md
+pnpm-lock.yaml
+/.next/
+/playwright-report/
+/test-results/
+/supabase/.temp/

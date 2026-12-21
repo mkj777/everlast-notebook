@@ -7,7 +7,8 @@
 --    denselben Fehler.
 -- 3. Rechte pro Spalte: Was der Server nach einer Prüfung einträgt, kann ein Nutzer auch über
 --    die Datenbank-API nicht setzen. Sonst könnte jemand sein Notebook auf einen fremden
---    File-Search-Store zeigen lassen oder eine ungeprüfte Quelle auf „ready“ stellen.
+--    File-Search-Store zeigen lassen, eine ungeprüfte Quelle auf „ready“ stellen oder Antworten
+--    mit erfundenen Zitaten anlegen.
 
 create extension if not exists moddatetime with schema extensions;
 

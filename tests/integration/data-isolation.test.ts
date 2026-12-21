@@ -311,6 +311,28 @@ describe("Felder, die nur der Server setzt", () => {
     expect(data).toEqual([ofA.messages]);
   });
 
+  it("eine Antwort vom Server liest nur der Besitzer", async () => {
+    const answer = await admin
+      .from("messages")
+      .insert({
+        user_id: a.id,
+        notebook_id: ofA.notebooks.id,
+        role: "assistant",
+        kind: "answer",
+        content: "Im Bericht steht …",
+        citations: [
+          { source_id: ofA.sources.id, page: 1, quoted_text: "Inhalt" },
+        ],
+      })
+      .select()
+      .single()
+      .throwOnError();
+    const read = (user: User) =>
+      user.client.from("messages").select().eq("id", answer.data.id);
+    expect((await read(a)).data).toEqual([answer.data]);
+    expect((await read(b)).data).toEqual([]);
+  });
+
   it("eine Quelle wird nur mit Seitenzahl und Dokument bereit", async () => {
     const update = (values: object) =>
       admin.from("sources").update(values).eq("id", ofA.sources.id);

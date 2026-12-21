@@ -24,7 +24,7 @@ Alle Design-Tokens zeigt dann <http://localhost:3000/dev/tokens>, nur in der Ent
 scripts/check.sh
 ```
 
-Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen, Unit- und Integrationstests, den Build und einen Rauchtest im Browser. Die CI führt bei jedem PR denselben Befehl aus.
+Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build und einen Rauchtest im Browser. Die CI führt bei jedem PR denselben Befehl aus.
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.
 

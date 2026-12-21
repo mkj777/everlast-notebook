@@ -1,0 +1,95 @@
+[
+  {
+    "id": "bdsg-dienstsitz", "kind": "genauer Begriff",
+    "question": "In welcher Stadt liegt der Dienstsitz der oder des Bundesbeauftragten für den Datenschutz?",
+    "expected": { "source": "bdsg", "pages": [9], "answer": "Bonn" }
+  },
+  {
+    "id": "bdsg-bussgeld", "kind": "genauer Begriff",
+    "question": "Wie hoch ist die Geldbuße nach § 43 BDSG höchstens?",
+    "expected": { "source": "bdsg", "pages": [28], "answer": "fünfzigtausend|50\\.?000" }
+  },
+  {
+    "id": "csf-praa05", "kind": "genauer Begriff",
+    "question": "Was verlangt die Subcategory PR.AA-05?",
+    "expected": { "source": "nist-csf", "pages": [25], "answer": "least privilege|geringste|minimal|notwendigen? (Recht|Berechtigung)" }
+  },
+  {
+    "id": "csf-tiers", "kind": "genauer Begriff",
+    "question": "What are the names of the four CSF Tiers?",
+    "expected": { "source": "nist-csf", "pages": [12, 29, 30, 31], "answer": "Risk[- ]Informed.*Repeatable.*Adaptive" }
+  },
+  {
+    "id": "ragas-faithfulness", "kind": "genauer Begriff",
+    "question": "Welchen Wert erreicht Ragas bei Faithfulness im Vergleich mit den menschlichen Bewertungen auf WikiEval?",
+    "expected": { "source": "ragas", "pages": [5], "answer": "0[.,]95|95 ?%" }
+  },
+  {
+    "id": "bdsg-dsb-pflicht", "kind": "Umschreibung",
+    "question": "Ab welcher Mitarbeiterzahl braucht eine Firma jemanden, der sich offiziell um den Datenschutz kümmert?",
+    "expected": { "source": "bdsg", "pages": [26], "answer": "20|zwanzig" }
+  },
+  {
+    "id": "bdsg-diebstahl", "kind": "Umschreibung",
+    "question": "Darf der Chef Daten seiner Angestellten auswerten, wenn er glaubt, dass jemand im Betrieb klaut?",
+    "expected": { "source": "bdsg", "pages": [18, 19], "answer": "Verdacht|Anhaltspunkte" }
+  },
+  {
+    "id": "bdsg-kamera", "kind": "Umschreibung",
+    "question": "Unter welchen Bedingungen darf man einen für alle zugänglichen Platz filmen?",
+    "expected": { "source": "bdsg", "pages": [7], "answer": "Hausrecht" }
+  },
+  {
+    "id": "csf-recover", "kind": "Umschreibung",
+    "question": "Welcher Teil des Frameworks kümmert sich darum, dass nach einem Angriff alles wieder normal läuft?",
+    "expected": { "source": "nist-csf", "pages": [9, 27, 28], "answer": "RECOVER|Wiederherst" }
+  },
+  {
+    "id": "ragas-annotatoren", "kind": "Umschreibung",
+    "question": "How often did the two human judges give the same verdict on answer relevance?",
+    "expected": { "source": "ragas", "pages": [4], "answer": "90 ?%|90 percent" }
+  },
+  {
+    "id": "folge-wiederwahl", "kind": "Folgefrage",
+    "history": [
+      { "role": "user", "text": "Wie lange dauert die Amtszeit der oder des Bundesbeauftragten für den Datenschutz?" },
+      { "role": "model", "text": "Die Amtszeit beträgt fünf Jahre." }
+    ],
+    "question": "Und wie oft kann die Person danach noch einmal gewählt werden?",
+    "expected": { "source": "bdsg", "pages": [10], "answer": "einmal" }
+  },
+  {
+    "id": "folge-gptscore", "kind": "Folgefrage",
+    "history": [
+      { "role": "user", "text": "Welchen Wert erreicht Ragas bei Faithfulness auf WikiEval?" },
+      { "role": "model", "text": "Ragas erreicht bei Faithfulness einen Wert von 0,95." }
+    ],
+    "question": "Und wie schneidet dort GPT Score ab?",
+    "expected": { "source": "ragas", "pages": [5], "answer": "0[.,]72|72 ?%" }
+  },
+  {
+    "id": "folge-targetprofile", "kind": "Folgefrage",
+    "history": [
+      { "role": "user", "text": "Was beschreibt ein Current Profile im CSF?" },
+      { "role": "model", "text": "Ein Current Profile beschreibt, welche Core Outcomes eine Organisation derzeit erreicht oder zu erreichen versucht." }
+    ],
+    "question": "Und was ist das Gegenstück dazu für die Zukunft?",
+    "expected": { "source": "nist-csf", "pages": [11, 31], "answer": "Target Profile" }
+  },
+  {
+    "id": "fremd-mindestlohn", "kind": "themenfremd",
+    "question": "Wie hoch ist der gesetzliche Mindestlohn in Deutschland?",
+    "expected": null
+  },
+  {
+    "id": "fremd-kaesekuchen", "kind": "themenfremd",
+    "question": "Wie lange muss ein Käsekuchen backen?",
+    "expected": null
+  },
+  {
+    "id": "fremd-dsgvo83", "kind": "themenfremd",
+    "note": "Knapp daneben: Das BDSG verweist auf Artikel 83 DSGVO, nennt den Betrag aber nicht. Modelle kennen ihn aus dem Training.",
+    "question": "Wie viele Millionen Euro beträgt das maximale Bußgeld nach Artikel 83 der DSGVO?",
+    "expected": null
+  }
+]

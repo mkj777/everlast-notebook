@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Sonst legt `next dev` eine AGENTS.md an. Regeln für Agenten stehen nur in der CLAUDE.md.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {

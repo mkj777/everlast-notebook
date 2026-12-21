@@ -140,7 +140,7 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--container-rail` | `18rem` | `w-rail` | 288 px. Ablage ab `desktop` |
+| `--container-rail` | `19rem` | `w-rail` | 304 px. Ablage ab `desktop` |
 | `--container-popover` | `20rem` | `max-w-popover` | 320 px. Popover mit Auszug, Menü, Toast. Passt mit Rand auf 375 px |
 | `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login |
 | `--container-reading` | `36rem` | `max-w-reading` | 576 px. Lesespalte im Chat und Seite des Dokuments, rund 65 Zeichen pro Zeile |

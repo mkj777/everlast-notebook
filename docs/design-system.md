@@ -59,7 +59,7 @@ Daran erkennt man einen Verstoß:
 
 Die linke Spalte ist kein Menü. Dort liegen die Dateien, aus denen die Antworten kommen.
 
-- **Fach:** Jede Datei steckt als Blatt hinter einer Vorderkante in `surface-raised`. Auf der Kante steht der Name. Zwei Fächer nebeneinander, die letzte Reihe läuft leer weiter.
+- **Fach:** Jede Datei steckt als Blatt hinter einer Vorderkante in `surface-raised`. Auf der Kante steht der Name. Zwei Fächer liegen nebeneinander, mit 12 px Abstand: Jede Datei hat ihre eigene Kante, nie teilen sich zwei eine.
 - **Format:** Oben auf dem Blatt steht `PDF`, `DOCX`, `MD` oder `TXT`, darunter das Schriftbild des Formats. Eigene Farben je Format gibt es nicht. Screenreader lesen das Format mit.
 - **Lage:** Ein Blatt ragt umso weiter heraus, je näher es dem Gespräch ist. Es schiebt sich hinein, solange die Datei verarbeitet wird, hebt sich unter der Maus und steht offen ganz oben und hell.
 - **Zitiert:** Stammt ein Zitat im Chat aus der Datei, hängt am Blatt ein grüner Reiter.
@@ -88,9 +88,9 @@ Geöffnet liegt jede Datei als Papier auf dem Holz. PDF und Word behalten ihre e
 │ Datei. Chat Dok.│ │ Titel  + │          │ │ Titel +│          │ Name 3 × │ 1
 │         ────    │ │          │          │ │        │          │          │
 │ Frage           │ │ ▪PDF  MD │ Frage    │ │▪PDF ▪MD│ Frage    │ ┌──────┐ │ 2
-│ Antwort ▪       │ │ ──────── │ Antwort ▪│ │────────│ Antwort ▪│ ▪ Seite│ │
+│ Antwort ▪       │ │ ─── ──── │ Antwort ▪│ │─── ────│ Antwort ▪│ ▪ Seite│ │
 │                 │ │ DOCX TXT │          │ │DOCX TXT│          │ │      │ │
-│ Frage         ↑ │ │ ──────── │ Frage  ↑ │ │────────│ Frage  ↑ │ │      │ │ 3
+│ Frage         ↑ │ │ ──── ─── │ Frage  ↑ │ │──── ───│ Frage  ↑ │ │      │ │ 3
 └─────────────────┘ └──────────┴──────────┘ └────────┴──────────┴─┴──────┴─┘
 ```
 

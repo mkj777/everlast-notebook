@@ -44,7 +44,7 @@ export function Files({
           <Plus />
         </button>
       </div>
-      <ul className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-y-6 overflow-x-clip overflow-y-auto mx-3 pb-8 text-caption">
+      <ul className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-x-3 gap-y-6 overflow-x-clip overflow-y-auto mx-3 pb-8 text-caption">
         {FILES.map((file) => (
           <Slot
             key={file.name}
@@ -72,8 +72,8 @@ function Slot({
       <span className="block h-24 overflow-hidden px-3">
         <Sheet format={format} state={state} cited={cited} />
       </span>
-      {/* Die Vorderkante. Hinter der letzten Datei läuft sie leer weiter. */}
-      <span className="relative flex flex-1 flex-col bg-surface-raised px-3 py-3 group-last:after:absolute group-last:after:inset-y-0 group-last:after:left-full group-last:after:w-dvw group-last:after:bg-surface-raised">
+      {/* Die Vorderkante. Jede Datei hat ihre eigene. */}
+      <span className="relative flex flex-1 flex-col bg-surface-raised px-3 py-3">
         {state === "busy" && (
           <span className="absolute inset-x-0 top-0">
             <Busy label="Wird verarbeitet" />
@@ -93,7 +93,7 @@ function Slot({
   );
 
   return (
-    <li className="group relative grid">
+    <li className="relative grid">
       {state ? (
         <div className="flex flex-col">{content}</div>
       ) : (

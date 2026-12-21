@@ -54,7 +54,7 @@ Testsatz: drei PDFs (deutsches Gesetz, englisches Framework, zweispaltiges Paper
 - „Themenfremd“ enthält eine schwere Frage: das Höchstbußgeld nach Artikel 83 DSGVO. Das BDSG verweist nur darauf, Modelle kennen den Betrag aus dem Training. Sie wurde jedes Mal abgelehnt.
 - 16 Fragen zeigen, ob das Verfahren trägt. Für feine Unterschiede zwischen Modellen sind es zu wenige.
 
-Rohdaten: `scripts/eval/results/`. Wiederholen (Node ab 22.18, rund 90 Sekunden, 17 Anfragen):
+Rohdaten: `scripts/eval/results/`. Im zweiten Lauf steht `csf-tiers` dort noch auf falsch, weil das Suchmuster „Risk-Informed“ mit Bindestrich nicht kannte. Die Antwort war richtig. Wiederholen (Node ab 22.18, rund 90 Sekunden, 17 Anfragen):
 
 ```bash
 cd scripts/eval && npm ci && npm run eval

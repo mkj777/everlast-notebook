@@ -1,0 +1,28 @@
+# Abhängigkeiten
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+/coverage/
+/playwright-report/
+/test-results/
+
+# Umgebungsvariablen: nur die Vorlage gehört ins Repo
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# Sonstiges
+.DS_Store
+*.log
+
+# Supabase CLI
+/supabase/.temp/
+/supabase/.branches/

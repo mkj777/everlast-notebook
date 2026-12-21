@@ -1,0 +1,11 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Nur Abweichungen vom Standard, alle Optionen:
+  // https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "everlast-notebook",
+
+  // Diese Dienste nutzt die App nicht. Ohne sie startet die lokale Supabase schneller.
+  "realtime": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+}

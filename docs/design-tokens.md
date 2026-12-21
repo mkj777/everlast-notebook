@@ -12,13 +12,14 @@ Benannt nach Aufgabe oder Material, nicht nach Farbton. Jede Farbe geht mit jede
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--color-canvas` | `#0b0908` | `bg-canvas` | Grundton: Quellenliste, Tabs, alles, was der Orientierung dient |
+| `--color-canvas` | `#0b0908` | `bg-canvas` | Grundton: Ablage, Tabs, alles, was der Orientierung dient |
 | `--color-surface` | `#161210` | `bg-surface` | Eine Stufe heller, für den Inhalt: Chat, Dialog, Login |
-| `--color-surface-hover` | `#1f1a16` | `bg-surface-hover` | Offene Quelle in der Liste, Menüpunkt unter Maus oder Fokus |
-| `--color-surface-raised` | `#241e1a` | `bg-surface-raised` | Was über einem Bereich liegt: Menü, Tooltip, Toast |
+| `--color-surface-hover` | `#1f1a16` | `bg-surface-hover` | Menüpunkt unter Maus oder Fokus |
+| `--color-surface-raised` | `#241e1a` | `bg-surface-raised` | Was vor einem Bereich liegt: Vorderkante der Ablage, Menü, Tooltip, Toast |
 | `--color-overlay` | `#0b0908cc` | `bg-overlay` | Abdunkelung hinter Dialogen, durchscheinend |
-| `--color-wood` | `#462b1a` | `bg-wood` | Holz unter dem geöffneten PDF, bis `bg-grain` geladen ist. Hellster Ton der Maserung, damit der Kontrast auch an der ungünstigsten Stelle stimmt |
-| `--color-paper` | `#e9e5dc` | `bg-paper` | PDF-Seite und wörtlicher Auszug |
+| `--color-wood` | `#462b1a` | `bg-wood` | Holz unter dem geöffneten Dokument, bis `bg-grain` geladen ist. Hellster Ton der Maserung, damit der Kontrast auch an der ungünstigsten Stelle stimmt |
+| `--color-paper` | `#e9e5dc` | `bg-paper` | Seite des Dokuments, wörtlicher Auszug, offene Datei in der Ablage |
+| `--color-paper-shade` | `#a39b8d` | `bg-paper-shade` | Blatt in der Ablage, solange die Datei nicht offen ist |
 | `--color-paper-ink` | `#1b1713` | `text-paper-ink` | Schrift auf Papier |
 | `--color-ink` | `#ece6db` | `text-ink` | Schrift, Standard. Rahmen eines Felds mit Fokus |
 | `--color-ink-muted` | `#a89e90` | `text-ink-muted` | Was gerade nicht offen ist, Platzhalter im Feld |
@@ -28,7 +29,7 @@ Benannt nach Aufgabe oder Material, nicht nach Farbton. Jede Farbe geht mit jede
 | `--color-accent` | `#82b054` | `bg-accent` | Hauptaktion, höchstens eine pro Bereich und nur, wenn sie gerade möglich ist |
 | `--color-accent-hover` | `#9cc76f` | `bg-accent-hover` | Hauptaktion unter der Maus oder gedrückt |
 | `--color-on-fill` | `#11150b` | `text-on-fill` | Schrift auf `accent`, `citation` und `danger` |
-| `--color-citation` | `#82b054` | `bg-citation` | Offenes Zitat: Marke im Chat, Reiter und Stelle im PDF |
+| `--color-citation` | `#82b054` | `bg-citation` | Offenes Zitat: Marke im Chat, Reiter und Stelle im Dokument. Reiter an zitierten Dateien in der Ablage |
 | `--color-citation-soft` | `#26351a` | `bg-citation-soft` | Marke im Chat, wenn das Zitat nicht offen ist |
 | `--color-citation-paper` | `#c6dcae` | `bg-citation-paper` | Zitierte Stelle auf Papier, wenn das Zitat nicht offen ist |
 | `--color-no-match` | `#b8aa95` | `text-no-match` | „Keine passende Stelle“: Schrift und Rahmen der leeren Marke |
@@ -53,6 +54,7 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Balken un
 | `ink-muted` | `surface-hover` | 6.53 | 4.5 |
 | `ink-muted` | `surface-raised` | 6.23 | 4.5 |
 | `paper-ink` | `paper` | 14.17 | 4.5 |
+| `paper-ink` | `paper-shade` | 6.47 | 4.5 |
 | `paper-ink` | `citation-paper` | 12.09 | 4.5 |
 | `paper-ink` | `citation` | 7.03 | 4.5 |
 | `on-fill` | `accent` | 7.29 | 4.5 |
@@ -67,6 +69,7 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Balken un
 | `danger` | `surface-raised` | 6.32 | 4.5 |
 | `busy` | `canvas` | 7.90 | 3 |
 | `busy` | `surface` | 7.40 | 3 |
+| `busy` | `surface-raised` | 6.54 | 3 |
 | `line-strong` | `surface` | 4.43 | 3 |
 | `line-strong` | `surface-raised` | 3.91 | 3 |
 | `focus` | `canvas` | 15.99 | 3 |
@@ -80,7 +83,7 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Balken un
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--background-image-grain` | `url("/textures/walnut.webp")` | `bg-grain` | Nussbaum unter dem geöffneten PDF, sonst nirgends, mit `bg-wood bg-cover bg-center`. Rechnerisch erzeugt, kein Foto und kein fremdes Material |
+| `--background-image-grain` | `url("/textures/walnut.webp")` | `bg-grain` | Nussbaum unter dem geöffneten Dokument, sonst nirgends, mit `bg-wood bg-cover bg-center`. Rechnerisch erzeugt, kein Foto und kein fremdes Material |
 | `--background-image-marker` | `linear-gradient(var(--color-citation), var(--color-citation))` | `bg-marker` | `citation` als Bild. Nur so lässt es sich mit `animate-mark` aufziehen, dazu `bg-no-repeat box-decoration-clone` |
 
 ## Schrift
@@ -98,9 +101,9 @@ Eine Utility setzt Größe, Zeilenhöhe, Laufweite und Schnitt zusammen.
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--text-caption` | `0.8125rem` | `text-caption` | 13 px. Ziffer der Zitatmarke, Grund eines Fehlers an der Quelle |
+| `--text-caption` | `0.8125rem` | `text-caption` | 13 px. Ziffer der Zitatmarke, Name, Format und Fehlergrund einer Datei in der Ablage |
 | `--text-caption--line-height` | `1.4` | `text-caption` | |
-| `--text-label` | `0.9375rem` | `text-label` | 15 px. Titel des Notebooks, Quellen, Buttons, Tabs, Menüs, Feldbeschriftung |
+| `--text-label` | `0.9375rem` | `text-label` | 15 px. Titel des Notebooks und des Dokuments, Buttons, Tabs, Menüs, Feldbeschriftung |
 | `--text-label--line-height` | `1.4` | `text-label` | |
 | `--text-body` | `1.0625rem` | `text-body` | 17 px. Antworten und Text in Feldern (unter 16 px zoomt iOS beim Tippen) |
 | `--text-body--line-height` | `1.7` | `text-body` | |
@@ -121,13 +124,13 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 | --- | --- | --- | --- |
 | `--spacing-0` | `0rem` | `p-0` | Abstand aufheben |
 | `--spacing-joint` | `0.125rem` | `gap-joint` | 2 px. Höhe des Ladebalkens, Luft über und unter einer markierten Stelle |
-| `--spacing-1` | `0.25rem` | `gap-1` | 4 px. Zwischen Quellen, Name und Fehlergrund |
+| `--spacing-1` | `0.25rem` | `gap-1` | 4 px. Name und Wert, die zusammengehören |
 | `--spacing-2` | `0.5rem` | `gap-2` | 8 px. Innen in der Zitatmarke, Name und Ladebalken |
-| `--spacing-3` | `0.75rem` | `gap-3` | 12 px. Symbol und Text, innen in Listenzeilen |
+| `--spacing-3` | `0.75rem` | `gap-3` | 12 px. Symbol und Text, innen in Fach und Blatt der Ablage |
 | `--spacing-4` | `1rem` | `gap-4` | 16 px. Frage und Antwort, Feld und Button |
 | `--spacing-6` | `1.5rem` | `p-6` | 24 px. Rand jedes Bereichs auf dem Handy, innen in Buttons |
 | `--spacing-8` | `2rem` | `p-8` | 32 px. Rand unten, zwischen Kopfzeile und Inhalt, innen in Dialogen |
-| `--spacing-12` | `3rem` | `p-12` | 48 px. Rand von Chat und PDF ab `tablet` |
+| `--spacing-12` | `3rem` | `p-12` | 48 px. Rand von Chat und Dokument ab `tablet` |
 | `--spacing-16` | `4rem` | `gap-16` | 64 px. Zwischen zwei Fragen |
 | `--spacing-24` | `6rem` | `py-24` | 96 px. Zwischen Abschnitten einer Seite |
 | `--spacing-icon` | `1.25rem` | `size-icon` | 20 px. Symbole |
@@ -137,10 +140,10 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--container-rail` | `18rem` | `w-rail` | 288 px. Quellenliste ab `desktop` |
+| `--container-rail` | `18rem` | `w-rail` | 288 px. Ablage ab `desktop` |
 | `--container-popover` | `20rem` | `max-w-popover` | 320 px. Popover mit Auszug, Menü, Toast. Passt mit Rand auf 375 px |
 | `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login |
-| `--container-reading` | `36rem` | `max-w-reading` | 576 px. Lesespalte im Chat und PDF-Seite, rund 65 Zeichen pro Zeile |
+| `--container-reading` | `36rem` | `max-w-reading` | 576 px. Lesespalte im Chat und Seite des Dokuments, rund 65 Zeichen pro Zeile |
 
 ## Radien
 
@@ -152,7 +155,7 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--shadow-page` | `0 2px 3px #00000080, 0 28px 56px -12px #000000d9` | `shadow-page` | PDF-Seite auf dem Holz |
+| `--shadow-page` | `0 2px 3px #00000080, 0 28px 56px -12px #000000d9` | `shadow-page` | Seite auf dem Holz |
 | `--shadow-popup` | `0 24px 48px -8px #000000e6` | `shadow-popup` | Menü, Popover, Toast, Dialog |
 
 ## Bewegung
@@ -177,7 +180,7 @@ Klassen ohne Präfix gelten ab 375 px.
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
 | `--breakpoint-tablet` | `48rem` | `tablet:flex` | Ab 768 px. Zwei Bereiche nebeneinander statt Tabs |
-| `--breakpoint-desktop` | `75rem` | `desktop:flex` | Ab 1200 px. Quellen, Chat und PDF nebeneinander |
+| `--breakpoint-desktop` | `75rem` | `desktop:flex` | Ab 1200 px. Ablage, Chat und Dokument nebeneinander |
 
 ## Ebenen
 

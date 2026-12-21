@@ -29,7 +29,7 @@ Wir nehmen Mistral mit einem kleinen Modell. Falls Embeddings nötig sind, nehme
 ## Folgen
 
 - **Zitate bauen wir selbst:** Das Modell bekommt die Abschnitte mit kurzen IDs. Es antwortet als JSON: Text mit Zitatmarken plus die verwendeten IDs. Der Server prüft jede ID gegen die übergebenen Abschnitte (PRD, FR-8).
-- **Austauschbarkeit:** Der Anbieter steckt hinter einem eigenen Interface (`lib/llm`). Ein Wechsel betrifft eine Implementierung und die Umgebungsvariablen (PRD, FR-17). Tests laufen mit einer Fake-Implementierung.
+- **Austauschbarkeit:** Der Anbieter steckt hinter einem eigenen Interface (Port im Fachbereich `conversation`). Ein Wechsel betrifft eine Implementierung und die Umgebungsvariablen (PRD, FR-17). Tests laufen mit einer Fake-Implementierung.
 - **Limits des Gratis-Tarifs:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit pro Nutzer schützt das Kontingent (PRD, FR-16).
 - **Noch zu prüfen:**
   - die aktuellen Limits des Gratis-Tarifs für Chat und Embeddings

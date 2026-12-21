@@ -10,7 +10,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 | Bereich | Wahl |
 | --- | --- |
-| Sprache, Framework | TypeScript, Next.js (App Router) |
+| Sprache, Framework | TypeScript, Next.js (App Router). Die Fachlogik ist weitgehend reines TypeScript |
+| Architektur | Domain-Driven Design: Fachbereiche mit einer Fachschicht ohne Framework-Imports, Ports zu Supabase und Mistral |
+| UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
 | KI | Mistral im Gratis-Tarif „Experiment“ mit einem kleinen Modell (zum Beispiel `mistral-small-latest`), bei Bedarf `mistral-embed` für Embeddings. Vorläufig, siehe `docs/decisions/002-llm-provider.md` |
@@ -38,6 +40,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Die lokale Entwicklung läuft gegen eine lokale Supabase (`supabase start`, Docker). Migrationen liegen unter `supabase/migrations/`
 - [ ] Eine `CLAUDE.md` enthält, was man im Code nicht sieht
 - [ ] Eine `.env.example` listet alle nötigen Variablen ohne Werte
+- [ ] Die Ordnerstruktur folgt Domain-Driven Design (siehe 7.). Eine Regel in `scripts/check.sh` verbietet der Fachschicht Imports aus Framework und Infrastruktur
+- [ ] Tailwind CSS v4 und Base UI sind eingerichtet
 
 ### US-002: Registrieren, Einloggen, Ausloggen
 **Beschreibung:** Als Nutzer möchte ich mich mit E-Mail und Passwort einloggen, damit nur ich meine Notebooks sehe.
@@ -237,6 +241,77 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Ein Abschnitt „Sicherheit“ fasst Login, RLS, Upload-Prüfung und Umgang mit Schlüsseln zusammen
 - [ ] Bekannte Grenzen sind genannt, zum Beispiel kein OCR und die Limits
 
+### US-018: Design-System
+**Beschreibung:** Als Entwickler brauche ich ein ausgearbeitetes Design-System, damit alle Oberflächen einheitlich, eigenständig und barrierearm gebaut werden.
+
+**Akzeptanzkriterien:**
+- [ ] `docs/design-system.md` beschreibt:
+  - Gestaltungsgrundsätze
+  - Layout und Breakpoints
+  - Typografie
+  - Farben mit Bedeutung (Zitat, Fehler, „keine passende Stelle“, Status einer Quelle)
+  - Abstände
+  - die Zustände leer, lädt, Fehler und keine Treffer
+  - Barrierefreiheit (WCAG AA, Fokus, 44 × 44 px)
+  - die Liste der Basis-Komponenten
+- [ ] Ob es einen Dark Mode gibt, ist entschieden und begründet
+
+### US-019: Tailwind-Design-Tokens
+**Beschreibung:** Als Entwickler brauche ich die Tokens des Design-Systems als zweites Dokument und als Tailwind-Theme, damit Farben, Abstände und Schriften nur an einer Stelle definiert sind.
+
+**Akzeptanzkriterien:**
+- [ ] `docs/design-tokens.md` listet jedes Token mit Name, Wert und Verwendung:
+  - Farben, semantisch benannt
+  - Schriften und Schriftgrößen
+  - Abstände
+  - Radien
+  - Schatten
+  - Bewegung
+  - Breakpoints
+  - Ebenen (z-index)
+- [ ] Die Tokens stehen im `@theme` von Tailwind v4 und sind als Utilities nutzbar, zum Beispiel `bg-surface`
+- [ ] Ein Test prüft, dass das Dokument und das `@theme` übereinstimmen
+- [ ] Eine Musterseite, nur in der Entwicklung, zeigt alle Tokens
+- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+
+### US-020: UI-Basis-Komponenten
+**Beschreibung:** Als Entwickler brauche ich Basis-Komponenten auf Base UI und Tailwind, damit die Feature-Stories Oberflächen nur zusammensetzen.
+
+**Akzeptanzkriterien:**
+- [ ] Mindestens diese Komponenten nutzen nur Tokens:
+  - Button
+  - Textfeld und Textarea
+  - Dialog und Bestätigungsdialog
+  - Menu
+  - Tabs
+  - Popover/Tooltip
+  - Toast
+  - Leerzustand
+  - Statusanzeige einer Quelle
+- [ ] Base UI liefert Verhalten und Barrierefreiheit. Komponententests prüfen Tastatur und Fokus
+- [ ] Die Musterseite zeigt alle Komponenten in allen Zuständen, auch bei 375 px
+- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+
+### US-021: Security Audits
+**Beschreibung:** Als Prüfer möchte ich nachvollziehen können, dass die App gezielt auf Schwachstellen geprüft wurde.
+
+**Akzeptanzkriterien:**
+- [ ] Vor der Abgabe gibt es drei Audits, jedes mit einem Bericht in `docs/security/`:
+  - Login, Sessions und Zugriffsschutz
+  - Uploads, Storage und PDF-Verarbeitung
+  - KI-Pfad, Abhängigkeiten und Deployment
+- [ ] Jeder Fund steht mit Schwere, Ort, Szenario und Status im Bericht: behoben, mit Commit, oder akzeptiert, mit Begründung
+- [ ] Jeder behobene Fund hat einen Test, der vorher fehlschlug, soweit sich das testen lässt
+- [ ] Der Abschnitt „Sicherheit“ im README verweist auf die Berichte
+
+### US-022: Automatische Code-Reviews
+**Beschreibung:** Als Entwickler möchte ich, dass jeder PR genau ein automatisches Review und danach höchstens einen Fixer-Durchlauf bekommt, wie in meinen anderen Repos.
+
+**Akzeptanzkriterien:**
+- [ ] Der Workflow `.github/workflows/claude-review.yml` folgt der Vorlage aus shellrunner
+- [ ] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Pro PR gibt es höchstens ein Review
+- [ ] PRs aus Forks und von Bots bekommen kein Review
+
 ## 4. Funktionale Anforderungen
 
 - FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Alle Seiten außer `/login` (und gegebenenfalls `/signup`) verlangen eine Session.
@@ -272,7 +347,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 ## 6. Gestaltung
 
 - Aufbau wie bei NotebookLM, ohne dessen Aussehen zu kopieren. Auf dem Desktop gibt es drei Bereiche: Quellen links, Chat in der Mitte, Viewer rechts (nur geöffnet, wenn nötig). Auf dem Handy werden daraus Tabs.
-- Komponenten aus einer bewährten Bibliothek, zum Beispiel shadcn/ui mit Tailwind. Selbst gebaut wird nur, was es nicht gibt: Zitatmarken, Hervorhebung im Viewer.
+- Komponenten auf Base UI (headless, liefert Verhalten und Barrierefreiheit), gestaltet mit Tailwind CSS über die eigenen Design-Tokens (US-018 bis US-020). Selbst gebaut wird nur, was es nicht gibt: Zitatmarken, Hervorhebung im Viewer.
 - Jeder Zustand ist gestaltet: leer, lädt, Fehler, keine Treffer.
 - Grundlegende Barrierefreiheit: Bedienung per Tastatur, sichtbarer Fokus, Labels an Formularfeldern, ausreichender Kontrast.
 
@@ -280,8 +355,20 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 
 **Architektur**
 - Next.js App Router. Datenzugriff über Server Components und Route Handlers oder Server Actions. Der Supabase-Client im Browser dient nur für Auth und den direkten Upload.
-- Klare Schichten: `lib/pdf` (prüfen, auslesen, zerlegen), `lib/retrieval` (Suche), `lib/llm` (Interface zum KI-Anbieter plus eine Implementierung) und `lib/db` (Abfragen). Die Logik ist ohne Next.js testbar.
-- Der KI-Anbieter steckt hinter einem schmalen Interface. Tests und E2E laufen mit einer Fake-Implementierung, ohne Schlüssel und Kosten.
+- **Domain-Driven Design.** Die Fachlogik ist nach Fachbereichen getrennt. Ein Vorschlag, die genaue Struktur legt US-001 fest:
+  - `notebooks`: Notebooks und ihre Regeln
+  - `sources`: Upload, Prüfung, Zerlegen der PDFs
+  - `retrieval`: Suche nach passenden Abschnitten
+  - `conversation`: Fragen, Antworten, Zitate, Verlauf
+  - `identity`: Nutzer und Session, dünn über Supabase Auth
+- **Schichten pro Fachbereich:**
+  - Fachschicht (`domain`): reines TypeScript ohne Imports aus `next`, `react`, `@supabase/*` oder dem KI-SDK
+  - Anwendungsschicht (`application`): Anwendungsfälle wie „Frage beantworten“, die über Ports (Interfaces) auf Daten und KI zugreifen
+  - Infrastruktur (`infrastructure`): Adapter für Supabase und Mistral
+
+  Next.js (`app/`) und die UI-Komponenten sind nur die äußere Schicht. Eine Regel in `scripts/check.sh` erzwingt die Grenzen.
+- Weitgehend reines TypeScript: Fachlogik und Anwendungsfälle sind ohne Next.js, Datenbank oder Netz testbar. Eine Bibliothek kommt nur dazu, wo sie klar mehr bringt als eigener Code, zum Beispiel pdf.js, Base UI oder zod.
+- Der KI-Anbieter steckt hinter einem Port. Tests und E2E laufen mit einer Fake-Implementierung, ohne Schlüssel und Kosten.
 
 **Datenmodell (Entwurf)**
 - `notebooks`: id, user_id, title, created_at, updated_at

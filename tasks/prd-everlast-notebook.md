@@ -225,20 +225,36 @@ Das Projekt ist die Testaufgabe einer Bewerbung. Bewertet werden neben dem Funkt
 - [ ] Ein Rauchtest gegen das Deployment ist erfolgreich: einloggen, Frage stellen, Zitat öffnen
 - [ ] Das Supabase-Projekt wird bis zur Bewertung nicht pausiert (siehe 7.)
 
-### US-017: Dokumentation
-**Beschreibung:** Als Prüfer möchte ich das Projekt verstehen, starten und testen können, ohne den Code zu lesen.
+### US-017: README als Einstieg für die Prüfer
+**Beschreibung:** Als Prüfer von Everlast AI möchte ich im README auf einen Blick sehen, was die App kann, wie sie aufgebaut ist und wie sie mit KI-Agenten gebaut wurde. Dazu gehören gemessene Kennzahlen zu Tokens, Zeit und Agenten.
 
 **Akzeptanzkriterien:**
-- [ ] Das README beschreibt:
-  - was die App kann
-  - die Architektur als kurzes Bild oder Text
-  - die Entscheidungen mit Links auf `docs/decisions/`
-  - den lokalen Start: Voraussetzungen, `supabase start`, `.env.local`, `npm run dev`
-  - den Testlauf: `scripts/check.sh`, E2E-Tests
-  - das Deployment
-- [ ] Ein Abschnitt „Arbeiten mit KI-Agenten“ beschreibt, wie Issues, PRs, CLAUDE.md und Reviews zusammenspielen
-- [ ] Ein Abschnitt „Sicherheit“ fasst Login, RLS, Upload-Prüfung und Umgang mit Schlüsseln zusammen
-- [ ] Bekannte Grenzen sind genannt, zum Beispiel kein OCR und die Limits
+- [ ] Das README ist der Einstiegspunkt:
+  - ein Kopf mit Links zur App, zum Loom-Video und zum CI-Status
+  - ein Screenshot
+  - ein Inhaltsverzeichnis
+  - kurze Abschnitte, Tabellen, Mermaid-Diagramme
+- [ ] Ein Abschnitt „Für Prüfer“ führt die Pflichtfunktionen der Aufgabe als Checkliste, jeweils mit einem Link auf Code oder Test
+- [ ] Ein Abschnitt „Arbeitsweise mit KI-Agenten“ beschreibt:
+  - Umgebung
+  - Ablauf von Issue bis Merge als Diagramm
+  - Modellwahl und Labels
+  - `CLAUDE.md` und `CLAUDE_GLOBAL.md`, PRD und Entscheidungen
+  - wie Ergebnisse geprüft wurden
+- [ ] Ein Abschnitt „Kennzahlen“ nennt:
+  - Zeitraum und aktive Arbeitszeit
+  - Issues, PRs, Commits
+  - Agenten-Sessions und Tokens nach Modell, umgerechnete Kosten
+  - Funde aus den Reviews
+
+  Ein wiederholbares Skript erzeugt sie, und jede Zahl hat Stand und Quelle. Gemessen, nicht geschätzt. Ins Repo kommen nur zusammengefasste Werte, keine Transkripte oder persönlichen Daten
+- [ ] Weitere Abschnitte:
+  - Architektur (DDD-Diagramm, Links auf `docs/decisions/`)
+  - Werkzeugwahl (übernommen oder selbst gebaut, mit Begründung)
+  - Sicherheit (Links auf `docs/security/`)
+  - Start, Tests, Deployment (von einem frischen Klon aus nachvollzogen)
+  - Grenzen
+- [ ] Auf GitHub geprüft, auf Desktop und Handy: Diagramme, Links und Bilder funktionieren
 
 ### US-018: Design-System
 **Beschreibung:** Als Entwickler brauche ich ein ausgearbeitetes Design-System, damit alle Oberflächen einheitlich, eigenständig und barrierearm gebaut werden.
@@ -410,6 +426,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 - Eine themenfremde Frage führt zu „keine passende Stelle“, nicht zu einer erfundenen Antwort.
 - Eine Antwort beginnt in der Regel nach weniger als 10 Sekunden.
 - Der Git-Verlauf zeigt eine Story pro PR mit Beschreibung und Testnachweis.
+- Das README zeigt Projekt, Arbeitsweise und gemessene Kennzahlen (Tokens, Zeit, Agenten) so, dass ein Prüfer ohne Code-Lektüre versteht, wie das Projekt entstanden ist.
 
 ## 9. Offene Fragen
 

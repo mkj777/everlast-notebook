@@ -1,13 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-
-/** Eine Linie von ihrem äußeren Ende bis zum Treffpunkt in der Mitte. */
-export const STRAND = "M4.5 27C4.5 13 8.5 5 15.5 5C22.5 5 23 16 16 16";
-/** Der Weg geht jenseits der Mitte auf der Bahn der anderen Linie weiter. */
-const TRACK = `${STRAND}C9 16 9.5 27 16.5 27C23.5 27 27.5 19 27.5 5`;
-/** Gedreht um die Mitte ergibt dieselbe Bahn die zweite Linie. */
-export const OPPOSITE = "rotate(180 16 16)";
+import { OPPOSITE, TRACK } from "./mark-path";
 
 const TONES = {
   /** Frage hell, Quelle grün. */
@@ -54,7 +48,12 @@ export function Mark({
   const svg = useRef<SVGSVGElement>(null);
   // Bleibt an, bis die Linien aus der laufenden Suche heraus an ihrem Ende angekommen sind.
   const [seeking, setSeeking] = useState(state === "busy");
-  if (state === "busy" && !seeking) setSeeking(true);
+  // Nach der ersten Suche nicht noch einmal zeichnen.
+  const [drawing, setDrawing] = useState(draw);
+  if (state === "busy" && !seeking) {
+    setSeeking(true);
+    setDrawing(false);
+  }
 
   useLayoutEffect(() => {
     if (state === "busy" || !seeking || !svg.current) return;
@@ -78,8 +77,10 @@ export function Mark({
     };
   }, [state, seeking]);
 
-  const motion = seeking ? "animate-seek" : draw ? "animate-draw" : "";
-  const strand = `${motion} transition-[stroke] duration-flow ease-flow`;
+  const motion = seeking ? "animate-seek" : drawing ? "animate-draw" : "";
+  // `gone` macht schnell Platz für das, was an seine Stelle tritt.
+  const pace = state === "gone" ? "duration-move" : "duration-flow";
+  const strand = `${motion} transition-[stroke] ease-flow ${pace}`;
   const shift = "transition-[translate] duration-flow ease-flow";
   return (
     <svg
@@ -90,10 +91,10 @@ export function Mark({
       strokeLinecap="round"
       aria-hidden
       data-mark={landing ? "landing" : undefined}
-      className={`shrink-0 overflow-visible transition-opacity duration-flow ${TONES[tone]} ${state === "gone" ? "opacity-0" : ""} ${landing ? "in-data-intro:opacity-0 in-data-intro:transition-none" : ""} ${className}`}
+      className={`shrink-0 overflow-visible transition-opacity ${TONES[tone]} ${state === "gone" ? "opacity-0 duration-move" : "duration-flow"} ${landing ? "in-data-[intro=land]:invisible in-data-[intro=play]:opacity-0" : ""} ${className}`}
     >
       <g
-        className={`${shift} ${state === "apart" ? "-translate-x-[1.5px] -translate-y-[1px]" : ""}`}
+        className={`${shift} ${state === "apart" ? "-translate-x-[2.5px] -translate-y-[2px]" : ""}`}
       >
         <path
           d={TRACK}
@@ -103,7 +104,7 @@ export function Mark({
         />
       </g>
       <g
-        className={`${shift} ${state === "apart" ? "translate-x-[1.5px] translate-y-[1px]" : ""}`}
+        className={`${shift} ${state === "apart" ? "translate-x-[2.5px] translate-y-[2px]" : ""}`}
       >
         <path
           d={TRACK}

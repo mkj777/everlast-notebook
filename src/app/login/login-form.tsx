@@ -59,7 +59,7 @@ export function LoginForm({
             invalid={Boolean(message)}
           />
           {/* Der Platz ist immer da, damit der Button beim Fehler nicht wegrutscht. */}
-          <p role="alert" className="min-h-[2lh] text-label text-danger">
+          <p role="alert" className="-my-2 min-h-[2lh] text-label text-danger">
             {message && <span className="block animate-appear">{message}</span>}
           </p>
           <Button type="submit" variant="primary" busy={pending}>

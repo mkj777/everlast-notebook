@@ -36,7 +36,6 @@
   --color-citation-paper: #cfe3bd;
 
   /* Farben: Zustände */
-  --color-busy: #86b86b;
   --color-danger: #ee917e;
   --color-danger-hover: #f4ac9d;
 
@@ -123,7 +122,7 @@
     seek-length 1.8s var(--ease-flow) infinite;
   --animate-appear: appear 480ms var(--ease-enter) both;
   --animate-leave: leave 480ms var(--ease-flow) both;
-  --animate-cover: leave 240ms var(--ease-enter) reverse both;
+  --animate-cover: cover 240ms var(--ease-enter) both;
   --animate-skeleton: skeleton 2.4s ease-in-out infinite;
 
   /* Breakpoints */
@@ -154,10 +153,14 @@
     }
   }
 
-  /* Auftakt: Eine Linie von 120 Einheiten läuft über den Anlauf von 190.6 Einheiten ins Zeichen. */
+  /*
+   * Auftakt: Eine Linie von 120 Einheiten läuft über den Anlauf von 190.6 Einheiten ins
+   * Zeichen. Sie beginnt knapp außerhalb des Bildschirms, sonst bliebe er auf dem Handy erst
+   * leer. Der Beginn ist auf 160 px Kantenlänge gerechnet, siehe intro.tsx.
+   */
   @keyframes arrive {
     from {
-      stroke-dashoffset: 120;
+      stroke-dashoffset: clamp(-30px, 11.5vw - 71px, 120px);
     }
     to {
       stroke-dashoffset: -190.6;
@@ -204,6 +207,12 @@
     from {
       opacity: 0;
       translate: 0 var(--spacing-2);
+    }
+  }
+
+  @keyframes cover {
+    from {
+      opacity: 0;
     }
   }
 
@@ -282,6 +291,15 @@
 ::view-transition-group(.mark) {
   animation-duration: var(--transition-duration-flow);
   animation-timing-function: var(--ease-flow);
+}
+/* Das große Bild fliegt und wird erst am Ziel getauscht. Das kleine wäre vergrößert unscharf. */
+::view-transition-old(.mark),
+::view-transition-new(.mark) {
+  animation-duration: var(--transition-duration-quick);
+  animation-delay: calc(
+    var(--transition-duration-flow) - var(--transition-duration-quick)
+  );
+  animation-fill-mode: both;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

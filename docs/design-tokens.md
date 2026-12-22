@@ -15,7 +15,7 @@ Benannt nach Aufgabe, nicht nach Farbton. Jede Farbe geht mit jedem Präfix von 
 | `--color-canvas` | `#0c0b0a` | `bg-canvas` | Grund hinter allen Bereichen |
 | `--color-surface` | `#161513` | `bg-surface` | Bereich: Dateien, Chat, Dokument, Dialog, Login |
 | `--color-surface-raised` | `#211f1c` | `bg-surface-raised` | Was in einem Bereich liegt und sich bedienen lässt: Dateikachel, Eingabefeld, Standardbutton. Auch Menü, Popover, Toast |
-| `--color-surface-hover` | `#2b2825` | `bg-surface-hover` | `surface-raised` unter der Maus, Blatt des Datei-Icons, gesperrter Button |
+| `--color-surface-hover` | `#2b2825` | `bg-surface-hover` | `surface-raised` unter der Maus, Blatt des Datei-Icons, gesperrter Button, Umrisse beim Laden |
 | `--color-overlay` | `#0c0b0acc` | `bg-overlay` | Abdunkelung hinter Dialogen, durchscheinend |
 | `--color-paper` | `#f0ece4` | `bg-paper` | Seite des geöffneten Dokuments |
 | `--color-paper-ink` | `#1d1a16` | `text-paper-ink` | Schrift auf Papier |
@@ -24,14 +24,13 @@ Benannt nach Aufgabe, nicht nach Farbton. Jede Farbe geht mit jedem Präfix von 
 | `--color-line` | `#2b2825` | `border-line` | Schmückende Linie, Standardfarbe jedes Rahmens |
 | `--color-line-strong` | `#7d766b` | `border-line-strong` | Rahmen von Feldern und Umriss des Datei-Icons, also alles, woran man etwas erkennt |
 | `--color-focus` | `#f3f0ea` | `outline-focus` | Fokusrahmen, global gesetzt |
-| `--color-accent` | `#86b86b` | `bg-accent` | Hauptaktion, höchstens eine pro Bereich und nur, wenn sie gerade möglich ist. Rahmen der offenen Datei und des Felds mit Fokus |
+| `--color-accent` | `#86b86b` | `bg-accent` | Hauptaktion, höchstens eine pro Bereich und nur, wenn sie gerade möglich ist. Rahmen der offenen Datei und des Felds mit Fokus. Zweite Linie des Zeichens |
 | `--color-accent-hover` | `#9bca82` | `bg-accent-hover` | Hauptaktion unter der Maus oder gedrückt |
-| `--color-accent-soft` | `#26331f` | `bg-accent-soft` | Sprechblase mit der Frage des Nutzers |
+| `--color-accent-soft` | `#26331f` | `bg-accent-soft` | Sprechblase mit der Frage des Nutzers. Zweite Linie des großen Zeichens, wenn es ruht |
 | `--color-on-fill` | `#0f160b` | `text-on-fill` | Schrift auf `accent`, `citation`, `danger` und den Farben der Dateiformate |
 | `--color-citation` | `#86b86b` | `bg-citation` | Offenes Zitat: Marke, Beleg und Stelle im Dokument |
 | `--color-citation-soft` | `#26331f` | `bg-citation-soft` | Marke, wenn das Zitat nicht offen ist |
 | `--color-citation-paper` | `#cfe3bd` | `bg-citation-paper` | Zitierte Stelle auf Papier, wenn das Zitat nicht offen ist |
-| `--color-busy` | `#86b86b` | `bg-busy` | Drei Punkte, wenn die App sucht |
 | `--color-danger` | `#ee917e` | `text-danger` | Fehler, als Fläche der Button zum Löschen |
 | `--color-danger-hover` | `#f4ac9d` | `bg-danger-hover` | Button zum Löschen unter der Maus oder gedrückt |
 | `--color-file-pdf` | `#e0705c` | `fill-file-pdf` | Band auf dem Icon einer PDF-Datei |
@@ -72,7 +71,6 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Punkte un
 | `danger` | `surface` | 7.80 | 4.5 |
 | `danger` | `surface-raised` | 7.03 | 4.5 |
 | `danger` | `surface-hover` | 6.27 | 4.5 |
-| `busy` | `surface` | 7.89 | 3 |
 | `accent` | `surface` | 7.89 | 3 |
 | `accent` | `surface-raised` | 7.10 | 3 |
 | `line-strong` | `surface` | 4.06 | 3 |
@@ -169,18 +167,29 @@ Bereiche und Kacheln haben keinen Schatten. Höhe zeigt sich dort nur durch Hell
 
 ## Bewegung
 
-Bei `prefers-reduced-motion: reduce` setzt `globals.css` alle Dauern auf 0 und beide Animationen auf `none`.
+Was sich wann bewegt, steht im [Design-System](design-system.md#bewegung). Bei `prefers-reduced-motion: reduce` setzt `globals.css` alle Dauern auf 0 und jede Animation auf `none`. Nur `animate-leave` bleibt, es blendet aus und bewegt nichts.
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
 | `--transition-duration-quick` | `120ms` | `duration-quick` | Farbe unter Maus und Fokus |
 | `--transition-duration-move` | `240ms` | `duration-move` | Etwas öffnet, schließt oder verschiebt sich |
+| `--transition-duration-flow` | `480ms` | `duration-flow` | Das Zeichen wechselt Farbe, Zustand oder Platz |
 | `--ease-enter` | `cubic-bezier(0.2, 0, 0, 1)` | `ease-enter` | Erscheinen und Wechseln: sofort da, ohne Nachfedern |
 | `--ease-exit` | `cubic-bezier(0.6, 0, 1, 0.6)` | `ease-exit` | Verschwinden |
+| `--ease-flow` | `cubic-bezier(0.6, 0, 0.25, 1)` | `ease-flow` | Alles am Zeichen: läuft weich an und lange aus |
 | `--default-transition-duration` | `var(--transition-duration-quick)` | `transition-colors` | Gilt, wenn keine Dauer angegeben ist |
 | `--default-transition-timing-function` | `var(--ease-enter)` | `transition-colors` | Gilt, wenn kein Verlauf angegeben ist |
 | `--animate-mark` | `mark 480ms var(--ease-enter) both` | `animate-mark` | Das Grün zieht sich über die Stelle, einmal nach dem Sprung vom Zitat |
-| `--animate-busy` | `busy 1.4s ease-in-out infinite` | `animate-busy` | Etwas lädt: Die drei Punkte oder das Datei-Icon atmen. Nie an Schrift |
+| `--animate-busy` | `busy 1.4s ease-in-out infinite` | `animate-busy` | Eine Datei wird verarbeitet: Ihr Icon atmet. Nie an Schrift |
+| `--animate-arrive` | `arrive 1200ms cubic-bezier(0.33, 0.1, 0.08, 1) both` | `animate-arrive` | Auftakt: Die Linien laufen von den Rändern ins Zeichen |
+| `--animate-land` | `land 560ms var(--ease-flow) both` | `animate-land` | Auftakt: Das Zeichen fliegt an seinen Platz auf der Seite |
+| `--animate-part` | `part 720ms var(--ease-exit) both` | `animate-part` | Abmelden: Die Linien laufen aus dem Zeichen hinaus |
+| `--animate-draw` | `draw 960ms var(--ease-enter) both` | `animate-draw` | Das Zeichen zeichnet sich an Ort und Stelle |
+| `--animate-seek` | `seek 3.6s var(--ease-flow) infinite, seek-length 1.8s var(--ease-flow) infinite` | `animate-seek` | Warten: Die Linien laufen auf die andere Seite und zurück |
+| `--animate-appear` | `appear 480ms var(--ease-enter) both` | `animate-appear` | Inhalt kommt dazu: blendet ein und steigt 8 px |
+| `--animate-cover` | `cover 240ms var(--ease-enter) both` | `animate-cover` | Abmelden: Der Vorhang nimmt den Inhalt aus dem Bild |
+| `--animate-leave` | `leave 480ms var(--ease-flow) both` | `animate-leave` | Auftakt: Der Grund gibt die Seite frei |
+| `--animate-skeleton` | `skeleton 2.4s ease-in-out infinite` | `animate-skeleton` | Umrisse eines Bereichs, der lädt |
 
 ## Breakpoints
 
@@ -200,4 +209,5 @@ Klassen ohne Präfix gelten ab 375 px.
 | `--z-index-sticky` | `10` | `z-sticky` | Tabs und Eingabefeld beim Scrollen |
 | `--z-index-dialog` | `20` | `z-dialog` | Dialog und seine Abdunkelung |
 | `--z-index-popup` | `30` | `z-popup` | Menü, Popover, Tooltip, auch innerhalb eines Dialogs |
-| `--z-index-toast` | `40` | `z-toast` | Toast, immer sichtbar |
+| `--z-index-toast` | `40` | `z-toast` | Toast |
+| `--z-index-intro` | `50` | `z-intro` | Auftakt und Abmelden, über allem |

@@ -41,24 +41,22 @@ function wave(step: number): CSSProperties {
   return { animationDelay: `${step * 140}ms` };
 }
 
-const BONE = "animate-skeleton border border-transparent";
+const BONE = "animate-skeleton border border-transparent bg-surface-hover";
 
 /** Eine Zeile Text: so hoch wie die echte Zeile, der Balken so hoch wie ihre Buchstaben. */
 function Line({
   size,
   width,
   step = 0,
-  color = "bg-surface-raised",
 }: {
   size: keyof typeof TEXT;
   width: string;
   step?: number;
-  color?: string;
 }) {
   return (
     <div className={`flex h-[1lh] items-center ${TEXT[size]}`}>
       <div
-        className={`h-[0.7em] rounded-mark ${BONE} ${color}`}
+        className={`h-[0.7em] rounded-mark ${BONE}`}
         style={{ width, ...wave(step) }}
       />
     </div>
@@ -80,7 +78,7 @@ export function FilesSkeleton({ count = 4 }: { count?: number }) {
           className="grid content-start gap-3 rounded-control border border-transparent bg-surface-raised p-3"
         >
           <div
-            className={`aspect-[4/5] w-12 rounded-mark bg-surface-hover ${BONE}`}
+            className={`aspect-[4/5] w-12 rounded-mark ${BONE}`}
             style={wave(index)}
           />
           <div className="grid gap-1">
@@ -88,14 +86,8 @@ export function FilesSkeleton({ count = 4 }: { count?: number }) {
               size="label"
               width={NAMES[index % NAMES.length]!}
               step={index}
-              color="bg-surface-hover"
             />
-            <Line
-              size="caption"
-              width="55%"
-              step={index + 1}
-              color="bg-surface-hover"
-            />
+            <Line size="caption" width="55%" step={index + 1} />
           </div>
         </div>
       ))}
@@ -119,14 +111,8 @@ export function NotebooksSkeleton({ count = 3 }: { count?: number }) {
             size="title"
             width={["45%", "60%", "38%"][index % 3]!}
             step={index}
-            color="bg-surface-hover"
           />
-          <Line
-            size="caption"
-            width="30%"
-            step={index + 1}
-            color="bg-surface-hover"
-          />
+          <Line size="caption" width="30%" step={index + 1} />
         </div>
       ))}
     </Loading>
@@ -143,7 +129,7 @@ export function ChatSkeleton() {
       {["62%", "40%"].map((question, index) => (
         <div key={question} className="grid grid-cols-1 gap-4">
           <div
-            className={`ml-8 justify-self-end rounded-panel bg-surface-raised px-4 py-2 ${BONE}`}
+            className={`ml-8 justify-self-end rounded-panel px-4 py-2 ${BONE}`}
             style={{ width: question, ...wave(index * 3) }}
           >
             <div className="h-[1lh]" />
@@ -199,22 +185,11 @@ export function DocumentSkeleton() {
       {PARAGRAPHS.map((lines, index) => (
         <div key={index} className="grid gap-2 pb-3">
           <div className="mx-auto w-1/2">
-            <Line
-              size="body"
-              width="100%"
-              step={index * 2}
-              color="bg-surface-hover"
-            />
+            <Line size="body" width="100%" step={index * 2} />
           </div>
           <div>
             {lines.map((width, line) => (
-              <Line
-                key={line}
-                size="body"
-                width={width}
-                step={index * 2 + 1}
-                color="bg-surface-hover"
-              />
+              <Line key={line} size="body" width={width} step={index * 2 + 1} />
             ))}
           </div>
         </div>

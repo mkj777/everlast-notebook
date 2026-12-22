@@ -1,3 +1,6 @@
+/** Hier merkt sich der Abmelden-Button, wann seine Animation begonnen hat. */
+export const FAREWELL = "farewell";
+
 /** Spielt den Auftakt noch einmal, zum Beispiel auf der Musterseite. */
 export const REPLAY = "intro:replay";
 
@@ -7,9 +10,10 @@ export const REPLAY = "intro:replay";
  * Auftakt nicht überspringen. Deshalb darf die Funktion nichts von außen benutzen.
  *
  * `data-intro` am `<html>` nennt die Phase: `play` zeichnet, `land` fliegt an den Platz auf der
- * Seite, `skip` und `calm` blenden nur aus. Ohne das Attribut ist der Auftakt unsichtbar.
+ * Seite, `skip` und `calm` blenden nur aus, `part` beendet das Abmelden. Ohne das Attribut ist
+ * alles unsichtbar.
  */
-export function controlIntro(replay: string) {
+export function controlIntro(replay: string, farewell: string) {
   const root = document.documentElement;
   const overlay = document.querySelector<HTMLElement>("[data-intro-overlay]");
   if (!overlay) return;
@@ -47,26 +51,36 @@ export function controlIntro(replay: string) {
 
   const play = () => {
     overlay.removeAttribute("style");
+    drawn = 0;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.dataset.intro = calm ? "calm" : "play";
     for (const type of skips) addEventListener(type, skip, true);
   };
 
+  // Zählt die Linien, die angekommen sind.
   let drawn = 0;
-  overlay.addEventListener("animationstart", (event) => {
-    if (event.animationName === "arrive") drawn = 0;
-  });
   overlay.addEventListener("animationend", (event) => {
     const phase = root.dataset.intro;
     const { animationName } = event;
-    // Beide Linien müssen angekommen sein.
     if (animationName === "arrive" && ++drawn === 2 && phase === "play") land();
-    // Beim Landen ist der Grund schon weg, bevor das Zeichen an seinem Platz ist.
-    if (animationName === (phase === "land" ? "land" : "leave")) end();
+    if (animationName === "part" && ++drawn === 2) end();
+    // Der Grund ist schon weg, bevor das Zeichen gelandet oder die Linien draußen sind.
+    if (animationName === "land") end();
+    if (animationName === "leave" && (phase === "skip" || phase === "calm"))
+      end();
   });
   addEventListener(replay, play);
 
   try {
+    const elapsed = Date.now() - Number(sessionStorage.getItem(farewell));
+    sessionStorage.removeItem(farewell);
+    // Danach wären die Linien schon draußen, siehe --animate-part.
+    if (elapsed < 700) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      overlay.style.setProperty("--elapsed", `${elapsed}ms`);
+      root.dataset.intro = "part";
+      return;
+    }
     if (sessionStorage.getItem("intro")) return;
     sessionStorage.setItem("intro", "seen");
   } catch {

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/button";
+import { FAREWELL } from "@/components/intro-script";
 import { Strands } from "@/components/strands";
 
 /**
- * Das Formular geht sofort raus, die Animation läuft nur, solange der Server arbeitet. Der
- * Vorhang nimmt die Inhalte gleich beim Klick aus dem Bild.
+ * Das Formular geht sofort raus. Die Animation läuft, solange der Server arbeitet, und den
+ * Rest spielt die Login-Seite, siehe intro-script.ts. Der Vorhang nimmt die Inhalte gleich
+ * beim Klick aus dem Bild.
  */
 export function LogoutButton() {
   const [leaving, setLeaving] = useState(false);
@@ -21,8 +23,17 @@ export function LogoutButton() {
     return () => removeEventListener("pageshow", restore);
   }, []);
 
+  const leave = () => {
+    setLeaving(true);
+    try {
+      sessionStorage.setItem(FAREWELL, String(Date.now()));
+    } catch {
+      // Ohne Speicher endet die Animation mit dem Seitenwechsel.
+    }
+  };
+
   return (
-    <form action="/logout" method="post" onSubmit={() => setLeaving(true)}>
+    <form action="/logout" method="post" onSubmit={leave}>
       <Button type="submit" busy={leaving}>
         Abmelden
       </Button>
@@ -34,9 +45,8 @@ export function LogoutButton() {
 /** Der Auftakt rückwärts: Die beiden Linien laufen aus dem Zeichen hinaus. */
 export function Farewell() {
   return (
-    <div className="fixed inset-0 z-intro grid place-items-center overflow-hidden">
-      <div className="absolute inset-0 animate-cover bg-canvas" />
-      <div className="relative size-32">
+    <div className="fixed inset-0 z-intro grid animate-cover place-items-center overflow-hidden bg-canvas">
+      <div className="relative size-[10rem]">
         <Strands motion="animate-part" />
       </div>
       <p

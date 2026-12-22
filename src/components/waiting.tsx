@@ -5,8 +5,8 @@ import { Mark } from "./mark";
 
 /**
  * Hält den Platz für eine Antwort. Solange `busy` gilt, suchen die beiden Linien. Ist die
- * Antwort da, steht sie sofort an derselben Stelle, und die Linien ziehen sich darunter in
- * die Mitte zurück. Nichts wartet auf die Animation.
+ * Antwort da, ziehen sie sich in die Mitte zurück, und an derselben Stelle blendet schon die
+ * Antwort ein.
  */
 export function Waiting({
   busy,
@@ -35,7 +35,7 @@ export function Waiting({
       )}
       {!busy && (
         <div
-          className={`grid grid-cols-1 gap-4 ${waited ? "animate-appear" : ""}`}
+          className={`grid grid-cols-1 gap-4 ${waited ? "animate-appear [animation-delay:var(--transition-duration-quick)]" : ""}`}
         >
           {children}
         </div>

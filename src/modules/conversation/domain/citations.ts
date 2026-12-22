@@ -22,7 +22,6 @@ export function citeAnswer(
   const raw = storable(found.text).trimEnd();
   const text = plain(raw);
   const citations: Citation[] = [];
-  const claims = new Map<Citation, string>();
 
   for (const cited of found.citations.toSorted((a, b) => a.end - b.end)) {
     const { sourceId, page, start, end } = cited;
@@ -39,24 +38,21 @@ export function citeAnswer(
         known.quotedText === quotedText,
     );
     if (!citation) {
-      citation = { sourceId, page, quotedText, excerpt: "", positions: [] };
+      citation = {
+        sourceId,
+        page,
+        quotedText,
+        excerpt: excerpt(quotedText, raw.slice(start, end)),
+        positions: [],
+      };
       citations.push(citation);
     }
-    claims.set(
-      citation,
-      `${claims.get(citation) ?? ""} ${raw.slice(start, end)}`,
-    );
     const position = afterSentence(text, plain(raw.slice(0, end)).length);
     if (!citation.positions.includes(position))
       citation.positions.push(position);
   }
 
   if (!text.trim() || citations.length === 0) return { kind: "no_match" };
-  for (const citation of citations)
-    citation.excerpt = excerpt(
-      citation.quotedText,
-      claims.get(citation) ?? text,
-    );
   return { kind: "answer", text, citations };
 }
 

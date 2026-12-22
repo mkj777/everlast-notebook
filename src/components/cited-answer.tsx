@@ -75,7 +75,7 @@ function withMarks(parts: (string | number)[]) {
 }
 
 const MARK =
-  "mx-1 min-w-6 rounded-mark border border-transparent bg-citation-soft px-1 text-caption font-medium text-citation tabular-nums";
+  "ml-1 min-w-6 rounded-mark border border-transparent bg-citation-soft px-1 text-caption font-medium text-citation tabular-nums";
 
 function Mark({
   number,

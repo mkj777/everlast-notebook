@@ -93,6 +93,26 @@ describe("Ziffern", () => {
   });
 });
 
+it("belegt dieselbe Stelle zwei Aussagen, zeigt der Beleg den Satz zur ersten", () => {
+  const text =
+    "Es reichen 20 Personen. Bei Markt- und Meinungsforschung immer.";
+  const quotedText =
+    "Bei Verarbeitung zur Markt- oder Meinungsforschung gilt das immer. Sonst ab 20 Personen.";
+  const answer = citeAnswer(
+    {
+      text,
+      citations: [
+        cite(text, "Bei Markt- und Meinungsforschung immer", { quotedText }),
+        cite(text, "Es reichen 20 Personen", { quotedText }),
+      ],
+    },
+    READY,
+  );
+  expect(answer).toMatchObject({
+    citations: [{ excerpt: "Sonst ab 20 Personen." }],
+  });
+});
+
 it("der Beleg zeigt den Satz, der die Antwort stützt, nicht den Anfang des Abschnitts", () => {
   const text = "Ab 20 Personen ist ein Beauftragter Pflicht.";
   const quotedText =

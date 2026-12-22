@@ -16,7 +16,7 @@ export type Citation = {
   page: number;
   /** Der ganze Abschnitt aus der Suche, rund 1.500 Zeichen. */
   quotedText: string;
-  /** Der Satz daraus, der am besten zur Antwort passt. */
+  /** Der Satz daraus, der am besten zu der Aussage vor der ersten Ziffer passt. */
   excerpt: string;
   /** Hinter welchen Zeichen der Antwort die Ziffer steht. */
   positions: number[];

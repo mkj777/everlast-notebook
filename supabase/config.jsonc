@@ -4,6 +4,10 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   "project_id": "everlast-notebook",
 
+  // Konten legt nur der Betreiber an. Das gilt auch für direkte Aufrufe der Auth-API. In einem
+  // Cloud-Projekt muss dieselbe Einstellung gesetzt sein: Authentication > Allow new users to sign up.
+  "auth": { "enable_signup": false },
+
   // Diese Dienste nutzt die App nicht. Ohne sie startet die lokale Supabase schneller.
   "realtime": { "enabled": false },
   "edge_runtime": { "enabled": false },

@@ -153,7 +153,7 @@ export async function summarizePdf(text: string) {
   const { summary, topic, title } = JSON.parse(json) as Record<string, string>;
   return {
     title: title!,
-    summary: parseSummary({ text: summary!, topic: topic! })!,
+    summary: parseSummary({ text: summary!, topic: topic!, title: title! })!,
     tokens: result.usage?.total_tokens ?? 0,
     ms: Date.now() - start,
   };

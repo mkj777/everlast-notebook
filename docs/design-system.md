@@ -1,6 +1,6 @@
 # Design-System
 
-Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren.
+Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren, darunter steht jede Basis-Komponente in ihren Zuständen.
 
 ## Idee
 
@@ -164,7 +164,7 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt |
 | Tabs | `Tabs` | In einer Leiste auf `surface`, gewählt: `ink` auf `surface-raised`, sonst `ink-muted` |
 | Popover, Tooltip | `Popover`, `Tooltip` | `bg-surface-raised rounded-control shadow-popup z-popup`. Tooltip nur für Symbole ohne Text. Der Auszug zu einem Zitat steht im Beleg und braucht kein Popover |
-| Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Fehler stehen am Ort des Geschehens, nicht im Toast |
+| Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Steht unten über dem Eingabefeld. Fehler stehen am Ort des Geschehens, nicht im Toast |
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |
 | Dateikachel mit Status | eigenes Markup | siehe [Dateien](#dateien) |
 

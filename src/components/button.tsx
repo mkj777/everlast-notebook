@@ -1,0 +1,116 @@
+"use client";
+
+import { Button as BaseButton } from "@base-ui/react/button";
+import type { ComponentProps, ReactNode } from "react";
+import { BusyDots } from "./busy-dots";
+import { Tooltip } from "./tooltip";
+
+const BASE =
+  "min-h-target rounded-control border text-label font-medium transition-colors select-none";
+
+const VARIANTS = {
+  /** Hauptaktion, höchstens eine pro Bereich. */
+  primary:
+    "border-transparent bg-accent text-on-fill not-data-disabled:hover:bg-accent-hover not-data-disabled:active:bg-accent-hover",
+  standard:
+    "border-transparent bg-surface-raised not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-hover",
+  /** Wo `surface-raised` sich nicht abhebt oder zu laut wäre. */
+  outline:
+    "border-line-strong not-data-disabled:hover:bg-surface-raised not-data-disabled:active:bg-surface-raised",
+  danger:
+    "border-transparent bg-danger text-on-fill not-data-disabled:hover:bg-danger-hover not-data-disabled:active:bg-danger-hover",
+};
+
+const DISABLED =
+  "data-disabled:border-transparent data-disabled:bg-surface-hover data-disabled:text-ink-muted";
+
+type ButtonProps = Omit<ComponentProps<"button">, "children"> & {
+  children: ReactNode;
+  variant?: keyof typeof VARIANTS;
+  icon?: ReactNode;
+  /**
+   * Lädt gerade. Wer laden kann, übergibt immer einen Wert, auch `false`: Der Button hält
+   * dann links Platz für die Punkte frei und ändert seine Breite nicht.
+   */
+  busy?: boolean;
+};
+
+export function Button({
+  variant = "standard",
+  icon,
+  busy,
+  disabled,
+  className = "",
+  children,
+  ...props
+}: ButtonProps) {
+  const padding = icon ? "pr-4 pl-3" : busy === undefined ? "px-4" : "px-8";
+  return (
+    <BaseButton
+      {...props}
+      disabled={disabled || busy}
+      // Der Fokus bleibt auf dem Button, während er lädt.
+      focusableWhenDisabled={busy}
+      aria-busy={busy}
+      className={`${BASE} ${VARIANTS[variant]} ${busy ? "" : DISABLED} flex items-center justify-center gap-2 ${padding} ${className}`}
+    >
+      {icon ? (
+        <span className="grid size-icon shrink-0 place-items-center">
+          {busy ? <BusyDots small /> : icon}
+        </span>
+      ) : null}
+      <span className="relative">
+        {busy && !icon && (
+          <span className="absolute inset-y-0 right-full mr-2 flex items-center">
+            <BusyDots small />
+          </span>
+        )}
+        {children}
+      </span>
+    </BaseButton>
+  );
+}
+
+const ICON_VARIANTS = {
+  /** Ohne Fläche, bis die Maus darüber ist. */
+  quiet:
+    "-outline-offset-2 border-transparent text-ink-muted hover:bg-surface-raised hover:text-ink active:bg-surface-raised active:text-ink",
+  /** Auf einer Fläche, die selbst schon auf die Maus reagiert. */
+  bare: "-outline-offset-2 border-transparent text-ink-muted hover:text-ink active:text-ink",
+  primary: `${VARIANTS.primary} ${DISABLED}`,
+};
+
+type IconButtonProps = Omit<
+  ComponentProps<"button">,
+  "children" | "aria-label"
+> & {
+  /** Name für Screenreader und Text des Tooltips. */
+  label: string;
+  /** Das Symbol. */
+  children: ReactNode;
+  variant?: keyof typeof ICON_VARIANTS;
+  /** Steht in einem Toast: Der Tooltip liegt dann nicht dahinter. */
+  inToast?: boolean;
+};
+
+/** Nur für Schließen, Entfernen, Senden und Blättern. Alles andere ist beschriftet. */
+export function IconButton({
+  label,
+  variant = "quiet",
+  className = "",
+  inToast,
+  children,
+  ...props
+}: IconButtonProps) {
+  return (
+    <Tooltip label={label} inToast={inToast}>
+      <BaseButton
+        {...props}
+        aria-label={label}
+        className={`${BASE} ${ICON_VARIANTS[variant]} grid size-target shrink-0 place-items-center ${className}`}
+      >
+        {children}
+      </BaseButton>
+    </Tooltip>
+  );
+}

@@ -176,7 +176,13 @@ export function Contrasts({ pairs }: { pairs: ContrastPair[] }) {
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <section className="grid grid-cols-1 gap-12 desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]">
       <h2 className="text-title">{title}</h2>

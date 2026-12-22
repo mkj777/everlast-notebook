@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp } from "./icons";
+import { BusyDots } from "@/components/busy-dots";
+import { IconButton } from "@/components/button";
+import { ChatField } from "@/components/field";
+import { ArrowUp } from "@/components/icons";
 import { CITATIONS, type Exchange, type Workspace } from "./workspace";
 
 export function Chat({
@@ -170,15 +173,7 @@ function Reference({
 export function Searching({ files }: { files: number }) {
   return (
     <p role="status" className="flex items-center gap-3 text-ink-muted">
-      <span aria-hidden className="flex gap-1">
-        {["0ms", "150ms", "300ms"].map((delay) => (
-          <span
-            key={delay}
-            className="size-2 animate-busy rounded-panel border border-transparent bg-busy"
-            style={{ animationDelay: delay }}
-          />
-        ))}
-      </span>
+      <BusyDots />
       Sucht in {files} Dateien
     </p>
   );
@@ -211,11 +206,12 @@ function Composer({
         if (!question) return;
         onAsk(question);
         setDraft("");
+        // Der Knopf ist jetzt gesperrt und verlöre den Fokus.
+        event.currentTarget.querySelector("textarea")?.focus();
       }}
     >
-      <div className="mx-auto flex max-w-reading items-center gap-3 rounded-panel border border-line-strong bg-surface-raised p-1 pl-4 transition-colors focus-within:border-accent">
-        <textarea
-          rows={1}
+      <div className="mx-auto max-w-reading">
+        <ChatField
           aria-label="Frage"
           placeholder="Frag etwas zu deinen Dateien"
           value={draft}
@@ -226,20 +222,21 @@ function Composer({
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
           }}
-          className="field-sizing-content max-h-24 min-w-0 flex-1 resize-none py-2 outline-none placeholder:text-ink-muted"
-        />
-        <span className="hidden text-caption whitespace-nowrap text-ink-muted tablet:block">
-          {ready} Dateien
-        </span>
-        {/* Grün wird der Knopf erst, wenn es etwas zu senden gibt. */}
-        <button
-          type="submit"
-          aria-label="Frage senden"
-          disabled={!question}
-          className="grid size-target shrink-0 place-items-center self-end rounded-control border border-transparent bg-accent text-on-fill transition-colors hover:bg-accent-hover disabled:bg-surface-hover disabled:text-ink-muted"
         >
-          <ArrowUp />
-        </button>
+          <span className="hidden text-caption whitespace-nowrap text-ink-muted tablet:block">
+            {ready} Dateien
+          </span>
+          {/* Grün wird der Knopf erst, wenn es etwas zu senden gibt. */}
+          <IconButton
+            type="submit"
+            label="Frage senden"
+            variant="primary"
+            disabled={!question}
+            className="self-end"
+          >
+            <ArrowUp />
+          </IconButton>
+        </ChatField>
       </div>
     </form>
   );

@@ -62,6 +62,7 @@ Der Befehl übernimmt die Versionen aus den Dateinamen und braucht einmal `pnpm 
 Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht nennt die Funde mit Schwere und Status, und auch, was in Ordnung war:
 
 - [Audit 1: Login, Sessions und Zugriffsschutz](docs/security/audit-01-auth.md)
+- [Audit 3: KI-Pfad, Abhängigkeiten und Deployment](docs/security/audit-03-ai-and-deployment.md)
 
 ## Prüfen
 
@@ -70,6 +71,12 @@ scripts/check.sh
 ```
 
 Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build, das Client-Bundle auf geheime Schlüssel und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
+
+Zwei Prüfungen laufen getrennt. Bekannte Schwachstellen in Abhängigkeiten sucht jeden Morgen der Workflow „Dependency Audit“. Prompt Injection gegen das echte Gemini-Modell startet man von Hand, ein Lauf kostet wenige Cent:
+
+```bash
+node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.ts
+```
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.
 

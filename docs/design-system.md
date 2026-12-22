@@ -140,7 +140,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 - **Maße:** Ein Skeleton hat die Abstände, Zeilenhöhen und Radien des echten Inhalts. Der Balken ist so hoch wie die Buchstaben, die Zeile so hoch wie die Zeile. Ändert sich eine Komponente, ändert sich ihr Skeleton mit.
 - **Kurz laden zeigt nichts:** Die Umrisse blenden erst nach 120 ms ein.
 - **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild. Das gilt auch beim Scrollen: Eine Seite wird erst hell, wenn sie gezeichnet ist.
-- **Der Rahmen steht sofort.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt. Öffnet man ein Notebook, sind Weg zurück und Profil gleich da, nur der Titel kommt nach.
+- **Der Rahmen steht sofort.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt. Öffnet man ein Notebook, ist der Weg zurück gleich da, Titel und Profil kommen als Umriss an ihrem Platz. Einen Button, der beim Nachladen ersetzt wird, zeigt die App nicht: Was man in ihm geöffnet hat, ginge wieder zu.
 
 ## Login und Logout
 

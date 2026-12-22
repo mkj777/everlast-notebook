@@ -16,7 +16,7 @@ type Props = PageProps<"/notebooks/[id]">;
 
 export default function NotebookPage(props: Props) {
   return (
-    <Suspense fallback={<WorkspaceSkeleton profile={<Profile />} />}>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <Notebook {...props} />
     </Suspense>
   );

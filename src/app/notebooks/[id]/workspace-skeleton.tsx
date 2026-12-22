@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import {
   ChatSkeleton,
@@ -8,12 +7,20 @@ import {
 
 /**
  * Das Notebook, solange es lädt. Auf dem Handy steht noch nicht fest, welcher Tab offen ist. Dort bleiben
- * Leiste und Bereich leer.
+ * Leiste und Bereich leer. Das Profil ist noch ein Umriss: Der Button würde gleich ersetzt, und ein schon
+ * geöffnetes Popover ginge dabei zu.
  */
-export function WorkspaceSkeleton({ profile }: { profile: ReactNode }) {
+export function WorkspaceSkeleton() {
   return (
     <div className="flex h-dvh flex-col p-safe">
-      <AppHeader actions={profile}>
+      <AppHeader
+        actions={
+          <div
+            aria-hidden
+            className="size-target rounded-control bg-surface-raised"
+          />
+        }
+      >
         <TitleSkeleton />
       </AppHeader>
       <main className="flex min-h-0 flex-1 flex-col gap-2">

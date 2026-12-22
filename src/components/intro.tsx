@@ -16,7 +16,7 @@ export function Intro() {
         aria-hidden
         // Das Skript setzt hier Werte, bevor React übernimmt.
         suppressHydrationWarning
-        className="fixed inset-0 z-intro hidden place-items-center overflow-hidden in-data-intro:grid in-data-[intro=land]:pointer-events-none in-data-[intro=part]:pointer-events-none in-data-[intro=skip]:pointer-events-none"
+        className="fixed inset-0 z-intro hidden place-items-center overflow-hidden in-data-intro:grid in-data-[intro=calm]:pointer-events-none in-data-[intro=land]:pointer-events-none in-data-[intro=part]:pointer-events-none in-data-[intro=skip]:pointer-events-none"
       >
         <div className="absolute inset-0 bg-canvas in-data-[intro=calm]:animate-leave in-data-[intro=calm]:[animation-delay:480ms] in-data-[intro=land]:animate-leave in-data-[intro=part]:animate-leave in-data-[intro=skip]:animate-leave in-data-[intro=skip]:[animation-duration:240ms]" />
         <div className="relative size-[10rem] in-data-[intro=calm]:animate-leave in-data-[intro=calm]:[animation-delay:480ms] in-data-[intro=land]:animate-land in-data-[intro=skip]:animate-leave in-data-[intro=skip]:[animation-duration:240ms]">

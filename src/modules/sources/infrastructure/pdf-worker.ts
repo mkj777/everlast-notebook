@@ -42,7 +42,7 @@ async function read() {
     cMapPacked: true,
   }).promise;
   const pageCount = pdf.numPages;
-  if (pageCount > maxPages) return { pageCount, hasText: false, text: "" };
+  if (pageCount > maxPages) return { pageCount, hasText: false, pages: [] };
 
   // Eine Seite mit Text genügt, gelesen werden trotzdem alle: Auf jeder kann eine Bombe stecken, und nach
   // dieser Prüfung öffnen Google und der Browser die Datei.
@@ -57,15 +57,19 @@ async function read() {
         return { text: "", drawn: 0 };
       },
     );
-    chars += drawn;
-    if (drawn > MAX_CHARS_PER_PAGE || chars > maxChars)
+    // Der Text kann länger sein als das Gezeichnete: `getTextContent` normalisiert Unicode, und aus einem
+    // Zeichen werden bis zu 18. An Google geht der Text, deshalb zählt, was größer ist. Er zählt in Bytes, denn
+    // danach richtet sich, wie viele Abschnitte daraus werden (`splitPages`).
+    const counted = Math.max(drawn, Buffer.byteLength(text));
+    chars += counted;
+    if (counted > MAX_CHARS_PER_PAGE || chars > maxChars)
       return { error: "too_complex" };
     pages.push(text);
     hasText ||= text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
   }
   // Eine kaputte Seite stört nicht, solange andere lesbar sind.
   if (!hasText && broken) throw broken;
-  return { pageCount, hasText, text: pages.join("\n\n") };
+  return { pageCount, hasText, pages };
 }
 
 async function readPage(pdf: PDFDocumentProxy, number: number) {

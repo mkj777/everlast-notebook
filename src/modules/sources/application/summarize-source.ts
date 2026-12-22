@@ -4,16 +4,14 @@ import {
 } from "@/modules/notebooks/application/suggest-title";
 import { currentState } from "../domain/source";
 import { excerptOf, parseSummary, summaryCutoffs } from "../domain/summary";
-import { checkPdf } from "./check-pdf";
 import type {
   OwnSources,
-  PdfReader,
-  SourceFiles,
   SourceRecords,
   StoredSource,
   SummaryModel,
   SummaryRecords,
 } from "./ports";
+import { readPages, type ReadDeps } from "./read-pages";
 
 export type SummaryDeps = {
   records: Pick<SourceRecords, "list">;
@@ -38,22 +36,15 @@ export async function startSummary(
 /** Der Text liegt nicht in der Datenbank, deshalb wird die Datei noch einmal gelesen. Wirft nicht. */
 export function catchUpSummary(
   source: StoredSource,
-  deps: SummaryDeps & { files: SourceFiles; reader: PdfReader },
+  deps: SummaryDeps & ReadDeps,
 ): Promise<void> {
-  const readText = async () => {
-    const pdf = await deps.files.read(source.path);
-    if (!pdf) throw new Error("Datei fehlt");
-    const checked = await checkPdf(pdf, deps.reader);
-    if ("error" in checked) throw new Error(`Datei: ${checked.error}`);
-    return checked.text;
-  };
-  return summarize(source, readText, deps);
+  return summarize(source, () => readPages(source.path, deps), deps);
 }
 
 /** Direkt nach der Prüfung einer neuen Datei. Wirft nicht: Ohne Zusammenfassung bleibt sie genauso nutzbar. */
 export async function summarizeNew(
   source: StoredSource,
-  text: string,
+  pages: string[],
   deps: SummaryDeps,
 ): Promise<void> {
   const claimed = await claim(source, deps.summaryRecords).catch(
@@ -62,7 +53,7 @@ export async function summarizeNew(
       return false;
     },
   );
-  if (claimed) await summarize(source, async () => text, deps);
+  if (claimed) await summarize(source, async () => pages, deps);
 }
 
 const claim = (source: StoredSource, records: SummaryRecords) =>
@@ -70,11 +61,11 @@ const claim = (source: StoredSource, records: SummaryRecords) =>
 
 async function summarize(
   source: StoredSource,
-  readText: () => Promise<string>,
+  read: () => Promise<string[]>,
   deps: SummaryDeps,
 ) {
-  const summary = await readText()
-    .then((text) => deps.summaryModel.summarize(excerptOf(text)))
+  const summary = await read()
+    .then((pages) => deps.summaryModel.summarize(excerptOf(pages.join("\n\n"))))
     .then(parseSummary)
     .catch((error: unknown) => {
       console.error(`Quelle ${source.id}: keine Zusammenfassung`, error);

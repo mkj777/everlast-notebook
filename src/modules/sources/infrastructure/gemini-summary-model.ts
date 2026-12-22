@@ -21,7 +21,7 @@ const Answer = z.object({
   title: z.string(),
 });
 
-/** Eine Anfrage ohne File Search. Deshalb darf die Antwort hier JSON sein, Zitate gibt es keine (ADR 001). */
+/** Die Antwort ist hier JSON, denn Zitate gibt es keine. */
 export class GeminiSummaryModel implements SummaryModel {
   private readonly ai: GoogleGenAI;
 

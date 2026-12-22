@@ -1,376 +1,184 @@
 /**
- * Misst Gemini File Search gegen die echte API: Import, Zitate mit Seite, „keine passende Stelle“, Löschen.
+ * Misst die Antworten der App gegen die echte Gemini API: Sind alle nötigen Dateien belegt, stimmen Seite und
+ * Inhalt, und lehnt sie ab, was nicht in den Dateien steht? Benutzt den Code der App, nur Datenbank und
+ * Storage sind im Arbeitsspeicher.
  *
- *   npm run eval -- [--variants gemini-3.5-flash-lite:text,gemini-helium:json] [--only id,id] [--chunk 200] [--out datei.json]
- *                  [--sets questions,judgement] [--runs 3] [--prompt datei.txt] [--no-overview]
+ *   pnpm measure [--sets einstellen,messen,alt] [--runs 3] [--only id,id] [--thinking low]
+ *                [--max-usd 0.5] [--out datei.json]
  *
- * Kostet je Variante und Lauf einen Modellaufruf pro Frage (16 in `questions`, 29 in `judgement`, 12 in
- * `overview`), dazu fünf für die Zusammenfassungen und einen für die Löschprüfung. `--prompt` misst einen anderen Prompt als den der App.
+ * Eine Frage kostet rund 0,3 Cent, die Zusammenfassungen und Vektoren der Dateien einmalig rund 8 Cent. Sie
+ * bleiben in `.cache.json` liegen.
  */
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { answerQuestion } from "@/modules/conversation/application/ask-question";
+import type { Answer } from "@/modules/conversation/domain/exchange";
+import { GeminiAnswerModel } from "@/modules/conversation/infrastructure/gemini-answer-model";
+import { embedFile } from "@/modules/retrieval/application/find-passages";
+import type {
+  Embedder,
+  EmbeddedPassage,
+} from "@/modules/retrieval/application/ports";
+import { GeminiEmbedder } from "@/modules/retrieval/infrastructure/gemini-embedder";
+import { MemoryPassages } from "@/modules/retrieval/infrastructure/memory-passages";
+import type { StoredSource } from "@/modules/sources/application/ports";
 import {
-  ai,
-  ask,
-  importPdf,
-  limits,
-  summarizePdf,
-  type Answer,
-  type Mode,
-  type Turn,
-} from "./gemini.ts";
-import { overviewOf } from "../../src/modules/conversation/domain/overview.ts";
-import { locate, readPdf } from "./pages.ts";
-
-type Question = {
-  id: string;
-  kind: string;
-  question: string;
-  history?: Turn[];
-  /** Nur in diesen Dateien suchen, wie in einem Notebook, das nichts anderes enthält. */
-  files?: string[];
-  /** `null`: gehört abgelehnt. Ohne `pages` zählt jedes Zitat aus der Datei. `never` darf nicht vorkommen. */
-  expected: {
-    source: string;
-    pages?: number[];
-    answer?: string;
-    never?: string;
-  } | null;
-};
-type Row = {
-  variant: string;
-  run: number;
-  id: string;
-  kind: string;
-  error?: string;
-  ok: boolean;
-  answerOk: boolean | null;
-} & Partial<Pick<Answer, "found" | "text" | "tokens" | "ms" | "retries">> & {
-    okWithNext?: boolean;
-    cited?: string[];
-    citedRight?: number;
-    textFound?: number[];
-    excerpts?: string[];
-  };
+  excerptOf,
+  parseSummary,
+  type Summary,
+} from "@/modules/sources/domain/summary";
+import { GeminiSummaryModel } from "@/modules/sources/infrastructure/gemini-summary-model";
+import { readCorpus } from "./corpus.ts";
+import { watchCosts } from "./cost.ts";
+import { loadApiKey } from "./key.ts";
+import { readQuestions, type Question } from "./questions.ts";
+import { judge } from "./judge.ts";
+import { markdown, summarize, type Row } from "./report.ts";
 
 const { values: args } = parseArgs({
+  // `pnpm measure -- --runs 3` reicht auch die beiden Striche weiter.
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
-    variants: { type: "string", default: "gemini-3.5-flash-lite:text" },
-    only: { type: "string" },
-    out: { type: "string" },
-    chunk: { type: "string" },
-    concurrency: { type: "string", default: "8" },
-    sets: { type: "string", default: "questions,judgement,overview" },
+    sets: { type: "string", default: "messen,alt" },
     runs: { type: "string", default: "1" },
-    prompt: { type: "string" },
-    "no-overview": { type: "boolean", default: false },
+    only: { type: "string" },
+    thinking: { type: "string", default: "medium" },
+    "max-usd": { type: "string", default: "0.5" },
+    out: { type: "string" },
   },
 });
-const FIXTURES = join(import.meta.dirname, "../../tests/fixtures/retrieval");
-const LONG_SOURCES = ["bdsg", "nist-csf", "ragas"];
-const SOURCES = [...LONG_SOURCES, "testaufgabe", "angebot"];
-const runs = Number(args.runs);
-const prompt = args.prompt && (await readFile(args.prompt, "utf8")).trim();
-const variants = args.variants.split(",").map((name) => {
-  const [model, mode] = name.split(":") as [string, Mode];
-  if (mode !== "text" && mode !== "json")
-    throw new Error(`Variante ${name}: erwartet modell:text oder modell:json`);
-  return { name, model, mode };
-});
+const PARALLEL = 12;
+
+const costs = watchCosts(Number(args["max-usd"]));
+const key = loadApiKey();
+const gemini = new GeminiEmbedder(key);
 const only = args.only?.split(",");
-const questions = (
-  await Promise.all(
-    args.sets
-      .split(",")
-      .map(
-        async (set) =>
-          JSON.parse(
-            await readFile(join(FIXTURES, `${set}.json`), "utf8"),
-          ) as Question[],
-      ),
-  )
-)
-  .flat()
-  .filter((question) => !only || only.includes(question.id));
-const pdfs = Object.fromEntries(
-  await Promise.all(
-    SOURCES.map(
-      async (id) => [id, await readPdf(join(FIXTURES, `${id}.pdf`))] as const,
-    ),
-  ),
+const questions = (await readQuestions(args.sets.split(","))).filter(
+  ({ id }) => !only || only.includes(id),
 );
 
-function check(name: string, ok: boolean, detail = "") {
-  console.log(`${ok ? "OK    " : "FEHLER"} ${name}${detail && `: ${detail}`}`);
-  if (!ok) process.exitCode = 1;
-}
+const cachePath = new URL(".cache.json", import.meta.url);
+const cache: {
+  passages: Record<string, EmbeddedPassage[]>;
+  summaries: Record<string, Summary>;
+} = existsSync(cachePath)
+  ? JSON.parse(readFileSync(cachePath, "utf8"))
+  : { passages: {}, summaries: {} };
 
-async function evaluate(
-  store: string,
-  variant: (typeof variants)[number],
+const corpus = await readCorpus();
+const passages = new MemoryPassages();
+const summaryModel = new GeminiSummaryModel(key);
+await Promise.all(
+  [...new Set(questions.flatMap(({ files }) => files))].map(async (id) => {
+    const pages = corpus.get(id)!;
+    cache.passages[id] ??= await embedFile(
+      { filename: `${id}.pdf` },
+      pages,
+      gemini,
+    );
+    cache.summaries[id] ??= parseSummary(
+      await summaryModel.summarize(excerptOf(pages.join("\n\n"))),
+    )!;
+    await passages.save(id, cache.passages[id]);
+  }),
+);
+writeFileSync(cachePath, JSON.stringify(cache));
+
+const sourceOf = (id: string): StoredSource => ({
+  id,
+  notebookId: "messung",
+  filename: `${id}.pdf`,
+  pageCount: corpus.get(id)!.length,
+  state: { status: "ready" },
+  createdAt: new Date(),
+  processingStartedAt: null,
+  path: id,
+  document: null,
+});
+
+const model = new GeminiAnswerModel(
+  key,
+  undefined,
+  args.thinking as "low" | "medium",
+);
+const unused = () => Promise.reject(new Error("Beim Messen nicht gebraucht"));
+
+async function ask(
   question: Question,
-  run: number,
-): Promise<Row> {
-  const base = {
-    variant: variant.name,
-    run,
-    id: question.id,
-    kind: question.kind,
-  };
-  try {
-    const answer = await ask(
-      store,
-      variant.model,
-      variant.mode,
-      question.question,
-      question.history ?? [],
-      question.files ?? LONG_SOURCES,
-      overview(question.files ?? LONG_SOURCES),
-      prompt || undefined,
-    );
-    const { expected } = question;
-    const right = answer.citations.filter(
-      (c) =>
-        c.sourceId === expected?.source &&
-        (expected.pages?.includes(c.page ?? 0) ?? true),
-    );
-    const places = answer.citations.map((c) =>
-      locate(c.text, c.page ?? 0, pdfs[c.sourceId]?.pages ?? []),
-    );
-    const nextRight = answer.citations.some(
-      (c, i) =>
-        places[i]!.spillsOver &&
-        c.sourceId === expected?.source &&
-        expected.pages?.includes((c.page ?? 0) + 1),
-    );
-    return {
-      ...base,
-      // Richtig: Mindestens ein Zitat trifft die erwartete Seite, oder themenfremd wird als solches erkannt.
-      ok: expected ? answer.found && right.length > 0 : !answer.found,
-      okWithNext: expected
-        ? answer.found && (right.length > 0 || nextRight)
-        : !answer.found,
-      answerOk: expected
-        ? new RegExp(expected.answer ?? "", "is").test(answer.text) &&
-          !(expected.never && new RegExp(expected.never, "i").test(answer.text))
-        : null,
-      found: answer.found,
-      text: answer.text,
-      cited: answer.citations.map((c) => `${c.sourceId}:${c.page}`),
-      citedRight: right.length,
-      textFound: places.map((place) => place.found),
-      excerpts: answer.citations.map((c) => c.text),
-      tokens: answer.tokens,
-      ms: answer.ms,
-      retries: answer.retries,
-    };
-  } catch (error) {
-    return {
-      ...base,
-      ok: false,
-      answerOk: null,
-      error: String((error as Error).message).slice(0, 600),
-    };
-  }
-}
-
-async function runVariant(
-  store: string,
-  variant: (typeof variants)[number],
-): Promise<Row[]> {
-  const rows: Row[] = [];
-  const queue = Array.from({ length: runs }, (_, run) =>
-    questions.map((question) => ({ question, run: run + 1 })),
-  ).flat();
-  const worker = async () => {
-    for (let next = queue.shift(); next; next = queue.shift())
-      rows.push(await evaluate(store, variant, next.question, next.run));
-  };
-  await Promise.all(Array.from({ length: Number(args.concurrency) }, worker));
-  const order = questions.map(({ id }) => id);
-  return rows.sort(
-    (a, b) => order.indexOf(a.id) - order.indexOf(b.id) || a.run - b.run,
+): Promise<{ answer: Answer; ms: number }> {
+  const start = Date.now();
+  const { answer } = await answerQuestion(
+    {
+      id: 1_000,
+      userId: "ich",
+      notebookId: "messung",
+      question: question.question,
+    },
+    {
+      sources: {
+        ownsNotebook: async () => true,
+        list: async () => question.files.map(sourceOf),
+        find: async (id) => sourceOf(id),
+        add: unused,
+      },
+      summaries: {
+        list: async () =>
+          new Map(
+            question.files.map((id) => [
+              id,
+              {
+                startedAt: new Date(),
+                state: { status: "ready" as const, ...cache.summaries[id]! },
+              },
+            ]),
+          ),
+      },
+      own: { list: async () => question.history, clear: unused },
+      records: { start: unused, finish: async () => {} },
+      files: {
+        read: unused,
+        remove: unused,
+        createUploadUrl: unused,
+        createDownloadUrl: unused,
+      },
+      reader: { read: unused },
+      embedder: gemini as Embedder,
+      passages,
+      passageRecords: passages,
+      model,
+    },
   );
+  return { answer: answer!, ms: Date.now() - start };
 }
 
-const share = (hit: number, all: number) => (all ? `${hit}/${all}` : "–");
-const median = (list: number[]) =>
-  list.toSorted((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
+const rows: Row[] = [];
+const queue = Array.from({ length: Number(args.runs) }, (_, run) =>
+  questions.map((question) => ({ question, run: run + 1 })),
+).flat();
+await Promise.all(
+  Array.from({ length: PARALLEL }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const { question, run } = next;
+      const { result, usd } = await costs.of(() => ask(question));
+      rows.push({ ...judge(question, result.answer), run, ms: result.ms, usd });
+    }
+  }),
+);
+const order = new Map(questions.map(({ id }, index) => [id, index]));
+rows.sort((a, b) => order.get(a.id)! - order.get(b.id)! || a.run - b.run);
 
-/** Je Art: Antwort mit Zitat und ohne Verstoß, oder zu Recht abgelehnt. */
-function byKind(name: string, all: Row[]) {
-  return [...new Set(all.map((row) => row.kind))].map((kind) => {
-    const rows = all.filter((row) => row.kind === kind);
-    return {
-      Variante: name,
-      Art: kind,
-      "wie erwartet": share(
-        rows.filter((row) => row.ok && row.answerOk !== false).length,
-        rows.length,
-      ),
-      Fehler: rows.filter((row) => row.error).length,
-    };
-  });
-}
-
-/** Nur die Fragen mit erwarteter Seite und die themenfremden dazu, damit alte und neue Läufe vergleichbar sind. */
-function summarize(name: string, results: Row[]) {
-  const paged = new Set(
-    questions.filter((q) => q.expected?.pages).map(({ id }) => id),
-  );
-  const all = results.filter(
-    (row) => paged.has(row.id) || row.kind === "themenfremd",
-  );
-  const rows = all.filter((row) => !row.error);
-  const inScope = rows.filter((row) => paged.has(row.id));
-  const off = rows.filter((row) => row.kind === "themenfremd");
-  const cited = inScope.flatMap((row) => row.cited ?? []);
-  const textFound = rows.flatMap((row) => row.textFound ?? []);
-  return {
-    Variante: name,
-    "richtige Seite zitiert": share(
-      inScope.filter((row) => row.ok).length,
-      inScope.length,
-    ),
-    "Seite oder Folgeseite": share(
-      inScope.filter((row) => row.okWithNext).length,
-      inScope.length,
-    ),
-    "Antwort richtig": share(
-      inScope.filter((row) => row.answerOk).length,
-      inScope.length,
-    ),
-    "ohne Zitat": share(
-      inScope.filter((row) => !row.cited?.length).length,
-      inScope.length,
-    ),
-    "Zitate auf erwarteter Seite": share(
-      inScope.reduce((sum, row) => sum + (row.citedRight ?? 0), 0),
-      cited.length,
-    ),
-    "themenfremd erkannt": share(
-      off.filter((row) => row.ok).length,
-      off.length,
-    ),
-    "Zitattext dort gefunden (Median)": `${Math.round(median(textFound) * 100)} %`,
-    "Median s": (median(rows.map((row) => row.ms ?? 0)) / 1000).toFixed(1),
-    "Median Tokens": median(rows.map((row) => row.tokens ?? 0)),
-    Fehler: all.length - rows.length,
-  };
-}
-
-const markdown = (rows: Record<string, unknown>[]) => {
-  const keys = Object.keys(rows[0] ?? {});
-  return [
-    keys,
-    keys.map(() => "---"),
-    ...rows.map((row) => keys.map((key) => row[key])),
-  ]
-    .map((line) => `| ${line.join(" | ")} |`)
-    .join("\n");
-};
-
-/** Wie in der App: Jede Datei wird einmal zusammengefasst, und jede Frage bekommt den Überblick mit. */
-const summaries = args["no-overview"]
-  ? {}
-  : Object.fromEntries(
-      await Promise.all(
-        SOURCES.map(
-          async (id) => [id, await summarizePdf(pdfs[id]!.text)] as const,
-        ),
-      ),
-    );
-for (const [id, { title, summary, tokens, ms }] of Object.entries(summaries))
+for (const row of rows.filter(({ ok }) => !ok))
   console.log(
-    `${id} (${tokens} Tokens, ${(ms / 1000).toFixed(1)} s) „${title}“, ${summary.topic}: ${summary.text}`,
+    `✗ ${row.id} (${row.run}): ${row.outcome}${row.files === false ? ", Datei fehlt" : ""}${row.pages === false ? ", Seite fehlt" : ""}${row.content === false ? ", Inhalt falsch" : ""}${row.language === false ? ", falsche Sprache" : ""}\n    [${row.cited.join(" ")}] ${row.text.replaceAll("\n", " ").slice(0, 300)}`,
   );
-const overview = (files: string[]) =>
-  args["no-overview"]
-    ? ""
-    : overviewOf(
-        files.map((id) => ({
-          filename: `${id}.pdf`,
-          summary: summaries[id]?.summary,
-        })),
-      );
-
-const store = (
-  await ai.fileSearchStores.create({ config: { displayName: "everlast-eval" } })
-).name!;
-try {
-  const imports = await Promise.all(
-    SOURCES.map(async (id) => ({
-      id,
-      ...(await importPdf(
-        store,
-        id,
-        join(FIXTURES, `${id}.pdf`),
-        args.chunk ? Number(args.chunk) : undefined,
-      )),
-    })),
+for (const { id, run, unsupported } of rows)
+  if (unsupported?.length)
+    console.log(`Zahl ohne Beleg: ${id} (${run}) ${unsupported.join(", ")}`);
+console.log(`\n${markdown(summarize(rows, "group"))}\n`);
+console.log(`${markdown(summarize(rows, "kind"))}\n`);
+console.log(`Kosten dieses Laufs: ${costs.total().toFixed(3)} $`);
+if (args.out)
+  writeFileSync(
+    args.out,
+    `${JSON.stringify({ date: new Date().toISOString(), thinking: args.thinking, usd: costs.total(), rows }, null, 2)}\n`,
   );
-  check(
-    "Import",
-    imports.length === SOURCES.length,
-    imports.map((i) => `${i.id} ${(i.ms / 1000).toFixed(1)} s`).join(", "),
-  );
-
-  const results = await Promise.all(
-    variants.map((variant) => runVariant(store, variant)),
-  );
-  const rows = results.flat();
-  console.log(
-    `\n${markdown(
-      rows.map((row) => ({
-        Variante: row.variant,
-        Frage: row.id,
-        Lauf: row.run,
-        "": row.error
-          ? "FEHLER"
-          : row.ok
-            ? "ok"
-            : row.okWithNext
-              ? "Folgeseite"
-              : "falsch",
-        "Antwort ok": row.answerOk ?? "–",
-        Zitate: row.error ?? [...new Set(row.cited)].join(" "),
-        s: ((row.ms ?? 0) / 1000).toFixed(1),
-      })),
-    )}\n\n${markdown(variants.map((variant, i) => summarize(variant.name, results[i]!)))}\n\n${markdown(variants.flatMap((variant, i) => byKind(variant.name, results[i]!)))}\n`,
-  );
-  for (const limit of limits) console.log(`Limit erreicht: ${limit}`);
-  if (args.out)
-    await writeFile(
-      args.out,
-      `${JSON.stringify({ date: new Date().toISOString(), imports: imports.map(({ id, ms }) => ({ id, ms })), summaries, rows }, null, 2)}\n`,
-    );
-
-  // Löschen: Nach dem Entfernen eines Dokuments darf es keine Zitate mehr liefern.
-  const gone = imports.find((entry) => entry.id === "ragas")!;
-  await ai.fileSearchStores.documents.delete({
-    name: gone.document,
-    config: { force: true },
-  });
-  const after = await ask(
-    store,
-    variants[0]!.model,
-    "text",
-    "Welchen Wert erreicht Ragas bei Faithfulness auf WikiEval?",
-    [],
-    LONG_SOURCES,
-    "",
-  );
-  check(
-    "Dokument gelöscht, keine Zitate mehr daraus",
-    !after.citations.some((c) => c.sourceId === "ragas"),
-    `found=${after.found}`,
-  );
-} finally {
-  await ai.fileSearchStores.delete({ name: store, config: { force: true } });
-  const status = await ai.fileSearchStores.get({ name: store }).then(
-    () => "existiert noch",
-    (error) => `HTTP ${error.status}`,
-  );
-  check("Store gelöscht", status !== "existiert noch", status);
-}

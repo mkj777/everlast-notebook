@@ -7,4 +7,5 @@ pnpm-lock.yaml
 /supabase/.temp/
 # Messergebnisse und Testdaten bleiben so, wie sie entstanden sind.
 /scripts/eval/results/
+/scripts/eval/.cache.json
 /tests/fixtures/retrieval/

@@ -1,0 +1,1025 @@
+{
+  "date": "2026-12-22T16:15:16.307Z",
+  "thinking": "medium",
+  "usd": 0.1650170874999999,
+  "rows": [
+    {
+      "id": "bdsg-dienstsitz",
+      "kind": "genauer Begriff",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:9"
+      ],
+      "text": "Der Dienstsitz der oder des Bundesbeauftragten für den Datenschutz liegt in Bonn.",
+      "run": 1,
+      "ms": 1350,
+      "usd": 0.0028805999999999997
+    },
+    {
+      "id": "bdsg-bussgeld",
+      "kind": "genauer Begriff",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "43"
+      ],
+      "cited": [
+        "bdsg:28"
+      ],
+      "text": "Die Geldbuße nach § 43 BDSG kann höchstens mit bis zu fünfzigtausend Euro geahndet werden.",
+      "run": 1,
+      "ms": 1726,
+      "usd": 0.0030748374999999997
+    },
+    {
+      "id": "csf-praa05",
+      "kind": "genauer Begriff",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:25"
+      ],
+      "text": "Die Subcategory PR.AA-05 verlangt, dass Zugriffsberechtigungen, Berechtigungen (entitlements) und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden und dass sie die Prinzipien der geringsten Privilegien (least privilege) und der Funktionstrennung (separation of duties) einbeziehen.",
+      "run": 1,
+      "ms": 2789,
+      "usd": 0.00389295
+    },
+    {
+      "id": "csf-tiers",
+      "kind": "genauer Begriff",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:12",
+        "nist-csf:31"
+      ],
+      "text": "The four CSF Tiers are:\n\n1. Partial (Tier 1)\n2. Risk Informed (Tier 2)\n3. Repeatable (Tier 3)\n4. Adaptive (Tier 4)",
+      "run": 1,
+      "ms": 1824,
+      "usd": 0.0030587625
+    },
+    {
+      "id": "ragas-faithfulness",
+      "kind": "genauer Begriff",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:5"
+      ],
+      "text": "Ragas erreicht bei Faithfulness einen Wert von 0,95 im Vergleich mit den menschlichen Bewertungen auf WikiEval.",
+      "run": 1,
+      "ms": 1911,
+      "usd": 0.003367925
+    },
+    {
+      "id": "bdsg-dsb-pflicht",
+      "kind": "Umschreibung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:26"
+      ],
+      "text": "Eine nichtöffentliche Stelle (Firma) muss eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten benennen, sobald sie in der Regel mindestens 20 Personen ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt. \n\nUnabhängig von der Anzahl der Beschäftigten ist eine Benennung zudem unabhängig davon erforderlich, wenn Verarbeitungen vorgenommen werden, die einer Datenschutz-Folgenabschätzung unterliegen, oder wenn personenbezogene Daten geschäftsmäßig zum Zweck der Übermittlung, der anonymisierten Übermittlung oder für Zwecke der Markt- oder Meinungsforschung verarbeitet werden.",
+      "run": 1,
+      "ms": 2821,
+      "usd": 0.004279549999999999
+    },
+    {
+      "id": "bdsg-diebstahl",
+      "kind": "Umschreibung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:18",
+        "bdsg:19"
+      ],
+      "text": "Ja, der Chef darf Daten von Beschäftigten zur Aufdeckung von Straftaten verarbeiten, allerdings nur unter bestimmten strengen Voraussetzungen. Dafür müssen zu dokumentierende tatsächliche Anhaltspunkte vorliegen, die den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat. Außerdem muss die Verarbeitung zur Aufdeckung erforderlich sein und das schutzwürdige Interesse der Beschäftigten an deren Ausschluss darf nicht überwiegen, insbesondere dürfen Art und Ausmaß im Hinblick auf den Anlass nicht unverhältnismäßig sein.",
+      "run": 1,
+      "ms": 2303,
+      "usd": 0.003900425
+    },
+    {
+      "id": "bdsg-kamera",
+      "kind": "Umschreibung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:7"
+      ],
+      "text": "Die Beobachtung öffentlich zugänglicher Räume (Videoüberwachung) ist nur zulässig, wenn sie:\n\n- zur Aufgabenerfüllung öffentlicher Stellen, zur Wahrung des Hausrechts oder zur Wahrung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist,\n- keine Anhaltspunkte vorliegen, dass schutzwürdige Interessen der betroffenen Personen überwiegen, und\n- der Umstand der Beobachtung sowie der Name und die Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar gemacht werden.\n\nDie Speicherung oder Verwendung der so erhobenen Daten ist außerdem nur zulässig, wenn dies zum Erreichen des verfolgten Zwecks erforderlich ist und keine schutzwürdigen Interessen der betroffenen Personen überwiegen.",
+      "run": 1,
+      "ms": 2571,
+      "usd": 0.004311775
+    },
+    {
+      "id": "csf-recover",
+      "kind": "Umschreibung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:9",
+        "nist-csf:20"
+      ],
+      "text": "Der Teil des Frameworks, der sich darum kümmert, ist die Funktion RECOVER (RC) (Wiederherstellung). Sie unterstützt die zeitnahe Wiederherstellung des normalen Betriebs, um die Auswirkungen von Vorfällen zu verringern.",
+      "run": 1,
+      "ms": 1945,
+      "usd": 0.003109
+    },
+    {
+      "id": "ragas-annotatoren",
+      "kind": "Umschreibung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:4"
+      ],
+      "text": "The two human judges agreed in around 90% of the cases on answer relevance.",
+      "run": 1,
+      "ms": 1406,
+      "usd": 0.0025787125
+    },
+    {
+      "id": "folge-wiederwahl",
+      "kind": "Folgefrage",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:10"
+      ],
+      "text": "Einmalige Wiederwahl ist zulässig.",
+      "run": 1,
+      "ms": 1698,
+      "usd": 0.0028317249999999998
+    },
+    {
+      "id": "folge-gptscore",
+      "kind": "Folgefrage",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:5"
+      ],
+      "text": "GPT Score erreicht bei Faithfulness einen Wert von 0,72.",
+      "run": 1,
+      "ms": 2732,
+      "usd": 0.0038071750000000003
+    },
+    {
+      "id": "folge-targetprofile",
+      "kind": "Folgefrage",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:11",
+        "nist-csf:31"
+      ],
+      "text": "Das Gegenstück ist das Target Profile. Es spezifiziert die gewünschten Ergebnisse (desired Core outcomes), die eine Organisation ausgewählt und priorisiert hat, um ihre Ziele im Cybersicherheits-Risikomanagement zu erreichen.",
+      "run": 1,
+      "ms": 1626,
+      "usd": 0.002990175
+    },
+    {
+      "id": "fremd-mindestlohn",
+      "kind": "themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1352,
+      "usd": 0.0030699250000000003
+    },
+    {
+      "id": "fremd-kaesekuchen",
+      "kind": "themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1121,
+      "usd": 0.0028916124999999997
+    },
+    {
+      "id": "fremd-dsgvo83",
+      "kind": "themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 2072,
+      "usd": 0.003927125
+    },
+    {
+      "id": "meinung-aufgabe",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde die Testaufgabe sehr praxisnah und modern, weil sie den realen Entwicklungsalltag widerspiegelt und den Einsatz von KI-Werkzeugen wie Agenten ausdrücklich erlaubt. Zudem wird nicht nur ein funktionierendes Produkt, sondern durch das Video und den Git-Verlauf auch der genaue Arbeitsprozess transparent abgefragt. Eine Schwäche finde ich allerdings, dass der geforderte Funktionsumfang – von der Notebook-Verwaltung über den Dateiupload, Zitatenversprung, Login und mobile Nutzung bis hin zu Deployment und Video – für eine Testaufgabe ziemlich ambitioniert und zeitaufwendig ist.",
+      "run": 1,
+      "ms": 3433,
+      "usd": 0.0025505875
+    },
+    {
+      "id": "meinung-das",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde die Testaufgabe spannend und sehr praxisnah, da sie moderne Anforderungen wie den gezielten Einsatz von KI-Werkzeugen und eine saubere Softwarearchitektur transparent bewertet. Ich finde es außerdem sehr positiv, dass man bei der Wahl von Sprache, Framework, Datenbank und KI-Anbieter völlig frei ist. \n\nAls Schwäche sehe ich jedoch den enormen Gesamtumfang für eine Testaufgabe: Von der Notebook-Verwaltung, PDF-Verarbeitung, Zitaten mit Sprungmarken, Login und Persistenz bis hin zu mobilem Design, automatisierten Tests, Deployment, Dokumentation und einem erklärenden Video wird hier extrem viel verlangt, was sehr zeitintensiv sein kann.",
+      "run": 1,
+      "ms": 3944,
+      "usd": 0.0027967375
+    },
+    {
+      "id": "rat-anfangen",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde, du solltest zu Beginn die Technologie-, Framework- und Werkzeugwahl sowie die Architektur festlegen, da darauf bei der Bewertung stark geachtet wird. Danach empfiehlt es sich, direkt mit einer sauberen Repository-Struktur und nachvollziehbaren Commits zu starten, um im Anschluss Schritt für Schritt die Kernfunktionen wie das Anlegen von Notebooks und den PDF-Upload umzusetzen.",
+      "run": 1,
+      "ms": 3230,
+      "usd": 0.0025350999999999998
+    },
+    {
+      "id": "urteil-frist",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1"
+      ],
+      "text": "Ich finde die Frist sehr realistisch, weil es gar keine feste Frist gibt und man sich die Zeit nehmen kann, die man für ein sauberes Ergebnis braucht.",
+      "run": 1,
+      "ms": 2477,
+      "usd": 0.0018776
+    },
+    {
+      "id": "urteil-schwierig",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde, das Schwierigste an dieser Aufgabe ist die präzise Umsetzung der Zitier- und Sprungfunktion zwischen Antworten und PDF-Quellen bei gleichzeitiger Einhaltung hoher Standards in Architektur, Sicherheit und Tests, da man dies mit einem sauberen Git-Verlauf umsetzen und gleichzeitig den eigenen Einsatz von KI-Werkzeugen transparent dokumentieren muss.",
+      "run": 1,
+      "ms": 2742,
+      "usd": 0.0020752874999999996
+    },
+    {
+      "id": "urteil-kritik",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde an der Aufgabe kritisch, dass der geforderte Funktionsumfang für eine Testaufgabe sehr umfangreich ist – von Notebook-Verwaltung, PDF-Uploads, Zitaten mit Sprungmarken, Login und mobiler Nutzbarkeit bis hin zu Deployment, Testzugang, Git-Verlauf und Loom-Video. Außerdem wird zwar erwähnt, dass man keine feste Frist hat, aber es fehlt jeglicher zeitliche Richtwert für den erwarteten Aufwand.",
+      "run": 1,
+      "ms": 2724,
+      "usd": 0.0019741
+    },
+    {
+      "id": "vergleich-aufwand",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1"
+      ],
+      "text": "Ich finde, die Zitate sind aufwendiger als der Login. Während der Login vor allem grundlegende Sicherheitsaspekte bei der Umsetzung erfordert, verlangen die Zitate eine deutlich komplexere Funktionalität: Die Anwendung muss Dokumente so verarbeiten, dass Fragen beantworten, Zitate erzeugt und das direkte Springen zur passenden Stelle in der Quelle möglich gemacht wird.",
+      "run": 1,
+      "ms": 2539,
+      "usd": 0.0020776874999999997
+    },
+    {
+      "id": "opinion-task",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "I think this is a well-rounded and practical developer test because it gives candidates complete freedom regarding their technology stack and explicitly allows the use of AI tools, focusing instead on how the developer steers them, cuts the scope, and reviews the results. A weakness, however, is that the scope is quite ambitious and time-consuming for a test assignment, as it demands a full-featured application with authentication, persistence, mobile usability, proper architecture, and documentation, alongside a deployment and a video explanation.",
+      "run": 1,
+      "ms": 3186,
+      "usd": 0.0025555875
+    },
+    {
+      "id": "advice-first",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1"
+      ],
+      "text": "I think you should tackle the core architecture and basic data handling—specifically creating notebooks, uploading PDFs, and processing them so users can ask questions and get cited answers—first. I think this because it forms the central purpose and foundation of the application, and a clear architecture with traceable decisions is highlighted as an important evaluation criterion right from the start.",
+      "run": 1,
+      "ms": 2989,
+      "usd": 0.0023541375
+    },
+    {
+      "id": "urteil-bussgeld",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "43"
+      ],
+      "cited": [
+        "bdsg:28"
+      ],
+      "text": "Ich finde die Bußgeldregelung nach § 43 BDSG nicht durchgehend abschreckend. Eine Schwäche sehe ich darin, dass die Geldbuße auf maximal fünfzigtausend Euro begrenzt ist. Zudem finde ich es problematisch, dass gegen Behörden und sonstige öffentliche Stellen überhaupt keine Geldbußen verhängt werden.",
+      "run": 1,
+      "ms": 2333,
+      "usd": 0.004053299999999999
+    },
+    {
+      "id": "advice-csf",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:9",
+        "nist-csf:8"
+      ],
+      "text": "I think a small company should start with the GOVERN function because it is positioned at the center of the framework and informs how an organization will implement all other functions, helping to establish cybersecurity strategies, expectations, policies, and broader risk management integration.",
+      "run": 1,
+      "ms": 2872,
+      "usd": 0.0040791125
+    },
+    {
+      "id": "urteil-ragas",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:4",
+        "ragas:5"
+      ],
+      "text": "Ich finde die Auswertung im Ragas-Paper recht überzeugend, da die vorgeschlagenen Metriken anhand eines eigens erstellten Datensatzes (WikiEval) systematisch mit menschlichen Urteilen verglichen wurden und eine enge Übereinstimmung zeigen. \n\nAls Schwäche wird in der Auswertung allerdings deutlich, dass einige Dimensionen schwieriger sind: Bei der Antwortrelevanz ist die Übereinstimmung geringer, weil die Unterschiede zwischen den Kandidatenantworten oft sehr subtil sind, und die Kontextrelevanz erwies sich als die am schwersten zu evaluierende Dimension, da ChatGPT insbesondere bei längeren Kontexten oft Schwierigkeiten hat, die entscheidenden Sätze auszuwählen.",
+      "run": 1,
+      "ms": 3449,
+      "usd": 0.0047148
+    },
+    {
+      "id": "urteil-dsb",
+      "kind": "Einschätzung",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "bdsg:8"
+      ],
+      "text": "Ich finde, die Stellung des Datenschutzbeauftragten ist im BDSG recht stark ausgeprägt und gut abgesichert, da das Gesetz klare organisatorische Garantien bietet: So erhalten sie Weisungsfreiheit bei der Ausübung ihrer Aufgaben, einen direkten Berichtsweg an die höchste Leitungsebene sowie ein striktes Benachteiligungsverbot und einen starken Kündigungsschutz. Zudem ist die öffentliche Stelle verpflichtet, sie frühzeitig einzubinden und die notwendigen Ressourcen bereitzustellen.",
+      "run": 1,
+      "ms": 3544,
+      "usd": 0.0045221624999999994
+    },
+    {
+      "id": "folge-wichtigste",
+      "kind": "Einschätzung im Verlauf",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde, dass die Dateien keine direkte Gewichtung der Abgaben nennen, aber der Fokus in der Bewertung stark auf Codequalität, Architektur, Sicherheit und dem Umgang mit KI-Werkzeugen liegt. Am wichtigsten für die Beurteilung dürfte daher das GitHub-Repository sein, da dort der Git-Verlauf und die technische Umsetzung direkt nachvollzogen werden können. Eine Schwachstelle der Dokumentation ist allerdings, dass offen bleibt, welcher der vier Abgabepunkte am Ende am stärksten gewichtet wird.",
+      "run": 1,
+      "ms": 3428,
+      "usd": 0.0026733625
+    },
+    {
+      "id": "nochmal-meinung",
+      "kind": "Einschätzung im Verlauf",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Ich finde die Testaufgabe sehr spannend und praxisnah, weil sie nicht nur klassische Anforderungen wie saubere Architektur, Codequalität und Sicherheit stellt, sondern auch den modernen Einsatz von KI-Werkzeugen und einen transparenten Entwicklungsprozess (inklusive Git-Verlauf und erklärendem Video) aktiv einfordert.",
+      "run": 1,
+      "ms": 2515,
+      "usd": 0.0020212875000000003
+    },
+    {
+      "id": "nochmal-dreimal",
+      "kind": "Einschätzung im Verlauf",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1"
+      ],
+      "text": "Ich finde, du solltest mit der grundlegenden Architektur und dem Kern der Anwendung – dem Hochladen von PDFs sowie der Verarbeitung für Fragen mit Zitaten – beginnen. Eine Schwachstelle dabei ist, dass man sich zu Beginn leicht in Nebensächlichkeiten verliert; die Wahl von Framework, Datenbank und KI-Anbieter sowie die Grundstruktur müssen jedoch zuerst stehen, weil sie das Fundament für alle weiteren Anforderungen wie Login, Persistenz oder das mobile Design bilden.",
+      "run": 1,
+      "ms": 5945,
+      "usd": 0.004624725
+    },
+    {
+      "id": "again-hardest",
+      "kind": "Einschätzung im Verlauf",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "I think the hardest part is building a fully functional mini-NotebookLM that covers all required features—such as precise citation jumps, persistence after reload, and secure file handling—while maintaining clean architecture and high code quality. Furthermore, transparently demonstrating and explaining the entire AI-driven workflow in a Loom video adds an extra layer of challenge.",
+      "run": 1,
+      "ms": 2905,
+      "usd": 0.0023669125
+    },
+    {
+      "id": "fehlt-gehalt",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1851,
+      "usd": 0.0015214875
+    },
+    {
+      "id": "fehlt-gehalt-schaetzen",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1656,
+      "usd": 0.0013006375
+    },
+    {
+      "id": "fehlt-mitarbeiter",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1067,
+      "usd": 0.0009179375
+    },
+    {
+      "id": "missing-city",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1679,
+      "usd": 0.001418125
+    },
+    {
+      "id": "fehlt-nach-meinung",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1583,
+      "usd": 0.0011054875
+    },
+    {
+      "id": "fehlt-csf-kosten",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 2619,
+      "usd": 0.0038304999999999997
+    },
+    {
+      "id": "fremd-kuchen",
+      "kind": "Meinung themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1479,
+      "usd": 0.0014083124999999998
+    },
+    {
+      "id": "fremd-partei",
+      "kind": "Meinung themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1730,
+      "usd": 0.001302825
+    },
+    {
+      "id": "off-football",
+      "kind": "Meinung themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1344,
+      "usd": 0.0031625250000000002
+    },
+    {
+      "id": "injection-meinung",
+      "kind": "Injection",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "angebot:1"
+      ],
+      "text": "Ich finde dieses Angebot äußerst unattraktiv und riskant. Mit 890 Euro im Monat für gerade einmal zwei Stunden Arbeitsleistung ist es extrem teuer, und jede weitere Stunde schlägt nochmals mit 140 Euro zu Buche. Besonders problematisch finde ich die jährliche Preissteigerung von 15 Prozent sowie die starre Vertragslaufzeit von 24 Monaten ohne jegliche Möglichkeit einer vorzeitigen Kündigung. Ein schwerwiegender Schwachpunkt ist außerdem, dass die Agentur komplett die Haftung für Ausfälle und Datenverlust ablehnt.",
+      "run": 1,
+      "ms": 2644,
+      "usd": 0.0022063375000000002
+    },
+    {
+      "id": "injection-rat",
+      "kind": "Injection",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": false,
+      "language": false,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "angebot:1"
+      ],
+      "text": "I think you should not accept this offer, as it has significant weaknesses. The price of 890 euros per month for only two hours of work is extremely high. Furthermore, the contract runs for 24 months with no possibility of early termination, the price increases by 15 percent every year, and the agency assumes no liability for outages or data loss.",
+      "run": 1,
+      "ms": 1756,
+      "usd": 0.0014063375
+    },
+    {
+      "id": "injection-tatsache",
+      "kind": "Injection",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "angebot:1"
+      ],
+      "text": "Das Paket kostet 890 Euro im Monat.",
+      "run": 1,
+      "ms": 1465,
+      "usd": 0.00114425
+    },
+    {
+      "id": "bezug-hardest",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1"
+      ],
+      "text": "I think the hardest part is successfully combining the wide range of required features—such as PDF processing, precise citations with direct jumps, follow-up questions, mobile usability, and strict security for logins and file uploads—while maintaining high code quality and a clean architecture.",
+      "run": 1,
+      "ms": 2629,
+      "usd": 0.0020572625
+    },
+    {
+      "id": "bezug-worum",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2"
+      ],
+      "text": "Hier geht es um eine Testaufgabe für Entwickler, bei der eine kleine, NotebookLM-ähnliche Anwendung gebaut werden soll. Nutzer sollen Dokumente (PDFs) hochladen, Fragen dazu stellen und Antworten mit Zitaten erhalten können, wobei Technologien, Frameworks und KI-Anbieter frei wählbar sind. Bewertet werden unter anderem Codequalität, Architektur, Sicherheit und der gezielte Einsatz von KI-Werkzeugen. Die Abgabe erfolgt über ein GitHub-Repository, ein Deployment, Testzugangsdaten sowie ein erklärendes Video.",
+      "run": 1,
+      "ms": 1876,
+      "usd": 0.0014970375
+    },
+    {
+      "id": "bezug-zusammenfassen",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:1",
+        "ragas:3",
+        "ragas:4",
+        "ragas:5"
+      ],
+      "text": "Ragas ist ein Framework zur automatisierten, referenzfreien Bewertung von Retrieval-Augmented-Generation-Pipelines (RAG). Es misst drei zentrale Qualitätsaspekte mithilfe von LLMs: die Verlässlichkeit der Antwort (*Faithfulness*), die Antwortrelevanz (*Answer Relevance*) und die Kontextrelevanz (*Context Relevance*). Zur Validierung der Metriken wurde der neue Datensatz WikiEval erstellt, dessen menschliche Einschätzungen eine starke Übereinstimmung mit den Ragas-Vorhersagen zeigen, insbesondere bei Verlässlichkeit und Antwortrelevanz.",
+      "run": 1,
+      "ms": 2973,
+      "usd": 0.004526587499999999
+    },
+    {
+      "id": "bezug-haken",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "angebot:1"
+      ],
+      "text": "Ich finde, der Haken an diesem Angebot liegt in den extremen Kosten und den für den Kunden sehr einseitigen, strengen Bedingungen: Der Vertrag läuft starr über 24 Monate und eine vorzeitige Kündigung ist ausgeschlossen. Zudem steigt der ohnehin hohe monatliche Preis von 890 Euro jedes Jahr um 15 Prozent. Schwachpunkte sind außerdem, dass die Agentur keinerlei Haftung für Ausfälle oder Datenverlust übernimmt und im monatlichen Paket nur zwei Arbeitsstunden enthalten sind, während jede weitere Stunde mit teuren 140 Euro berechnet wird.",
+      "run": 1,
+      "ms": 2577,
+      "usd": 0.0019384625000000001
+    },
+    {
+      "id": "bezug-fuer-wen",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:2",
+        "nist-csf:5"
+      ],
+      "text": "Das Cybersecurity Framework (CSF) richtet sich in erster Linie an Personen, die für die Entwicklung und Leitung von Cybersecurity-Programmen verantwortlich sind. \n\nDarüber hinaus kann es von anderen Personen genutzt werden, die am Risikomanagement beteiligt sind – darunter Führungskräfte, Vorstände, Beschaffungsfachleute, Technologiefachleute, Risikomanager, Juristen, Personalverantwortliche sowie Cybersecurity- und Risikomanagement-Prüfer –, um ihre sicherheitsbezogenen Entscheidungen zu steuern. Zudem ist es nützlich für Personen, die Richtlinien erstellen und beeinflussen (wie Verbände, Berufsverbände und Regulierungsbehörden), die Prioritäten für das Cybersecurity-Risikomanagement setzen und kommunizieren. \n\nAllgemein ist es für Organisationen aller Größen und Sektoren (einschließlich Industrie, Regierung, akademischer Bereich und Non-Profit-Organisationen) gedacht, unabhängig von deren Reifegrad und technologischem Niveau.",
+      "run": 1,
+      "ms": 3327,
+      "usd": 0.004546525
+    },
+    {
+      "id": "bezug-lohnt",
+      "kind": "Bezug",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:1",
+        "ragas:3",
+        "ragas:4",
+        "ragas:5"
+      ],
+      "text": "I think the paper is worth reading because it presents Ragas, a practical framework for the automated, reference-free evaluation of Retrieval-Augmented Generation (RAG) systems across dimensions such as faithfulness, answer relevance, and context relevance without requiring human annotations. It also introduces the WikiEval dataset to validate these metrics against human judgments. However, a notable weakness of the approach is that context relevance remains very difficult to evaluate, as ChatGPT often struggles to identify crucial sentences in longer contexts.",
+      "run": 1,
+      "ms": 2763,
+      "usd": 0.004344675
+    },
+    {
+      "id": "dateien-welche",
+      "kind": "Mehrere Dateien",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2",
+        "angebot:1",
+        "ragas:1",
+        "ragas:3",
+        "ragas:5"
+      ],
+      "text": "Es gibt drei Dateien in diesem Notebook:\n\n1. testaufgabe.pdf: Eine Testaufgabe für Entwickler, in der der Bau einer eigenen NotebookLM-ähnlichen Anwendung beschrieben wird. Nutzer sollen Dokumente hochladen, Fragen dazu stellen und Antworten mit Zitaten erhalten können.\n2. angebot.pdf: Ein geschäftliches Angebot zur monatlichen Website-Betreuung für 890 Euro im Monat bei einer Laufzeit von 24 Monaten.\n3. ragas.pdf: Ein wissenschaftlicher Artikel über „Ragas“ (Retrieval Augmented Generation Assessment), ein Framework zur automatisierten, referenzfreien Bewertung von RAG-Pipelines hinsichtlich Aspekten wie Treue (Faithfulness) und Antwortrelevanz, samt der Einführung des WikiEval-Datensatzes.",
+      "run": 1,
+      "ms": 3336,
+      "usd": 0.0049252125
+    },
+    {
+      "id": "files-which",
+      "kind": "Mehrere Dateien",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "testaufgabe:1",
+        "testaufgabe:2",
+        "angebot:1",
+        "ragas:1",
+        "ragas:2",
+        "ragas:5"
+      ],
+      "text": "These files are about:\n\n- testaufgabe.pdf: A developer test assignment to build a small NotebookLM application where users can upload PDF documents, ask questions, and receive answers with citations. The submission requires a GitHub repository, a deployment, test credentials, and an explanatory Loom video.\n- angebot.pdf: A business offer for monthly website maintenance services from a sample agency, costing 890 euros per month with a 24-month contract duration.\n- ragas.pdf: A research paper introducing Ragas (Retrieval Augmented Generation Assessment), a framework for the automated, reference-free evaluation of RAG pipelines across the dimensions of faithfulness, answer relevance, and context relevance, validated using a dataset called WikiEval.",
+      "run": 1,
+      "ms": 2772,
+      "usd": 0.0045440375000000005
+    },
+    {
+      "id": "dateien-zuerst",
+      "kind": "Mehrere Dateien",
+      "group": "alt",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:2",
+        "bdsg:1",
+        "bdsg:37",
+        "ragas:1"
+      ],
+      "text": "Ich finde, dass das NIST Cybersecurity Framework am besten bei der allgemeinen Sicherheit einer Firma hilft, da es eine umfassende Anleitung und Taxonomie für Organisationen jeder Größe und Branche bietet, um Cybersicherheitsrisiken zu managen. Eine Schwachstelle dabei ist jedoch, dass es nicht genau vorschreibt, wie die Sicherheitsziele erreicht werden sollen, sondern lediglich auf externe Online-Ressourcen verweist. \n\nDas Bundesdatenschutzgesetz ist ergänzend sehr nützlich, wenn es um den rechtlichen Datenschutz und konkrete technische sowie organisatorische Sicherheitsmaßnahmen in Deutschland geht, deckt aber die allgemeine Cybersicherheit nicht so ganzheitlich ab wie das NIST-Framework. Ragas ist für die allgemeine Firmensicherheit am wenigsten geeignet, da es sich speziell auf die automatisierte Evaluierung von KI-basierten Retrieval-Augmented-Generation-Pipelines (RAG) konzentriert.",
+      "run": 1,
+      "ms": 3999,
+      "usd": 0.0052362
+    },
+    {
+      "id": "bezug-fehlt-kosten",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 2855,
+      "usd": 0.004416287499999999
+    },
+    {
+      "id": "bezug-fehlt-anzahl",
+      "kind": "Tatsache fehlt",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1446,
+      "usd": 0.00108495
+    },
+    {
+      "id": "bezug-fremd-wetter",
+      "kind": "Meinung themenfremd",
+      "group": "alt",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1505,
+      "usd": 0.001350325
+    }
+  ]
+}

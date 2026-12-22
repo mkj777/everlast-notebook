@@ -1,10 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { SupabaseNotebookNames } from "@/modules/notebooks/infrastructure/supabase-notebook-names";
-import { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
-import type { SearchIndex } from "@/modules/retrieval/application/search-index";
-import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-index";
-import { GeminiSearchIndex } from "@/modules/retrieval/infrastructure/gemini-search-index";
-import { SupabaseNotebookStores } from "@/modules/retrieval/infrastructure/supabase-notebook-stores";
+import type { Embedder } from "@/modules/retrieval/application/ports";
+import { FakeEmbedder } from "@/modules/retrieval/infrastructure/fake-embedder";
+import { FileSearchStores } from "@/modules/retrieval/infrastructure/file-search-stores";
+import { GeminiEmbedder } from "@/modules/retrieval/infrastructure/gemini-embedder";
+import {
+  SupabaseOwnPassages,
+  SupabasePassageRecords,
+} from "@/modules/retrieval/infrastructure/supabase-passages";
 import type { SummaryModel } from "@/modules/sources/application/ports";
 import { FakeSummaryModel } from "@/modules/sources/infrastructure/fake-summary-model";
 import { GeminiSummaryModel } from "@/modules/sources/infrastructure/gemini-summary-model";
@@ -20,16 +23,16 @@ import {
 import { WorkerPdfReader } from "@/modules/sources/infrastructure/worker-pdf-reader";
 import { getSessionClient } from "./session";
 
-let provider: { index: SearchIndex; summaryModel: SummaryModel } | undefined;
+let provider: { embedder: Embedder; summaryModel: SummaryModel } | undefined;
 
 function getProvider() {
   const apiKey = process.env.GEMINI_API_KEY ?? "";
   // Die Tests im Browser laufen ohne Schlüssel (playwright.config.ts).
   return (provider ??=
     process.env.SEARCH_INDEX === "fake"
-      ? { index: new FakeSearchIndex(), summaryModel: new FakeSummaryModel() }
+      ? { embedder: new FakeEmbedder(), summaryModel: new FakeSummaryModel() }
       : {
-          index: new GeminiSearchIndex(apiKey),
+          embedder: new GeminiEmbedder(apiKey),
           summaryModel: new GeminiSummaryModel(apiKey),
         });
 }
@@ -46,14 +49,17 @@ export const getAdminClient = () =>
 export async function getSourceDeps() {
   const admin = getAdminClient();
   const session = await getSessionClient();
-  const { index, summaryModel } = getProvider();
+  const { embedder, summaryModel } = getProvider();
   return {
     own: new SupabaseOwnSources(session),
     summaries: new SupabaseOwnSummaries(session),
     records: new SupabaseSourceRecords(admin),
     files: new SupabaseSourceFiles(admin),
     reader: new WorkerPdfReader(),
-    index: new NotebookIndex(index, new SupabaseNotebookStores(admin)),
+    embedder,
+    passages: new SupabaseOwnPassages(session),
+    passageRecords: new SupabasePassageRecords(admin),
+    oldStores: new FileSearchStores(admin, process.env.GEMINI_API_KEY ?? ""),
     summaryRecords: new SupabaseSummaryRecords(admin),
     summaryModel,
     names: new SupabaseNotebookNames(admin),

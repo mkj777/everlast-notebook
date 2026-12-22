@@ -25,7 +25,7 @@ export class FakeAnswerModel implements AnswerModel {
     if (question.includes("Guthaben"))
       throw new AnswerModelError("unavailable");
     if (question.includes("überlastet")) {
-      const key = `${input.store} ${question}`;
+      const key = `${input.passages[0]!.sourceId} ${question}`;
       if (!this.failed.has(key)) {
         this.failed.add(key);
         throw new AnswerModelError("overloaded");
@@ -42,7 +42,7 @@ export class FakeAnswerModel implements AnswerModel {
         text,
         citations: [
           {
-            sourceId: input.sourceIds[0]!,
+            sourceId: input.passages[0]!.sourceId,
             page: 2,
             quotedText,
             start: 0,
@@ -56,7 +56,7 @@ export class FakeAnswerModel implements AnswerModel {
         text: input.overview,
         citations: [
           {
-            sourceId: input.sourceIds[0]!,
+            sourceId: input.passages[0]!.sourceId,
             page: 1,
             quotedText: QUOTES[0]!,
             start: 0,
@@ -66,7 +66,7 @@ export class FakeAnswerModel implements AnswerModel {
       };
     const sourceId = question.includes("erfunden")
       ? crypto.randomUUID()
-      : input.sourceIds[0]!;
+      : input.passages[0]!.sourceId;
     const first = TEXT.indexOf(".");
     return {
       text: TEXT,

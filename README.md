@@ -6,8 +6,6 @@ Ein kleiner NotebookLM: PDFs hochladen, Fragen dazu stellen und Antworten bekomm
 
 **[Zur App](https://notebook.maximiliankielholz.de)** · [Wortlaut der Aufgabe](docs/testaufgabe.md) · [Logbuch: was schiefging und warum](docs/logbuch.md)
 
-<!-- LOOM: Sobald es das Video gibt, in der Zeile darüber hinter „Zur App“ verlinken. -->
-
 ![Am Desktop: links die Datei, in der Mitte die Antwort, rechts die markierte Stelle im PDF](docs/images/notebook-desktop.png)
 
 <img src="docs/images/chat-handy.png" width="260" alt="Am Handy: Antwort mit Zitaten"> <img src="docs/images/dokument-handy.png" width="260" alt="Am Handy: die markierte Stelle im PDF">
@@ -78,7 +76,7 @@ flowchart TB
 - **Regeln festhalten:** [`CLAUDE.md`](CLAUDE.md) sagt den Agenten, was man im Code nicht sieht. [`CLAUDE_GLOBAL.md`](CLAUDE_GLOBAL.md) ist meine Arbeitsweise in allen Projekten, hier als Kopie ohne Privates.
 - **Entscheidungen festhalten:** Technische stehen mit Gründen und Messwerten in [`docs/decisions`](docs/decisions), die Gestaltung im [Design-System](docs/design-system.md), Probleme im [Logbuch](docs/logbuch.md).
 
-**Modell und Aufwand** stehen als Label am Issue:
+**Modell und Aufwand** stehen bei den meisten Issues als Label:
 
 | Aufgabe | Modell | Effort |
 | --- | --- | --- |

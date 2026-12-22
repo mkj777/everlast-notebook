@@ -233,7 +233,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 
 **Akzeptanzkriterien:**
 - [ ] Das README ist der Einstiegspunkt:
-  - ein Kopf mit Links zur App, zum Loom-Video und zum CI-Status
+  - ein Kopf mit Links zur App und zum CI-Status
   - ein Screenshot
   - ein Inhaltsverzeichnis
   - kurze Abschnitte, Tabellen, Mermaid-Diagramme

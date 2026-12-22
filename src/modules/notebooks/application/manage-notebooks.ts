@@ -1,20 +1,48 @@
 import type { OldStores } from "@/modules/retrieval/application/ports";
 import type {
+  OwnCovers,
   OwnSources,
   SourceFiles,
 } from "@/modules/sources/application/ports";
 import { removeNotebookContents } from "@/modules/sources/application/remove-sources";
+import { pickCovers } from "../domain/covers";
 import type { NotebookSummary } from "../domain/notebook";
 import { DEFAULT_TITLE, parseTitle, type TitleError } from "../domain/title";
 import type { NotebookRecords, OwnNotebooks } from "./ports";
 
-/** Die zuletzt geänderten zuerst. */
-export async function listNotebooks(
-  own: OwnNotebooks,
-): Promise<NotebookSummary[]> {
-  return (await own.list()).sort(
-    (a, b) => b.changedAt.getTime() - a.changedAt.getTime(),
-  );
+/** Die zuletzt benutzten zuerst. */
+export async function listNotebooks({
+  own,
+  covers,
+}: {
+  own: OwnNotebooks;
+  covers: OwnCovers;
+}): Promise<NotebookSummary[]> {
+  const [notebooks, drawn] = await Promise.all([
+    own.list(),
+    // Ohne Bilder zeigt die Übersicht Icons.
+    covers.list().catch((error: unknown) => {
+      console.error("Deckblätter nicht gelesen", error);
+      return new Set<string>();
+    }),
+  ]);
+  return notebooks
+    .map(({ id, title, changedAt, sources, lastQuestion }) => ({
+      id,
+      title,
+      sourceCount: sources.length,
+      // Eine neue Datei oder Frage ändert die Zeile des Notebooks nicht.
+      usedAt: new Date(
+        Math.max(
+          changedAt.getTime(),
+          lastQuestion?.askedAt.getTime() ?? 0,
+          ...sources.map(({ createdAt }) => createdAt.getTime()),
+        ),
+      ),
+      lastQuestion: lastQuestion?.text ?? null,
+      covers: pickCovers(sources, drawn),
+    }))
+    .sort((a, b) => b.usedAt.getTime() - a.usedAt.getTime());
 }
 
 export function createNotebook(own: OwnNotebooks): Promise<string> {

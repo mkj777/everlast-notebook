@@ -3,6 +3,7 @@ import { Mark } from "@/components/mark";
 import { NotebooksSkeleton } from "@/components/skeleton";
 import { listNotebooks } from "@/modules/notebooks/application/manage-notebooks";
 import { SupabaseOwnNotebooks } from "@/modules/notebooks/infrastructure/supabase-notebooks";
+import { SupabaseOwnCovers } from "@/modules/sources/infrastructure/supabase-covers";
 import { NotebookList } from "./notebooks/notebook-list";
 import { Profile } from "./profile";
 import { getSessionClient, requireUser } from "./session";
@@ -16,11 +17,13 @@ export default function HomePage() {
         </ViewTransition>
         <Profile align="end" />
       </header>
-      <main className="mx-auto flex w-full max-w-reading flex-1 flex-col px-2 py-10 tablet:px-4 tablet:py-16">
+      <main className="flex flex-1 flex-col pt-6">
         <Suspense
           fallback={
             <>
-              <h1 className="mb-8 text-display">Notebooks</h1>
+              <div className="mb-6 flex min-h-target items-center">
+                <h1 className="text-display">Notebooks</h1>
+              </div>
               <NotebooksSkeleton />
             </>
           }
@@ -34,6 +37,10 @@ export default function HomePage() {
 
 async function Notebooks() {
   await requireUser();
-  const own = new SupabaseOwnNotebooks(await getSessionClient());
-  return <NotebookList notebooks={await listNotebooks(own)} />;
+  const session = await getSessionClient();
+  const notebooks = await listNotebooks({
+    own: new SupabaseOwnNotebooks(session),
+    covers: new SupabaseOwnCovers(session),
+  });
+  return <NotebookList notebooks={notebooks} now={new Date()} />;
 }

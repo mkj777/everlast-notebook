@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/button";
@@ -10,16 +9,10 @@ import { FileIcon } from "@/components/file-icon";
 import { Plus } from "@/components/icons";
 import type { NotebookSummary } from "@/modules/notebooks/domain/notebook";
 import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
+import { NOTEBOOK_GRID } from "@/components/skeleton";
 import { createNotebookAction } from "./actions";
-import { NotebookMenu } from "./notebook-menu";
-import { TitleField } from "./title-field";
-import { countFiles, useNotebookRemoval } from "./use-notebook-removal";
-
-// Feste Zeitzone, sonst rechnen Server und Browser verschieden.
-const DATE = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-  timeZone: "Europe/Berlin",
-});
+import { NotebookTile } from "./notebook-tile";
+import { useNotebookRemoval } from "./use-notebook-removal";
 
 const TITLE_POLL_MS = 3_000;
 /** So lange nach der letzten Datei kann der automatische Titel noch kommen. */
@@ -40,7 +33,7 @@ function useNewTitles(notebooks: NotebookSummary[]) {
     0,
     ...unnamed
       .filter(({ sourceCount }) => sourceCount > 0)
-      .map(({ changedAt }) => changedAt.getTime()),
+      .map(({ usedAt }) => usedAt.getTime()),
   );
   useEffect(() => {
     if (Date.now() - addedAt > TITLE_MS) return;
@@ -52,7 +45,14 @@ function useNewTitles(notebooks: NotebookSummary[]) {
   }, [addedAt, router]);
 }
 
-export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
+export function NotebookList({
+  notebooks,
+  now,
+}: {
+  notebooks: NotebookSummary[];
+  /** Vom Server, damit „Heute“ beim Übernehmen im Browser gleich bleibt. */
+  now: Date;
+}) {
   useNewTitles(notebooks);
   const [creating, startCreating] = useTransition();
   const [createFailed, setCreateFailed] = useState(false);
@@ -86,7 +86,7 @@ export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
 
   return (
     <>
-      <div className="mb-8 flex min-h-target flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex min-h-target flex-wrap items-center justify-between gap-4">
         <h1 className="text-display">Notebooks</h1>
         {shown.length > 0 && create}
       </div>
@@ -104,11 +104,13 @@ export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
           Darin sammelst du PDFs zu einem Thema und stellst Fragen dazu.
         </EmptyState>
       ) : (
-        <ul className="grid grid-cols-1 gap-2">
-          {shown.map((notebook) => (
-            <NotebookRow
+        <ul className={NOTEBOOK_GRID}>
+          {shown.map((notebook, index) => (
+            <NotebookTile
               key={notebook.id}
               notebook={notebook}
+              latest={index === 0}
+              now={now}
               onDelete={(menuButton) => {
                 opener.current = menuButton;
                 removal.ask(notebook);
@@ -125,50 +127,5 @@ export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
         }
       />
     </>
-  );
-}
-
-function NotebookRow({
-  notebook,
-  onDelete,
-}: {
-  notebook: NotebookSummary;
-  onDelete: (menuButton: HTMLButtonElement | null) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  return (
-    <li className="flex items-center rounded-control border border-transparent bg-surface-raised pr-2 transition-colors hover:bg-surface-hover">
-      {editing ? (
-        <div className="min-w-0 flex-1 p-4">
-          <TitleField
-            notebook={notebook}
-            onDone={({ byKeyboard }) => {
-              setEditing(false);
-              if (byKeyboard) menuButton.current?.focus();
-            }}
-          />
-        </div>
-      ) : (
-        <Link
-          href={`/notebooks/${notebook.id}`}
-          className="grid min-w-0 flex-1 gap-1 rounded-control p-4 -outline-offset-2"
-        >
-          <span className="line-clamp-2 text-title wrap-anywhere">
-            {notebook.title}
-          </span>
-          <span className="text-caption text-ink-muted">
-            {countFiles(notebook.sourceCount)}, geändert am{" "}
-            {DATE.format(notebook.changedAt)}
-          </span>
-        </Link>
-      )}
-      <NotebookMenu
-        title={notebook.title}
-        button={menuButton}
-        onRename={() => setEditing(true)}
-        onDelete={() => onDelete(menuButton.current)}
-      />
-    </li>
   );
 }

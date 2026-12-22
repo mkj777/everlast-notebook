@@ -75,6 +75,27 @@ export interface SummaryRecords {
   findTitle(sourceId: string): Promise<string | null>;
 }
 
+/** Deckblätter mit den Rechten des angemeldeten Nutzers, nach der ID ihrer Quelle. */
+export interface OwnCovers {
+  /** Zu welchen Quellen es ein Bild gibt. */
+  list(): Promise<Set<string>>;
+  read(sourceId: string): Promise<Uint8Array<ArrayBuffer> | null>;
+}
+
+/** Mit den Rechten des Servers. */
+export interface CoverRecords {
+  /**
+   * Von gleichzeitigen Aufrufen gewinnt einer. `false`, wenn es schon ein Bild gibt, jemand daran arbeitet,
+   * es oft genug misslungen ist, der Platz fehlt oder die Quelle.
+   */
+  start(
+    sourceId: string,
+    limits: { maxAttempts: number; abandonedBefore: Date },
+  ): Promise<boolean>;
+  /** Nur nach `start` und nur einmal. */
+  save(sourceId: string, image: Uint8Array): Promise<boolean>;
+}
+
 /** Fasst einen Text zusammen. Wirft, wenn es nicht klappt. */
 export interface SummaryModel {
   /** `title` ist ein Vorschlag für den Titel des Notebooks. Nichts davon ist geprüft. */

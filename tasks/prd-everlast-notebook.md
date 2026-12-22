@@ -33,109 +33,109 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Entwickler brauche ich ein lauffähiges Gerüst mit einem einzigen Prüfbefehl. So können Agenten und CI jede Änderung gleich prüfen.
 
 **Akzeptanzkriterien:**
-- [ ] Next.js mit TypeScript (strict), ESLint und Prettier sind eingerichtet
-- [ ] Vitest ist für Unit-Tests eingerichtet, Playwright für E2E-Tests
-- [ ] `scripts/check.sh` führt Lint, Typecheck und Tests aus und endet bei einem Fehler mit einem Exit-Code ungleich 0
-- [ ] `scripts/check.sh` prüft auch die Workflows unter `.github/workflows/` mit actionlint (mit shellcheck)
-- [ ] Die GitHub Actions CI ruft `scripts/check.sh` bei jedem PR auf
-- [ ] Die lokale Entwicklung läuft gegen eine lokale Supabase (`supabase start`, Docker). Migrationen liegen unter `supabase/migrations/`
-- [ ] Eine `CLAUDE.md` enthält, was man im Code nicht sieht
-- [ ] Eine `.env.example` listet alle nötigen Variablen ohne Werte
-- [ ] Die Ordnerstruktur folgt Domain-Driven Design (siehe 7.). Eine Regel in `scripts/check.sh` verbietet der Fachschicht Imports aus Framework und Infrastruktur
-- [ ] Tailwind CSS v4 und Base UI sind eingerichtet
+- [x] Next.js mit TypeScript (strict), ESLint und Prettier sind eingerichtet
+- [x] Vitest ist für Unit-Tests eingerichtet, Playwright für E2E-Tests
+- [x] `scripts/check.sh` führt Lint, Typecheck und Tests aus und endet bei einem Fehler mit einem Exit-Code ungleich 0
+- [x] `scripts/check.sh` prüft auch die Workflows unter `.github/workflows/` mit actionlint (mit shellcheck)
+- [x] Die GitHub Actions CI ruft `scripts/check.sh` bei jedem PR auf
+- [x] Die lokale Entwicklung läuft gegen eine lokale Supabase (`supabase start`, Docker). Migrationen liegen unter `supabase/migrations/`
+- [x] Eine `CLAUDE.md` enthält, was man im Code nicht sieht
+- [x] Eine `.env.example` listet alle nötigen Variablen ohne Werte
+- [x] Die Ordnerstruktur folgt Domain-Driven Design (siehe 7.). Eine Regel in `scripts/check.sh` verbietet der Fachschicht Imports aus Framework und Infrastruktur
+- [x] Tailwind CSS v4 und Base UI sind eingerichtet
 
 ### US-002: Registrieren, Einloggen, Ausloggen
 **Beschreibung:** Als Nutzer möchte ich mich mit E-Mail und Passwort einloggen, damit nur ich meine Notebooks sehe.
 
 **Akzeptanzkriterien:**
-- [ ] Login mit E-Mail und Passwort läuft über Supabase Auth mit `@supabase/ssr`. Die Session liegt in httpOnly-Cookies
-- [ ] Ohne Login leiten alle App-Seiten auf `/login` um, und alle API-Routen antworten mit 401
-- [ ] Ein falsches Passwort führt zu einer verständlichen Meldung, die nicht verrät, ob die E-Mail existiert
-- [ ] Nach dem Logout ist die Session ungültig, und der Zurück-Button zeigt keine geschützten Daten
-- [ ] Ob es eine offene Registrierung gibt, entscheidet Frage 9.3. Der Testzugang funktioniert in jedem Fall
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Login mit E-Mail und Passwort läuft über Supabase Auth mit `@supabase/ssr`. Die Session liegt in httpOnly-Cookies
+- [x] Ohne Login leiten alle App-Seiten auf `/login` um, und alle API-Routen antworten mit 401
+- [x] Ein falsches Passwort führt zu einer verständlichen Meldung, die nicht verrät, ob die E-Mail existiert
+- [x] Nach dem Logout ist die Session ungültig, und der Zurück-Button zeigt keine geschützten Daten
+- [x] Es gibt keine offene Registrierung (Frage 9.3), auch nicht über die Auth-API. Der Testzugang funktioniert
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-003: Datenmodell und Zugriffsschutz
 **Beschreibung:** Als Entwickler brauche ich Tabellen mit Row Level Security, damit Daten auch bei einem Fehler im Code nicht zu fremden Nutzern gelangen.
 
 **Akzeptanzkriterien:**
-- [ ] Die Tabellen `notebooks`, `sources` und `messages` sind per Migration angelegt (Felder siehe 7.)
-- [ ] RLS ist auf allen Tabellen aktiv. Jede Policy prüft `user_id = auth.uid()`
-- [ ] Der Storage-Bucket `sources` ist privat. Die Storage-Policies erlauben nur Pfade unter `{auth.uid()}/…`
-- [ ] Löschen kaskadiert: Mit einem Notebook verschwinden seine Quellen und Nachrichten
-- [ ] Ein Test belegt: Nutzer B bekommt beim Lesen, Ändern und Löschen der Daten von Nutzer A nichts zurück bzw. einen Fehler. Das gilt für Tabellen und Storage
-- [ ] Typecheck ist grün
+- [x] Die Tabellen `notebooks`, `sources` und `messages` sind per Migration angelegt (Felder siehe 7.)
+- [x] RLS ist auf allen Tabellen aktiv. Jede Policy prüft `user_id = auth.uid()`
+- [x] Der Storage-Bucket `sources` ist privat. Die Storage-Policies erlauben nur Pfade unter `{auth.uid()}/…`
+- [x] Löschen kaskadiert: Mit einem Notebook verschwinden seine Quellen und Nachrichten
+- [x] Ein Test belegt: Nutzer B bekommt beim Lesen, Ändern und Löschen der Daten von Nutzer A nichts zurück bzw. einen Fehler. Das gilt für Tabellen und Storage
+- [x] Typecheck ist grün
 
 ### US-004: Notebook anlegen
 **Beschreibung:** Als Nutzer möchte ich ein Notebook anlegen, um Quellen zu einem Thema zu sammeln.
 
 **Akzeptanzkriterien:**
-- [ ] Die Startseite zeigt die eigenen Notebooks, die neuesten zuerst, mit Titel, Anzahl der Quellen und Datum der letzten Änderung
-- [ ] „Neues Notebook“ legt ein Notebook mit dem Titel „Unbenanntes Notebook“ an und öffnet es
-- [ ] Ohne Notebooks zeigt die Startseite einen Leerzustand mit einem Hinweis auf den ersten Schritt
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Die Startseite zeigt die eigenen Notebooks, die zuletzt geänderten zuerst, mit Titel, Anzahl der Quellen und Datum der letzten Änderung
+- [x] „Neues Notebook“ legt ein Notebook mit dem Titel „Unbenanntes Notebook“ an und öffnet es
+- [x] Ohne Notebooks zeigt die Startseite einen Leerzustand mit einem Hinweis auf den ersten Schritt
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-005: Notebook umbenennen
 **Beschreibung:** Als Nutzer möchte ich ein Notebook umbenennen, damit ich es wiederfinde.
 
 **Akzeptanzkriterien:**
-- [ ] Der Titel lässt sich in der Liste und im Notebook bearbeiten. Enter oder Verlassen des Felds speichert, Escape bricht ab
-- [ ] Ein leerer Titel oder einer mit mehr als 120 Zeichen wird abgelehnt, mit einer Meldung am Feld
-- [ ] Der neue Titel bleibt nach dem Neuladen erhalten
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Der Titel lässt sich in der Liste und im Notebook bearbeiten. Enter oder Verlassen des Felds speichert, Escape bricht ab
+- [x] Ein leerer Titel oder einer mit mehr als 120 Zeichen wird abgelehnt, mit einer Meldung am Feld
+- [x] Der neue Titel bleibt nach dem Neuladen erhalten
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-006: Notebook löschen
 **Beschreibung:** Als Nutzer möchte ich ein Notebook löschen, wenn ich es nicht mehr brauche.
 
 **Akzeptanzkriterien:**
-- [ ] Vor dem Löschen erscheint ein Bestätigungsdialog. Er nennt den Titel und die Zahl der Quellen
-- [ ] Gelöscht werden das Notebook, seine Datenbankzeilen, die PDF-Dateien im Storage und sein File-Search-Store bei Google
-- [ ] Danach führt die App auf die Notebook-Liste zurück. Der alte Link zeigt „Notebook nicht gefunden“
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Vor dem Löschen erscheint ein Bestätigungsdialog. Er nennt den Titel und die Zahl der Quellen
+- [x] Gelöscht werden das Notebook, seine Datenbankzeilen, die PDF-Dateien im Storage und sein File-Search-Store bei Google
+- [x] Danach führt die App auf die Notebook-Liste zurück. Der alte Link zeigt „Dieses Notebook gibt es nicht“
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-007: PDF hochladen
 **Beschreibung:** Als Nutzer möchte ich PDFs in ein Notebook hochladen, damit ich Fragen dazu stellen kann.
 
 **Akzeptanzkriterien:**
-- [ ] Upload per Dateiauswahl und per Drag-and-drop. Mehrere Dateien auf einmal sind möglich
-- [ ] Die Datei geht direkt vom Browser in Supabase Storage, über eine signierte Upload-URL. Sie läuft nicht durch eine Vercel-Funktion, denn deren Limit liegt bei 4,5 MB pro Request
-- [ ] Der Server vergibt den Speicherpfad selbst (`{user_id}/{notebook_id}/{source_id}.pdf`). Der Dateiname des Nutzers landet nur als angezeigter Name in der Datenbank
-- [ ] Jede Quelle zeigt ihren Status: hochladen → verarbeiten → bereit oder fehlgeschlagen
-- [ ] Eine Quelle lässt sich einzeln löschen, auch ihr Dokument im File-Search-Store
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Upload per Dateiauswahl und per Drag-and-drop. Mehrere Dateien auf einmal sind möglich
+- [x] Die Datei geht direkt vom Browser in Supabase Storage, über eine signierte Upload-URL. Sie läuft nicht durch eine Vercel-Funktion, denn deren Limit liegt bei 4,5 MB pro Request
+- [x] Der Server vergibt den Speicherpfad selbst (`{user_id}/{notebook_id}/{source_id}.pdf`). Der Dateiname des Nutzers landet nur als angezeigter Name in der Datenbank
+- [x] Jede Quelle zeigt ihren Status: hochladen → verarbeiten → bereit oder fehlgeschlagen. Statt „bereit“ stehen dort Format und Seitenzahl (`docs/design-system.md`)
+- [x] Eine Quelle lässt sich einzeln löschen, auch ihr Dokument im File-Search-Store
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-008: PDF verarbeiten
 **Beschreibung:** Als Nutzer möchte ich, dass ein hochgeladenes PDF so aufbereitet wird, dass Fragen dazu beantwortet werden können.
 
 **Akzeptanzkriterien:**
-- [ ] Der Server prüft die Datei selbst. Die Magic Bytes müssen `%PDF-` lauten, Größe und Seitenzahl müssen unter den Limits liegen. Dem MIME-Typ und der Endung vom Client wird nicht vertraut
-- [ ] Der Server prüft mit pdf.js, ob das PDF lesbaren Text hat. Ein Scan ohne Text wird abgelehnt, weil Zitate und Hervorhebung Text brauchen
-- [ ] Erst die geprüfte Datei wird in den File-Search-Store des Notebooks importiert, mit `source_id` als Metadatum. Der Server wartet, bis der Import fertig ist
-- [ ] Am Ende steht `ready` mit der Seitenzahl und dem Namen des Dokuments im Store, oder `failed` mit einem Fehlercode. Ein Fehler beim Import (auch 429) wird verständlich gemeldet
-- [ ] Unit-Tests decken die Prüfung ab, der Import läuft in den Tests gegen eine Fake-Implementierung des Ports
-- [ ] Typecheck ist grün
+- [x] Der Server prüft die Datei selbst. Die Magic Bytes müssen `%PDF-` lauten, Größe und Seitenzahl müssen unter den Limits liegen. Dem MIME-Typ und der Endung vom Client wird nicht vertraut
+- [x] Der Server prüft mit pdf.js, ob das PDF lesbaren Text hat. Ein Scan ohne Text wird abgelehnt, weil Zitate und Hervorhebung Text brauchen
+- [x] Erst die geprüfte Datei wird in den File-Search-Store des Notebooks importiert, mit `source_id` als Metadatum. Der Server wartet, bis der Import fertig ist
+- [x] Am Ende steht `ready` mit der Seitenzahl und dem Namen des Dokuments im Store, oder `failed` mit einem Fehlercode. Ein Fehler beim Import (auch 429) wird verständlich gemeldet
+- [x] Unit-Tests decken die Prüfung ab, der Import läuft in den Tests gegen eine Fake-Implementierung des Ports
+- [x] Typecheck ist grün
 
 ### US-009: Verständliche Fehler beim Upload
 **Beschreibung:** Als Nutzer möchte ich verstehen, warum eine Datei nicht funktioniert, damit ich weiß, was ich tun kann.
 
 **Akzeptanzkriterien:**
-- [ ] Jeder dieser Fälle bekommt eine eigene Meldung am Eintrag der Quelle, mit einem Vorschlag, was der Nutzer tun kann:
+- [x] Jeder dieser Fälle bekommt eine eigene Meldung am Eintrag der Quelle, mit einem Vorschlag, was der Nutzer tun kann:
   - kein PDF
   - kaputte Datei
   - passwortgeschütztes PDF
   - PDF ohne Text, etwa ein Scan („enthält keinen lesbaren Text, OCR wird nicht unterstützt“)
   - zu groß oder zu viele Seiten (Meldung nennt das Limit)
   - Verarbeitung abgebrochen
-- [ ] Eine fehlgeschlagene Quelle lässt sich löschen. Sie wird nie für Antworten genutzt
-- [ ] Technische Details landen im Server-Log, nie in der Oberfläche
-- [ ] Für jeden Fehlerfall gibt es eine Test-Datei unter `tests/fixtures/`, und ein Test prüft die Meldung
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Eine fehlgeschlagene Quelle lässt sich löschen. Sie wird nie für Antworten genutzt
+- [x] Technische Details landen im Server-Log, nie in der Oberfläche
+- [x] Für jeden Fehlerfall gibt es eine Test-Datei unter `tests/fixtures/`, und ein Test prüft die Meldung. Die zu große Datei und die Abbrüche erzeugt der Test selbst
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-010: Gemini File Search prüfen und messen
 **Beschreibung:** Als Entwickler brauche ich die Bestätigung, dass Gemini File Search im Gratis-Tarif für diese App reicht, bevor Upload und Chat darauf gebaut werden. Davon hängen US-008, US-011, US-013 und US-014 ab.
@@ -160,50 +160,50 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Nutzer möchte ich eine Frage zu den Quellen eines Notebooks stellen und eine Antwort bekommen, die ihre Belege nennt.
 
 **Akzeptanzkriterien:**
-- [ ] Eingabefeld im Notebook. Enter sendet, Shift+Enter macht einen Zeilenumbruch
-- [ ] Ohne Quelle im Status `ready` ist die Eingabe gesperrt, mit einem Hinweis „Lade zuerst ein PDF hoch“
-- [ ] Gesucht wird nur im File-Search-Store dieses Notebooks und nur in seinen bereiten Quellen
-- [ ] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf eine Stelle, die File Search geliefert hat, also auf Quelle, Seite und zitierten Text
-- [ ] Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Alle anderen werden verworfen und nie angezeigt
-- [ ] Fährt man mit der Maus über eine Zitatmarke oder tippt sie an, erscheinen Quellname, Seite und Textausschnitt
-- [ ] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“. Bei leerem Guthaben (HTTP 402) sagt die App, dass die KI gerade nicht verfügbar ist
-- [ ] Frage und Antwort samt Zitaten werden gespeichert
-- [ ] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Der KI-Anbieter und File Search stecken hinter Ports und werden in den Tests ersetzt
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Eingabefeld im Notebook. Enter sendet, Shift+Enter macht einen Zeilenumbruch
+- [x] Ohne Quelle im Status `ready` ist die Eingabe gesperrt, mit einem Hinweis „Füge zuerst eine Datei hinzu“
+- [x] Gesucht wird nur im File-Search-Store dieses Notebooks und nur in seinen bereiten Quellen
+- [x] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf eine Stelle, die File Search geliefert hat, also auf Quelle, Seite und zitierten Text
+- [x] Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Alle anderen werden verworfen und nie angezeigt
+- [x] Unter der Antwort steht zu jeder Zitatmarke ein Beleg mit Quellname, Seite und Textausschnitt, ohne dass man etwas anklicken muss (`docs/design-system.md`)
+- [x] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“. Bei leerem Guthaben (HTTP 402) sagt die App, dass die KI gerade nicht verfügbar ist
+- [x] Frage und Antwort samt Zitaten werden gespeichert
+- [x] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Der KI-Anbieter und File Search stecken hinter Ports und werden in den Tests ersetzt
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-012: Keine passende Stelle
 **Beschreibung:** Als Nutzer möchte ich klar erfahren, wenn meine Quellen eine Frage nicht beantworten, statt eine erfundene Antwort zu bekommen.
 
 **Akzeptanzkriterien:**
-- [ ] Findet die Suche nichts Relevantes oder gibt das Modell keine Belege zurück, zeigt die App eine eigene Meldung: „In deinen Quellen habe ich dazu nichts gefunden“
-- [ ] Diese Meldung ist optisch von einer normalen Antwort unterscheidbar und wird ebenfalls gespeichert
-- [ ] Ein Test mit einer themenfremden Frage gegen eine Test-Quelle belegt das Verhalten
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Findet die Suche nichts Relevantes oder gibt das Modell keine Belege zurück, zeigt die App eine eigene Meldung: „Dazu steht nichts in deinen Dateien“
+- [x] Diese Meldung ist optisch von einer normalen Antwort unterscheidbar und wird ebenfalls gespeichert
+- [x] Ein Test mit einer themenfremden Frage gegen eine Test-Quelle belegt das Verhalten
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-013: Folgefragen im selben Verlauf
 **Beschreibung:** Als Nutzer möchte ich nachfragen können, etwa „Und was steht dort zu den Kosten?“, ohne den Kontext zu wiederholen.
 
 **Akzeptanzkriterien:**
-- [ ] Jedes Notebook hat einen Chatverlauf. Neue Fragen hängen sich an
-- [ ] Das Modell bekommt die letzten Nachrichten als Kontext. So findet File Search auch bei einer Folgefrage mit „dort“ oder „das“ die richtigen Stellen
-- [ ] Der Kontext ist begrenzt (Anzahl der Nachrichten oder Tokens), damit lange Verläufe nicht scheitern
-- [ ] „Verlauf leeren“ entfernt alle Nachrichten des Notebooks, nach einer Bestätigung
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Jedes Notebook hat einen Chatverlauf. Neue Fragen hängen sich an
+- [x] Das Modell bekommt die letzten Nachrichten als Kontext. So findet File Search auch bei einer Folgefrage mit „dort“ oder „das“ die richtigen Stellen
+- [x] Der Kontext ist begrenzt (Anzahl der Nachrichten oder Tokens), damit lange Verläufe nicht scheitern
+- [x] „Verlauf leeren“ entfernt alle Nachrichten des Notebooks, nach einer Bestätigung
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-014: Vom Zitat zur Stelle in der Quelle springen
 **Beschreibung:** Als Nutzer möchte ich ein Zitat anklicken und sofort die Stelle im PDF sehen, um die Antwort zu prüfen.
 
 **Akzeptanzkriterien:**
-- [ ] Ein Klick auf eine Zitatmarke öffnet die Quelle in einem PDF-Viewer (pdf.js, zum Beispiel `react-pdf`) auf der richtigen Seite
-- [ ] Der zitierte Text aus File Search ist auf der Seite hervorgehoben, über eine Suche im Textlayer von pdf.js. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
-- [ ] Die PDF-Datei wird über eine kurzlebige signierte URL geladen (wenige Minuten gültig). Der Bucket bleibt privat
-- [ ] Auf dem Desktop steht der Viewer neben dem Chat, auf dem Handy erscheint er als Vollbild-Ansicht mit „Zurück zum Chat“
-- [ ] Auch Zitate aus älteren Antworten springen nach dem Neuladen an die richtige Stelle
-- [ ] Typecheck und Lint sind grün
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Ein Klick auf eine Zitatmarke öffnet die Quelle in einem PDF-Viewer (pdf.js, zum Beispiel `react-pdf`) auf der richtigen Seite
+- [x] Der zitierte Text aus File Search ist auf der Seite hervorgehoben, über eine Suche im Textlayer von pdf.js. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
+- [x] Die PDF-Datei wird über eine kurzlebige signierte URL geladen (wenige Minuten gültig). Der Bucket bleibt privat
+- [x] Auf dem Desktop steht der Viewer neben dem Chat, auf dem Handy erscheint er als Vollbild-Ansicht mit „Zurück zum Chat“
+- [x] Auch Zitate aus älteren Antworten springen nach dem Neuladen an die richtige Stelle
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-015: Auf dem Handy benutzbar
 **Beschreibung:** Als Nutzer möchte ich die App auf dem Handy benutzen können.
@@ -220,11 +220,11 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Prüfer möchte ich die laufende App mit einem Testzugang öffnen.
 
 **Akzeptanzkriterien:**
-- [ ] Die App läuft auf Vercel mit dem Supabase-Hobby-Projekt. Die Migrationen sind angewendet
+- [x] Die App läuft auf Vercel mit dem Supabase-Hobby-Projekt. Die Migrationen sind angewendet
 - [ ] Ein Testnutzer mit E-Mail und Passwort existiert. Sein Notebook enthält ein Beispiel-PDF und einen Beispielverlauf
-- [ ] Geheime Schlüssel (Service Role, KI-Anbieter) liegen nur in den Vercel-Umgebungsvariablen und tauchen nie im Client-Bundle auf. Ein Test oder ein Build-Check stellt das sicher
+- [x] Geheime Schlüssel (Service Role, KI-Anbieter) liegen nur in den Vercel-Umgebungsvariablen und tauchen nie im Client-Bundle auf. Ein Test oder ein Build-Check stellt das sicher
 - [ ] Ein Rauchtest gegen das Deployment ist erfolgreich: einloggen, Frage stellen, Zitat öffnen
-- [ ] Das Supabase-Projekt wird bis zur Bewertung nicht pausiert (siehe 7.)
+- [x] Das Supabase-Projekt wird bis zur Bewertung nicht pausiert (siehe 7.)
 
 ### US-017: README als Einstieg für die Prüfer
 **Beschreibung:** Als Prüfer von Everlast AI möchte ich im README auf einen Blick sehen, was die App kann, wie sie aufgebaut ist und wie sie mit KI-Agenten gebaut wurde. Dazu gehören gemessene Kennzahlen zu Tokens, Zeit und Agenten.
@@ -261,7 +261,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Entwickler brauche ich ein ausgearbeitetes Design-System, damit alle Oberflächen einheitlich, eigenständig und barrierearm gebaut werden.
 
 **Akzeptanzkriterien:**
-- [ ] `docs/design-system.md` beschreibt:
+- [x] `docs/design-system.md` beschreibt:
   - Gestaltungsgrundsätze
   - Layout und Breakpoints
   - Typografie
@@ -270,13 +270,13 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
   - die Zustände leer, lädt, Fehler und keine Treffer
   - Barrierefreiheit (WCAG AA, Fokus, 44 × 44 px)
   - die Liste der Basis-Komponenten
-- [ ] Ob es einen Dark Mode gibt, ist entschieden und begründet
+- [x] Ob es einen Dark Mode gibt, ist entschieden und begründet
 
 ### US-019: Tailwind-Design-Tokens
 **Beschreibung:** Als Entwickler brauche ich die Tokens des Design-Systems als zweites Dokument und als Tailwind-Theme, damit Farben, Abstände und Schriften nur an einer Stelle definiert sind.
 
 **Akzeptanzkriterien:**
-- [ ] `docs/design-tokens.md` listet jedes Token mit Name, Wert und Verwendung:
+- [x] `docs/design-tokens.md` listet jedes Token mit Name, Wert und Verwendung:
   - Farben, semantisch benannt
   - Schriften und Schriftgrößen
   - Abstände
@@ -285,16 +285,16 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
   - Bewegung
   - Breakpoints
   - Ebenen (z-index)
-- [ ] Die Tokens stehen im `@theme` von Tailwind v4 und sind als Utilities nutzbar, zum Beispiel `bg-surface`
-- [ ] Ein Test prüft, dass das Dokument und das `@theme` übereinstimmen
-- [ ] Eine Musterseite, nur in der Entwicklung, zeigt alle Tokens
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Die Tokens stehen im `@theme` von Tailwind v4 und sind als Utilities nutzbar, zum Beispiel `bg-surface`
+- [x] Ein Test prüft, dass das Dokument und das `@theme` übereinstimmen
+- [x] Eine Musterseite, nur in der Entwicklung, zeigt alle Tokens
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-020: UI-Basis-Komponenten
 **Beschreibung:** Als Entwickler brauche ich Basis-Komponenten auf Base UI und Tailwind, damit die Feature-Stories Oberflächen nur zusammensetzen.
 
 **Akzeptanzkriterien:**
-- [ ] Mindestens diese Komponenten nutzen nur Tokens:
+- [x] Mindestens diese Komponenten nutzen nur Tokens:
   - Button
   - Textfeld und Textarea
   - Dialog und Bestätigungsdialog
@@ -304,9 +304,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
   - Toast
   - Leerzustand
   - Statusanzeige einer Quelle
-- [ ] Base UI liefert Verhalten und Barrierefreiheit. Komponententests prüfen Tastatur und Fokus
-- [ ] Die Musterseite zeigt alle Komponenten in allen Zuständen, auch bei 375 px
-- [ ] Im Browser geprüft (Chrome DevTools oder Playwright)
+- [x] Base UI liefert Verhalten und Barrierefreiheit. Komponententests prüfen Tastatur und Fokus
+- [x] Die Musterseite zeigt alle Komponenten in allen Zuständen, auch bei 375 px
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-021: Security Audits
 **Beschreibung:** Als Prüfer möchte ich nachvollziehen können, dass die App gezielt auf Schwachstellen geprüft wurde.
@@ -324,9 +324,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Entwickler möchte ich, dass jeder PR genau ein automatisches Review und danach höchstens einen Fixer-Durchlauf bekommt, wie in meinen anderen Repos.
 
 **Akzeptanzkriterien:**
-- [ ] Der Workflow `.github/workflows/claude-review.yml` folgt der Vorlage aus shellrunner
-- [ ] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Pro PR gibt es höchstens ein Review
-- [ ] PRs aus Forks und von Bots bekommen kein Review
+- [x] Der Workflow `.github/workflows/claude-review.yml` folgt der Vorlage aus shellrunner
+- [x] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Pro PR gibt es höchstens ein Review
+- [x] PRs aus Forks und von Bots bekommen kein Review
 
 ## 4. Funktionale Anforderungen
 
@@ -433,7 +433,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 
 1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Seit dem 22.12.2026 läuft es mit Abrechnung (Tier 1) statt im Gratis-Tarif.
 2. **Suche:** entschieden und gemessen, es ist Gemini File Search (`docs/decisions/001-retrieval.md`).
-3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
-4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.
+3. **Registrierung:** entschieden, es gibt nur vorab angelegte Konten wie den Testzugang.
+4. **Limits pro PDF:** entschieden, es sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.
 5. **Streaming:** Soll die Antwort beim Schreiben schon erscheinen? Für ein besseres Gefühl ja, aber die Zitate müssen dann am Ende geprüft werden. Nicht gefordert.
-6. **Verarbeitung:** Läuft die Verarbeitung im Request nach dem Upload, im Hintergrund (`after()` in Next.js) oder in einer Supabase Edge Function? Hängt von den Laufzeitlimits ab.
+6. **Verarbeitung:** entschieden, sie läuft auf Vercel nach der Antwort auf den Request weiter (`after()` in Next.js, höchstens 300 s).

@@ -19,7 +19,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
   | neuer Prompt | 0 von 3 |
   | neuer Prompt mit Zusammenfassung | 3 von 3, mit Zitaten |
 
-- **Lösung:** Der Prompt trennt Tatsachen von Einschätzungen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
+- **Lösung, Stand 22.12.2026 noch nicht gemergt:** [PR #57](https://github.com/mkj777/everlast-notebook/pull/57) lässt den Prompt Tatsachen von Einschätzungen trennen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung aus diesem PR stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
 - **Verworfen:** ein teureres Modell, und eine zusätzliche Anfrage, die jede Frage erst einordnet. Beides kostet mehr und war nach den Messwerten nicht nötig.
 - **Beleg:** [#55](https://github.com/mkj777/everlast-notebook/issues/55), [PR #57](https://github.com/mkj777/everlast-notebook/pull/57), [#59](https://github.com/mkj777/everlast-notebook/issues/59)
 

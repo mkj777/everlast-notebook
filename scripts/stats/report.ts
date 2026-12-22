@@ -56,7 +56,7 @@ const day = (date: Date) =>
 
 const hours = (ms: number) => `${number(ms / 3_600_000, 1)} h`;
 
-const money = (value: number) => `${number(value, value < 10 ? 2 : 0)} $`;
+const money = (value: number) => `${number(value, value < 1 ? 2 : 0)} $`;
 
 /** Große Zahlen in Millionen. Kleine bleiben ausgeschrieben, sonst stünde dort 0. */
 const tokens = (value: number) =>
@@ -115,7 +115,7 @@ export function report(numbers: Numbers): string {
     ],
     [
       "Funde aus den Reviews",
-      `${number(reviews.findings)}: ${number(reviews.fixed)} hat der Fixer behoben, ${number(open)} blieben ganz oder zum Teil für Max und die Agenten, davon ${number(reviews.protectedPath)} in \`.github/\`, das er nicht ändern darf`,
+      `${number(reviews.findings)}: ${number(reviews.fixed)} behob der Fixer, ${number(open)} nicht oder nur zum Teil, davon ${number(reviews.protectedPath)} in \`.github/\`, wo er nichts ändern darf`,
       "GitHub, Meldung des Fixers",
     ],
     [

@@ -391,6 +391,10 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
   const onBack = useEffectEvent(() => {
     if (!inHistory.current) return;
     inHistory.current = false;
+    // Der Router rendert bei „Zurück“ schon vorher, und der Effekt unten gibt die Marke dann dem Eintrag des
+    // Notebooks. Bliebe sie dort, führte ein Neuladen in die Übersicht.
+    if (history.state?.document)
+      history.replaceState({ ...history.state, document: false }, "");
     hide();
   });
   useEffect(() => {

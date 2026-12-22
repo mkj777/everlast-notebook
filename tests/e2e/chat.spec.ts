@@ -326,30 +326,30 @@ test("während einer Antwort leeren: Sie kommt nicht wieder, und man kann gleich
   await expect(log(page)).not.toContainText("langsam");
 });
 
-test("auf dem Handy: der Verlauf ist gleich da, nichts läuft über", async ({
-  page,
-  notebookId,
-}) => {
-  await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto(`/notebooks/${notebookId}`);
-  await page.getByRole("tab", { name: "Chat" }).click();
-  await ask(page, `Was heißt ${"Donaudampfschifffahrt".repeat(8)}?`);
-  await expect(log(page)).toContainText("höchstens 14 Tage");
-  await page.reload();
-  await expect(log(page)).toBeVisible();
-  await field(page).fill("x".repeat(1001));
-  await expect(page.getByText("1001 von höchstens 1000")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Frage senden" }),
-  ).toBeDisabled();
-  for (const part of [
-    "document.documentElement",
-    "document.querySelector('[role=log]')",
-  ])
-    expect(
-      await page.evaluate(`${part}.scrollWidth - ${part}.clientWidth`),
-    ).toBeLessThanOrEqual(0);
-});
+test(
+  "auf dem Handy: der Verlauf ist gleich da, nichts läuft über",
+  { tag: "@handy" },
+  async ({ page, notebookId }) => {
+    await page.goto(`/notebooks/${notebookId}`);
+    await page.getByRole("tab", { name: "Chat" }).click();
+    await ask(page, `Was heißt ${"Donaudampfschifffahrt".repeat(8)}?`);
+    await expect(log(page)).toContainText("höchstens 14 Tage");
+    await page.reload();
+    await expect(log(page)).toBeVisible();
+    await field(page).fill("x".repeat(1001));
+    await expect(page.getByText("1001 von höchstens 1000")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Frage senden" }),
+    ).toBeDisabled();
+    for (const part of [
+      "document.documentElement",
+      "document.querySelector('[role=log]')",
+    ])
+      expect(
+        await page.evaluate(`${part}.scrollWidth - ${part}.clientWidth`),
+      ).toBeLessThanOrEqual(0);
+  },
+);
 
 test.describe("ohne unsere Oberfläche", () => {
   const post = (request: APIRequestContext, notebookId: string, data: object) =>

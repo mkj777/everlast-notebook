@@ -9,7 +9,7 @@ import { getSessionClient, requireUser } from "./session";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col p-2">
+    <div className="flex min-h-dvh flex-col p-safe">
       <header className="flex min-h-[3.75rem] items-center justify-between rounded-panel bg-surface p-2 pl-4">
         <ViewTransition name="mark" share="mark" default="none">
           <Mark landing className="size-8" />

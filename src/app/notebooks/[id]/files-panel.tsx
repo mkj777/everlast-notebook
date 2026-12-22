@@ -80,10 +80,11 @@ export function FilesPanel({
           title="Füge deine erste Datei hinzu"
           action={add}
         >
-          Wähle PDFs aus oder zieh sie hierher.
+          Wähle PDFs aus
+          <span className="pointer-coarse:hidden"> oder zieh sie hierher</span>.
         </EmptyState>
       ) : (
-        <ul className="grid min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto p-3 pt-0">
+        <ul className="grid min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto overscroll-contain p-3 pt-0 short:shrink-0 short:overflow-visible">
           {files.map((file) => (
             <FileTile
               key={file.id}

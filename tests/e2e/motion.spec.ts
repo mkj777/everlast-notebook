@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { FAREWELL } from "../../src/components/intro-script";
 import { signIn, test } from "./test";
 
 test("Auftakt läuft einmal pro Sitzung von selbst zu Ende", async ({
@@ -30,6 +31,24 @@ for (const [name, skip] of [
     await expect(page.locator("html")).not.toHaveAttribute("data-intro");
   });
 }
+
+test("Nach dem Abmelden laufen die Linien dort weiter, wo sie waren", async ({
+  page,
+}) => {
+  await page.addInitScript((farewell) => {
+    sessionStorage.setItem(farewell, String(Date.now() - 100));
+    // `elapsedTime` ist beim Start die Zeit, die der negative Versatz überspringt.
+    addEventListener("animationstart", ({ animationName, elapsedTime }) => {
+      if (animationName === "part")
+        document.documentElement.dataset.skipped ??= String(elapsedTime);
+    });
+  }, FAREWELL);
+  await page.goto("/login");
+  const skipped = await page
+    .locator("html[data-skipped]")
+    .getAttribute("data-skipped");
+  expect(Number(skipped)).toBeGreaterThanOrEqual(0.1);
+});
 
 test("Mit reduzierter Bewegung bewegt sich nichts", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

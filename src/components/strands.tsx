@@ -1,5 +1,10 @@
 import { ARRIVAL, OPPOSITE } from "./mark-path";
 
+/** Als `style`: Eine Klasse verliert gegen `animate-*` mit Variante, das den Versatz auf 0 setzt. */
+const after = (delay: string) => ({
+  animationDelay: `calc(${delay} - var(--elapsed, 0ms))`,
+});
+
 /**
  * Das Zeichen mit Anlauf, für die beiden Bewegungen über den ganzen Bildschirm: Im Auftakt
  * laufen die Linien ein, beim Abmelden laufen sie hinaus. `--elapsed` überspringt, was die
@@ -20,12 +25,14 @@ export function Strands({ motion }: { motion: string }) {
     >
       <path
         d={ARRIVAL}
-        className={`stroke-(--mark-question,var(--color-ink)) ${line} [animation-delay:calc(0ms-var(--elapsed,0ms))]`}
+        style={after("0ms")}
+        className={`stroke-(--mark-question,var(--color-ink)) ${line}`}
       />
       <path
         d={ARRIVAL}
         transform={OPPOSITE}
-        className={`stroke-(--mark-source,var(--color-accent)) ${line} [animation-delay:calc(100ms-var(--elapsed,0ms))]`}
+        style={after("100ms")}
+        className={`stroke-(--mark-source,var(--color-accent)) ${line}`}
       />
     </svg>
   );

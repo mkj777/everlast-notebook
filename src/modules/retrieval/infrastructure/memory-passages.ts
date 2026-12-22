@@ -8,6 +8,16 @@ import type {
 /** Abschnitte im Arbeitsspeicher, für Tests und zum Messen. */
 export class MemoryPassages implements OwnPassages, PassageRecords {
   readonly files = new Map<string, EmbeddedPassage[]>();
+  /** So viele Abschnitte passen hinein. */
+  capacity = Infinity;
+
+  async hasRoom(_sourceId: string, count: number) {
+    const used = [...this.files.values()].reduce(
+      (sum, passages) => sum + passages.length,
+      0,
+    );
+    return used + count <= this.capacity;
+  }
 
   async indexed(sourceIds: string[]) {
     return new Set(sourceIds.filter((id) => this.files.has(id)));

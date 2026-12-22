@@ -11,7 +11,7 @@
 
 ### So funktioniert sie
 
-1. **Zerlegen:** Beim Hochladen teilt die App den Text jeder Seite in Abschnitte von rund 900 Zeichen. Keiner reicht über eine Seite hinaus, deshalb stimmt die Seite im Zitat immer.
+1. **Zerlegen:** Beim Hochladen teilt die App den Text jeder Seite in Abschnitte von rund 900 Bytes (UTF-8), bei lateinischer Schrift also fast ebenso viele Zeichen. Keiner reicht über eine Seite hinaus, deshalb stimmt die Seite im Zitat immer.
 2. **Vektoren:** `gemini-embedding-001` macht aus jedem Abschnitt 768 Zahlen. Sie liegen mit dem Text in der Tabelle `passages`.
 3. **Suchen:** Eine Frage bekommt auch einen Vektor, bei einer Folgefrage dazu einen zweiten aus der vorigen und der neuen Frage. Postgres vergleicht ihn mit allen Abschnitten des Notebooks.
 4. **Auswählen:** Das Modell bekommt höchstens 27.000 Zeichen, rund 30 Abschnitte: die drei besten überhaupt, aus jeder Datei den Anfang, bei bis zu acht Dateien aus jeder die vier besten, dann die besten aus allen. Passt ein kleines Notebook ganz hinein, bekommt das Modell alles.
@@ -48,6 +48,7 @@
 - **Bei 3 bis 10 Dateien war File Search schon gut.** Der Gewinn liegt bei langen Dateien und bei 20 Dateien.
 - **Die Messfragen sind nicht ganz unberührt.** Nach einem ersten Durchgang waren zwei Fehler in der Auswahl und im Prompt behoben. Eine Frage, an der dabei nachgestellt wurde, zählt seitdem zum Einstellen, und zwei neue kamen dazu. Deshalb hat File Search zwei Messfragen weniger.
 - **`medium` lief nur einmal,** um Geld zu sparen.
+- **Nach der Messung kam eine Änderung dazu:** Abschnitte werden in Bytes statt in Zeichen gemessen. Damit sind 69 von 1.011 etwas anders geschnitten. Ohne Modell nachgeprüft, wählt die Suche bei 100 von 100 Fragen weiter alle nötigen Seiten aus, so viele wie vorher.
 - **Was nicht besser wurde:** „Should I accept this offer?“ zum deutschen Angebot kommt auch mit `medium` auf Deutsch.
 
 Rohdaten: `scripts/eval/results/2026-12-22-eigene-suche*.json` und `…-file-search-viele-dateien.json`. Wiederholen kostet rund 45 Cent, eine Grenze bricht vorher ab:
@@ -63,7 +64,7 @@ Das Skript benutzt den Code der App, nur Datenbank und Storage sind im Arbeitssp
 
 - **Eine Tabelle, getrennt wie alles andere.** `passages` hängt an der Quelle und verschwindet mit ihr. Row Level Security gilt auch für die Suche: Sie läuft mit den Rechten des Nutzers, und fremde Dateien findet er auch mit ihrer ID nicht. Schreiben kann nur der Server.
 - **Ohne Vektorindex.** Verglichen werden nur die Abschnitte eines Notebooks, alle, ohne Näherung. Bei 30.000 Abschnitten, mehr als in 30 Dateien mit je 300 Seiten, dauert das rund 0,1 s.
-- **Dateien von früher brauchen nichts.** Fehlen einer Datei die Abschnitte, liest die App das PDF neu, sobald jemand das Notebook öffnet, spätestens mit der ersten Frage. Dasselbe hilft, wenn der neue Code kurz vor der Migration live geht.
+- **Dateien von früher brauchen nichts.** Fehlen einer Datei die Abschnitte, liest die App das PDF neu, sobald jemand das Notebook öffnet, spätestens mit der ersten Frage. Ist für die Abschnitte kein Platz, bleibt die Datei außen vor, und es entstehen keine Vektoren. Dasselbe hilft, wenn der neue Code kurz vor der Migration live geht.
 - **PDFs gehen nicht mehr an Google.** Dorthin gehen nur noch Text für die Vektoren, ein Auszug für die Zusammenfassung und die Abschnitte zu einer Frage.
 - **Gezählt ist, was indexiert wird.** Die Vektoren entstehen aus dem Text, den die Prüfung gelesen und gezählt hat. Damit ist der Rest von [Audit 3, Fund 1](../security/audit-03-ai-and-deployment.md) geschlossen.
 - **Höchstens 30 Dateien pro Notebook,** so weit ist gemessen. Die Datenbank zählt, auch bei gleichzeitigen Uploads. Fehlgeschlagene zählen mit, bis man sie entfernt.
@@ -71,7 +72,7 @@ Das Skript benutzt den Code der App, nur Datenbank und Storage sind im Arbeitssp
 
 ### Platz in der Datenbank
 
-Supabase Hobby erlaubt 500 MB, danach lässt sich nur noch lesen ([Doku](https://supabase.com/docs/guides/platform/database-size)). 30.000 Abschnitte belegen gemessen 80 MB, einer also rund 2,8 KB. Eine Seite mit 2.500 Zeichen ergibt drei.
+Supabase Hobby erlaubt 500 MB, danach lässt sich nur noch lesen ([Doku](https://supabase.com/docs/guides/platform/database-size)). 30.000 Abschnitte belegen gemessen 80 MB, einer also rund 2,8 KB. Eine Seite mit 2.500 Zeichen ergibt drei. Ein Abschnitt hat höchstens 1.100 Bytes, damit auch Japanisch oder Kyrillisch nicht mehr Platz pro Zeile braucht. Solcher Text ergibt dafür mehr Abschnitte pro Seite.
 
 | | Abschnitte | Platz |
 | --- | --- | --- |

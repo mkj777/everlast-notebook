@@ -15,7 +15,11 @@ export type RankedPassage = Passage & {
   distance: number;
 };
 
-/** So lang wird ein Abschnitt etwa. Ein ganzer Gedanke passt hinein, und ein Zitat bleibt überschaubar. */
+/**
+ * So lang wird ein Abschnitt etwa, in Bytes (UTF-8). Ein ganzer Gedanke passt hinein, und ein Zitat bleibt
+ * überschaubar. Bytes statt Zeichen, weil der Platz in der Datenbank begrenzt ist: Ein japanisches Zeichen
+ * braucht drei.
+ */
 const LENGTH = 900;
 /** Bis hierhin wird nicht mehr geteilt, sonst blieben winzige Reste. */
 const MAX_LENGTH = 1_100;
@@ -30,7 +34,7 @@ export function splitPages(pages: string[]): Passage[] {
       .toWellFormed()
       .replace(/[\0\s]+/g, " ")
       .trim();
-    while (rest.length > MAX_LENGTH) {
+    while (unitsWithin(rest, MAX_LENGTH) < rest.length) {
       const end = endOfSentence(rest);
       parts.push({ page: index + 1, text: rest.slice(0, end).trim() });
       rest = rest.slice(end).trim();
@@ -42,12 +46,18 @@ export function splitPages(pages: string[]): Passage[] {
 
 /** Am liebsten nach einem Satz, sonst nach einem Wort, zur Not mittendrin. */
 function endOfSentence(text: string): number {
+  const length = unitsWithin(text, LENGTH);
+  const minLength = unitsWithin(text, MIN_LENGTH);
   for (const separator of [". ", " "]) {
-    const at = text.lastIndexOf(separator, LENGTH);
-    if (at >= MIN_LENGTH) return at + 1;
+    const at = text.lastIndexOf(separator, length);
+    if (at >= minLength) return at + 1;
   }
-  // Ein Emoji besteht aus zwei Zeichen, dazwischen darf der Schnitt nicht liegen.
-  return text.slice(0, LENGTH).isWellFormed() ? LENGTH : LENGTH - 1;
+  return length;
+}
+
+/** So viele Zeichen vom Anfang passen in `bytes`. Ein Emoji wird dabei nie zerschnitten. */
+function unitsWithin(text: string, bytes: number): number {
+  return new TextEncoder().encodeInto(text, new Uint8Array(bytes)).read;
 }
 
 /**

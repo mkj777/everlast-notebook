@@ -23,6 +23,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
 - **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
 
+### Die Grenzen zählten nicht das, was sie begrenzen sollten
+
+- **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.
+- **Ursache:** Abschnitte wurden in Zeichen gemessen, gezählt wurde nur das Gezeichnete, und der Platz fiel erst beim Speichern auf.
+- **Lösung:** Abschnitte und Text zählen in Bytes, pro Seite gilt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist. Danach nachgeprüft: Bei 100 von 100 Fragen wählt die Suche weiter alle nötigen Seiten aus.
+- **Beleg:** `passages.test.ts`, `worker-pdf-reader.test.ts`, `ask-question.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
 ### ⭐ Erst die fertige Suche, dann gezielt eine eigene
 
 - **Problem:** Bei Fragen über mehrere Dateien fehlten Belege, oder die App antwortete gar nicht. „Was haben die beiden gemeinsam?“ gelang nur manchmal.
@@ -58,6 +65,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Lösung:** Ein Scrollen zählt erst wieder, wenn die neue Breite verarbeitet ist. Gefunden hat es ein zweiter Durchlauf derselben Tests in WebKit, der Engine von Safari.
 - **Was bleibt:** WebKit läuft nicht in der CI. Es verwirft die sicheren Cookies des Logins ohne HTTPS, deshalb ging es nur gegen den Dev-Server. Die Tastatur von iOS lässt sich gar nicht emulieren, ein Test spielt nur ihre Meldungen nach.
 - **Beleg:** [PR #64](https://github.com/mkj777/everlast-notebook/pull/64)
+
+### Der Fixer pushte, was er nie geprüft hatte
+
+- **Problem:** Nach einem Review behebt ein Fixer die Funde. In mehreren PRs meldete er, dass `pnpm` fehlt, und pushte seine Änderungen ungeprüft. Danach läuft kein Review mehr.
+- **Ursache:** Auf seinem Runner ist nichts installiert, mit Absicht: Dort liegt das Claude-Token, und Code aus dem PR könnte es lesen.
+- **Lösung:** Ein eigener Runner ohne Secrets führt `scripts/check.sh` mit den Änderungen aus. Nur wenn das klappt, werden sie gepusht. Das kostet je Durchlauf rund fünf Minuten.
+- **Nebenbei gefunden:** Der Runner des Fixers bekam `FIXER_TOKEN` zu sehen, weil ein Schritt dort nur abfragte, ob es gesetzt ist. Das prüft jetzt ein Job ohne Modell.
+- **Beleg:** [#41](https://github.com/mkj777/everlast-notebook/issues/41), Tests in `.github/scripts/fixer.test.sh`
 
 ### Zwei deutsche Sätze kippten die Sprache
 

@@ -74,6 +74,32 @@ it("zählt auch Text neben der Seite", async () => {
   await expect(read(3_000)).resolves.toEqual({ error: "too_complex" });
 });
 
+it("zählt auch Text, der beim Lesen länger wird", async () => {
+  // Die Tabelle macht aus jedem „A“ das Zeichen U+FDFA, und das liest pdf.js als 18 Zeichen mit 33 Bytes.
+  const cmap =
+    "1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfchar <41> <FDFA> endbfchar";
+  const read = (count: number) => {
+    const content = `BT /F 0.1 Tf 5 800 Td (${"A".repeat(count)}) Tj ET`;
+    const objects = [
+      "<</Type/Catalog/Pages 2 0 R>>",
+      "<</Type/Pages/Count 1/Kids[3 0 R]>>",
+      "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",
+      `<</Length ${content.length}>>\nstream\n${content}\nendstream`,
+      "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/ToUnicode 6 0 R>>",
+      `<</Length ${cmap.length}>>\nstream\n${cmap}\nendstream`,
+    ];
+    const body = objects
+      .map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`)
+      .join("");
+    return checkPdf(
+      new Blob([`%PDF-1.7\n${body}trailer\n<</Root 1 0 R>>\n%%EOF`]),
+      reader,
+    );
+  };
+  await expect(read(3_000)).resolves.toMatchObject({ pageCount: 1 });
+  await expect(read(3_100)).resolves.toEqual({ error: "too_complex" });
+});
+
 it(
   "viel Vektorgrafik mit wenig Text ist nicht zu viel",
   { timeout: 20_000 },

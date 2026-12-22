@@ -224,6 +224,12 @@ it("passt eine Datei nicht mehr ganz hinein, bleibt nichts von ihr liegen", asyn
   expect(await count(id)).toBe(0);
 });
 
+it("sagt vorher, ob noch Platz ist", async () => {
+  const id = await addSource("Ein Abschnitt.");
+  await expect(passageRecords.hasRoom(id, 1)).resolves.toBe(true);
+  await expect(passageRecords.hasRoom(id, 65_000)).resolves.toBe(false);
+});
+
 it.each([
   ["ein Nutzer bekommt höchstens die Hälfte", [65_001], "voll bei Nutzer 1"],
   [

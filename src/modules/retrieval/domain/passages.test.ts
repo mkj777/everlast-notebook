@@ -29,6 +29,14 @@ it("kommt auch mit Text ohne Sätze, ohne Leerzeichen und mit kaputten Zeichen z
   expect(solid.at(-1)?.text).not.toContain("\0");
 });
 
+it("misst in Bytes, damit auch japanischer Text in der Datenbank nicht mehr Platz braucht", () => {
+  const text = "日本語の文章".repeat(300);
+  const passages = splitPages([text]);
+  for (const passage of passages)
+    expect(Buffer.byteLength(passage.text)).toBeLessThanOrEqual(1_100);
+  expect(passages.map((passage) => passage.text).join("")).toBe(text);
+});
+
 const file = (
   sourceId: string,
   distances: number[],

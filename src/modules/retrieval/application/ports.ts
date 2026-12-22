@@ -43,6 +43,8 @@ export interface OwnPassages {
 
 /** Mit den Rechten des Servers. */
 export interface PassageRecords {
+  /** Passen noch so viele Abschnitte zu dieser Quelle hinein? */
+  hasRoom(sourceId: string, count: number): Promise<boolean>;
   /** Ersetzt nichts: Hat die Quelle schon Abschnitte oder gibt es sie nicht mehr, passiert nichts. */
   save(sourceId: string, passages: EmbeddedPassage[]): Promise<void>;
 }

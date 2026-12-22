@@ -27,13 +27,13 @@ Alle Design-Tokens und Basis-Komponenten zeigt nach dem Anmelden <http://localho
 
 ## Deployment
 
-Die App läuft unter <https://notebook.maximiliankielholz.de>, alles in Gratis-Tarifen.
+Die App läuft unter <https://notebook.maximiliankielholz.de>, Vercel und Supabase in ihren Gratis-Tarifen, Gemini mit Abrechnung.
 
 | Was | Wo |
 | --- | --- |
 | App und Funktionen | Vercel, Region Frankfurt (`vercel.json`). Jeder Merge auf `main` geht live. |
 | Datenbank, Anmeldung, Dateien | Supabase, Region Frankfurt |
-| Suche und Antworten | Google Gemini API |
+| Suche und Antworten | Google Gemini API, Tier 1 ([ADR 002](docs/decisions/002-llm-provider.md)) |
 
 In Vercel sind die vier Variablen aus [`.env.example`](.env.example) gesetzt, nur für Production:
 

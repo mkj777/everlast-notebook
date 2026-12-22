@@ -26,8 +26,12 @@ export function DocumentHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2 py-2 pr-16 pl-4 tablet:pl-6">
-      <FileIcon format={format} className="w-6 shrink-0" />
+    <div className="flex items-center gap-1 py-2 pr-16 pl-4 tablet:pl-6 desktop:gap-2">
+      {/* Neben den Pfeilen ist es schmal. Name und Seite sind dann wichtiger als das Icon. */}
+      <FileIcon
+        format={format}
+        className={`mr-1 w-6 shrink-0 desktop:mr-0 ${passages.length > 1 ? "max-desktop:hidden" : ""}`}
+      />
       <div className="mr-auto grid min-w-0">
         <h2 className="truncate text-label font-medium">{name}</h2>
         {info && (
@@ -74,7 +78,7 @@ function Steps({
           `${numbers.length} ${numbers.length === 1 ? "Stelle" : "Stellen"}`
         ) : (
           <>
-            <span className="sr-only tablet:not-sr-only">Stelle </span>
+            <span className="sr-only desktop:not-sr-only">Stelle </span>
             {index + 1} von {numbers.length}
           </>
         )}

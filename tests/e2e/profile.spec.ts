@@ -1,6 +1,19 @@
-import { expect } from "@playwright/test";
-import { addReadySource, test, type Page } from "./notebook";
+import { expect, type Locator } from "@playwright/test";
+import { addAnswer, addPdf, realAnswer } from "./document-setup";
+import { test, type Page } from "./notebook";
 import { openProfile } from "./test";
+
+const BDSG = "tests/fixtures/retrieval/bdsg.pdf";
+
+/** Eine Antwort mit zwei Stellen in einem echten PDF: Die Kopfzeile des Dokuments ist damit voll. */
+async function addCitedPdf(userId: string, notebookId: string) {
+  const bdsg = await addPdf(userId, notebookId, BDSG, {
+    name: "Bundesdatenschutzgesetz",
+    pages: 46,
+  });
+  const answer = realAnswer("bdsg-kamera", { bdsg });
+  await addAnswer(userId, notebookId, "Kamera?", answer);
+}
 
 const profile = (page: Page) =>
   page.getByRole("button", { name: "Profil", exact: true });
@@ -32,6 +45,9 @@ test("öffnen und schließen mit Tastatur und Maus, der Fokus kehrt zurück", as
   }
 });
 
+/** Ein Klick käme an: Nichts liegt darüber, auch nicht der Profil-Button. */
+const reachable = (control: Locator) => control.click({ trial: true });
+
 for (const [width, height] of [
   [375, 700],
   [800, 1000],
@@ -42,7 +58,6 @@ for (const [width, height] of [
     user,
     notebookId,
   }) => {
-    await addReadySource(user.id, notebookId);
     await page.setViewportSize({ width, height });
     const place = { x: width - 60, y: 16, width: 44, height: 44 };
 
@@ -74,26 +89,69 @@ for (const [width, height] of [
     await expectFree();
 
     await page.goto(`/notebooks/${notebookId}`);
-    const file = page.getByRole("button", { name: /^Mietvertrag PDF/ });
-    await expect(file).toBeVisible();
+    await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
+    await expectFree();
+
+    await addCitedPdf(user.id, notebookId);
+    await page.reload();
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await reachable(button("Verlauf leeren"));
     await expectFree();
     if (width === 375) {
-      await page.getByRole("tab", { name: "Chat" }).click();
-      await expectFree();
       await page.getByRole("tab", { name: "Dateien" }).click();
+      await expectFree();
+      await page.getByRole("tab", { name: "Chat" }).click();
     }
-    await file.click();
-    const close = page.getByRole("button", { name: "Dokument schließen" });
-    await expect(close).toBeVisible();
+    await page.getByRole("button", { name: "Zitat 1" }).first().click();
+    const close = button(
+      width === 375 ? "Zurück zum Chat" : "Dokument schließen",
+    );
+    for (const control of [
+      button("Vorige Stelle"),
+      button("Nächste Stelle"),
+      close,
+    ])
+      await reachable(control);
+    // Neben allen Knöpfen bleibt Platz für die Seite.
+    const info = page.getByText("Seite 7 von 46", { exact: true });
+    expect(
+      await info.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBe(0);
     await expectFree();
+    if (width === 1440) await reachable(button("Verlauf leeren"));
     await close.click();
-    await expect(close).toHaveCount(0);
+    await expect(close).toBeHidden();
 
     await page.goto("/notebooks/gibt-es-nicht");
     await expect(page.getByText("Dieses Notebook gibt es nicht")).toBeVisible();
     await expectFree();
   });
 }
+
+test("Escape schließt erst das Profil, das Dokument bleibt offen", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addCitedPdf(user.id, notebookId);
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.getByRole("button", { name: "Zitat 1" }).first().click();
+  const viewer = page.getByRole("region", { name: "Dokument", exact: true });
+  await expect(viewer).toBeVisible();
+
+  await openProfile(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(profile(page)).toBeFocused();
+  await expect(viewer).toBeVisible();
+
+  await viewer.focus();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+});
 
 test("im Notebook abmelden: ein Doppelklick schickt es einmal, „Zurück“ zeigt nichts", async ({
   page,

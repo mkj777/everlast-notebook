@@ -166,7 +166,7 @@ export function Workspace({
           <TabArea
             value="chat"
             label="Chat"
-            className={`${PANEL} ${visible("chat")} tablet:flex tablet:pt-[3.75rem]`}
+            className={`${PANEL} ${visible("chat")} tablet:flex`}
           >
             <ChatPanel
               notebookId={notebook.id}

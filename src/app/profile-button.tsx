@@ -16,8 +16,8 @@ import { Popover } from "@/components/popover";
 import { Strands } from "@/components/strands";
 
 /**
- * Steht auf jeder Seite an derselben Stelle. Was oben rechts liegt, hält ihm mit `pr-16` oder
- * `pt-[3.75rem]` den Platz frei, siehe docs/design-system.md.
+ * Steht auf jeder Seite an derselben Stelle. Was oben rechts liegt, hält ihm mit `pr-16` den
+ * Platz frei, siehe docs/design-system.md.
  *
  * Beim Abmelden geht das Formular sofort raus. Die Animation läuft, solange der Server
  * arbeitet, und den Rest spielt die Login-Seite, siehe intro-script.ts. Der Vorhang nimmt die

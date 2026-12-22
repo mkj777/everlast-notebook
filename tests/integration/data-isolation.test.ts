@@ -152,8 +152,12 @@ describe("eigene Daten", () => {
     expect(data.updated_at).not.toBe(ofA.notebooks.updated_at);
   });
 
-  it("verschwinden mit dem Notebook", async () => {
-    await a.client
+  it("verschwinden mit dem Notebook, das nur der Server löscht", async () => {
+    for (const table of ["notebooks", "sources"] as const) {
+      const own = a.client.from(table).delete().eq("id", ofA[table].id);
+      expect((await own).error?.code).toBe(PERMISSION_DENIED);
+    }
+    await admin
       .from("notebooks")
       .delete()
       .eq("id", ofA.notebooks.id)
@@ -163,14 +167,14 @@ describe("eigene Daten", () => {
     }
   });
 
-  it("Dateien lassen sich über eine signierte URL lesen und löschen", async () => {
+  it("Dateien lassen sich über eine signierte URL lesen, aber nicht löschen", async () => {
     const bucket = a.client.storage.from("sources");
     const download = await bucket.createSignedUrl(ofA.path, 60);
     const response = await fetch(download.data?.signedUrl ?? "");
     expect(await response.text()).toContain("Inhalt");
 
-    expect((await bucket.remove([ofA.path])).data).toHaveLength(1);
-    expect(await downloadAsAdmin(ofA.path)).toBeUndefined();
+    expect((await bucket.remove([ofA.path])).data).toEqual([]);
+    expect(await downloadAsAdmin(ofA.path)).toContain("Inhalt");
   });
 });
 
@@ -207,12 +211,7 @@ describe("Nutzer B und die Tabellen von A", () => {
   });
 
   it.each(TABLES)("%s: löscht nichts", async (table) => {
-    const { data, error } = await b.client
-      .from(table)
-      .delete()
-      .eq("id", ofA[table].id)
-      .select();
-    expect({ data, error }).toEqual({ data: [], error: null });
+    await b.client.from(table).delete().eq("id", ofA[table].id);
     expect(await readAsAdmin(table, ofA[table].id)).toEqual([ofA[table]]);
   });
 
@@ -437,25 +436,40 @@ describe("Bucket sources", () => {
     }
   });
 
-  it("lässt eine Datei nach Beginn der Prüfung nicht austauschen", async () => {
-    const bucket = a.client.storage.from("sources");
+  // Die signierte URL gilt zwei Stunden. Nützen darf sie nur, solange die Quelle auf ihre Datei wartet.
+  it.each([
+    ["während der Prüfung", { status: "processing" }],
+    [
+      "wenn sie bereit ist",
+      { status: "ready", page_count: 1, file_search_document: "documents/x" },
+    ],
+    ["nach einem Fehler", { status: "failed", error_code: "not_pdf" }],
+    ["nach dem Löschen", null],
+  ])("nimmt %s keine Datei mehr an", async (_case, values) => {
     const { id, storage_path } = await createSource(a, ofA.notebooks.id);
     const upload = await signUpload(storage_path);
     expect((await upload(pdf())).error).toBeNull();
 
-    for (const values of [
-      { status: "processing" },
-      { status: "ready", page_count: 1, file_search_document: "documents/x" },
-    ]) {
-      await admin.from("sources").update(values).eq("id", id).throwOnError();
-      expect((await bucket.remove([storage_path])).data).toEqual([]);
-      const replaced = await upload(pdf("ausgetauscht"), { upsert: true });
-      expect(replaced.error).not.toBeNull();
-      expect(await downloadAsAdmin(storage_path)).toContain("Inhalt");
-    }
+    const row = admin.from("sources");
+    await (values ? row.update(values) : row.delete())
+      .eq("id", id)
+      .throwOnError();
+    const overwrite = await upload(pdf("Tausch"), { upsert: true });
+    expect(overwrite.error).not.toBeNull();
+    expect(await downloadAsAdmin(storage_path)).toContain("Inhalt");
 
-    await a.client.from("sources").delete().eq("id", id).throwOnError();
-    expect((await bucket.remove([storage_path])).data).toHaveLength(1);
+    // Auch wenn der Platz wieder frei ist.
+    await admin.storage.from("sources").remove([storage_path]);
+    expect((await upload(pdf("Tausch"))).error).not.toBeNull();
+    expect(await downloadAsAdmin(storage_path)).toBeUndefined();
+  });
+
+  it("nimmt keine Datei an, die größer ist als angekündigt", async () => {
+    const { storage_path } = await createSource(a, ofA.notebooks.id);
+    const upload = await signUpload(storage_path);
+    expect((await upload(pdf("Inhalt!"))).error).not.toBeNull();
+    expect(await downloadAsAdmin(storage_path)).toBeUndefined();
+    expect((await upload(pdf("Inhalt"))).error).toBeNull();
   });
 
   it("nimmt nur PDFs an", async () => {

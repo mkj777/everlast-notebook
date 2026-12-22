@@ -2,6 +2,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import {
   getDocument,
   OPS,
+  type PDFDocumentProxy,
   type PDFPageProxy,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
 import * as pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
@@ -10,35 +11,22 @@ import * as pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
  * Läuft in einem eigenen Thread, den `WorkerPdfReader` jederzeit beenden kann. Importiert nichts aus dem
  * Projekt, denn in Tests lädt Node die Datei direkt.
  */
-const { data, maxPages, maxCharacters } = workerData as {
+const { data, maxPages, maxChars } = workerData as {
   data: Uint8Array;
   maxPages: number;
-  maxCharacters: number;
+  maxChars: number;
 };
 
 /** Ein Scan trägt oft einen kurzen Stempel oder eine Seitenzahl als Text. Das reicht nicht für Zitate. */
 const MIN_LETTERS = 50;
 
+/** So viel Text auf einer einzigen Seite hat kein Dokument. Der Browser müsste ihn beim Ansehen ganz durchsuchen. */
+const MAX_CHARS_PER_PAGE = 100_000;
+
 // Sonst lädt pdf.js seinen Worker zur Laufzeit nach und findet ihn im gebauten Server nicht.
 // Der Schalter aus `patches/` lässt pdf.js nur die Text-Operatoren sammeln. Mit allen Pfaden reißen Karten
 // und Pläne die Grenzen für Zeit und Speicher.
 Object.assign(globalThis, { pdfjsWorker, pdfjsTextOperatorsOnly: true });
-
-/**
- * Zählt alle Zeichen, die die Seite zeichnet, auch neben dem sichtbaren Bereich. `getTextContent` lässt die
- * weg, Google indexiert sie aber.
- */
-async function countCharacters(page: PDFPageProxy) {
-  const { fnArray, argsArray } = await page.getOperatorList();
-  let characters = 0;
-  fnArray.forEach((operator, index) => {
-    if (operator !== OPS.showText) return;
-    // Zahlen dazwischen sind Abstände.
-    for (const glyph of argsArray[index][0] as ({ unicode: string } | number)[])
-      if (typeof glyph === "object") characters += glyph.unicode.length;
-  });
-  return characters;
-}
 
 async function read() {
   const pdf = await getDocument({
@@ -46,8 +34,8 @@ async function read() {
     verbosity: 0,
     disableFontFace: true,
     useSystemFonts: false,
-    // Für den Text braucht es keine Bilder. Sie zu entpacken kostet nur Zeit und Speicher.
-    maxImageSize: 1,
+    // Zum Zählen des Textes braucht es keine Bilder.
+    maxImageSize: 0,
     // Ohne diese Tabellen liefern viele japanische, chinesische und koreanische PDFs keinen Text.
     // Ein Pfad ab dem Projekt, den `next.config.ts` mit ins Server-Bundle nimmt.
     cMapUrl: `${process.cwd()}/node_modules/pdfjs-dist/cmaps/`,
@@ -56,23 +44,53 @@ async function read() {
   const pageCount = pdf.numPages;
   if (pageCount > maxPages) return { pageCount, hasText: false };
 
+  // Eine Seite mit Text genügt, gelesen werden trotzdem alle: Auf jeder kann eine Bombe stecken, und nach
+  // dieser Prüfung öffnen Google und der Browser die Datei.
   let hasText = false;
-  let characters = 0;
+  let chars = 0;
+  let broken: unknown;
   for (let number = 1; number <= pageCount; number++) {
-    const page = await pdf.getPage(number);
-    characters += await countCharacters(page);
-    if (characters > maxCharacters) return { error: "too_complex" };
-    // Eine Seite mit Text genügt.
-    if (!hasText) {
-      const { items } = await page.getTextContent();
-      const text = items
-        .map((item) => ("str" in item ? item.str : ""))
-        .join("");
-      hasText = text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
-    }
-    page.cleanup();
+    const { text, drawn } = await readPage(pdf, number).catch(
+      (error: unknown) => {
+        broken ??= error;
+        return { text: "", drawn: 0 };
+      },
+    );
+    chars += drawn;
+    if (drawn > MAX_CHARS_PER_PAGE || chars > maxChars)
+      return { error: "too_complex" };
+    hasText ||= text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
   }
+  // Eine kaputte Seite stört nicht, solange andere lesbar sind.
+  if (!hasText && broken) throw broken;
   return { pageCount, hasText };
+}
+
+async function readPage(pdf: PDFDocumentProxy, number: number) {
+  const page = await pdf.getPage(number);
+  const { items } = await page.getTextContent();
+  const drawn = await countDrawn(page);
+  page.cleanup();
+  return {
+    text: items.map((item) => ("str" in item ? item.str : "")).join(""),
+    drawn,
+  };
+}
+
+/**
+ * Zählt alle Zeichen, die die Seite zeichnet. `getTextContent` lässt Text neben dem sichtbaren Bereich weg,
+ * Google indexiert und berechnet ihn aber.
+ */
+async function countDrawn(page: PDFPageProxy) {
+  const { fnArray, argsArray } = await page.getOperatorList();
+  let drawn = 0;
+  fnArray.forEach((operator, index) => {
+    if (operator !== OPS.showText) return;
+    // Zahlen dazwischen sind Abstände.
+    for (const glyph of argsArray[index][0] as ({ unicode: string } | number)[])
+      if (typeof glyph === "object") drawn += glyph.unicode.length;
+  });
+  return drawn;
 }
 
 parentPort?.postMessage(

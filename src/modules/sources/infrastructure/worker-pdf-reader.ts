@@ -2,6 +2,7 @@ import { Worker } from "node:worker_threads";
 import type { PdfReader } from "../application/ports";
 
 type Result = Awaited<ReturnType<PdfReader["read"]>>;
+type ReadLimits = Parameters<PdfReader["read"]>[1];
 
 /** Die Testdateien mit 30 bis 46 Seiten brauchen unter 1 s und 40 MB. */
 const DEFAULT_LIMITS = { timeMs: 20_000, memoryMb: 512 };
@@ -32,21 +33,15 @@ async function whenFree<T>(task: () => Promise<T>): Promise<T> {
 export class WorkerPdfReader implements PdfReader {
   constructor(private readonly limits = DEFAULT_LIMITS) {}
 
-  read(
-    pdf: Blob,
-    limits: { maxPages: number; maxCharacters: number },
-  ): Promise<Result> {
+  read(pdf: Blob, limits: ReadLimits): Promise<Result> {
     return whenFree(() => this.readInWorker(pdf, limits));
   }
 
-  private async readInWorker(
-    pdf: Blob,
-    { maxPages, maxCharacters }: { maxPages: number; maxCharacters: number },
-  ): Promise<Result> {
+  private async readInWorker(pdf: Blob, limits: ReadLimits): Promise<Result> {
     const { timeMs, memoryMb } = this.limits;
     const data = new Uint8Array(await pdf.arrayBuffer());
     const worker = new Worker(new URL("./pdf-worker.ts", import.meta.url), {
-      workerData: { data, maxPages, maxCharacters },
+      workerData: { data, ...limits },
       transferList: [data.buffer],
       // Gilt nur für Objekte. Entpackte Daten liegen außerhalb, die misst `watch`.
       resourceLimits: { maxOldGenerationSizeMb: memoryMb },

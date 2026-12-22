@@ -407,6 +407,74 @@ test("Skripte, Links und Formulare in einem PDF tun nichts", async ({
   expect(alarms).toEqual([]);
 });
 
+test("ein riesiges Bild lässt der Viewer weg, der Text bleibt lesbar", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addPdf(user.id, notebookId, fixture("bildbombe.pdf"), {
+    name: "bildbombe",
+    pages: 1,
+  });
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.getByRole("button", { name: /^bildbombe PDF/ }).click();
+  await expect(pageOf(page, 1)).toContainText("Dieses PDF hat eine Textebene");
+  const canvas = pageOf(page, 1).locator("canvas");
+  await expect(canvas).toBeVisible();
+  // Dort läge das schwarze Bild.
+  const pixel = await canvas.evaluate((element: HTMLCanvasElement) => [
+    ...element
+      .getContext("2d")!
+      .getImageData(element.width / 2, element.height * 0.75, 1, 1).data,
+  ]);
+  expect(pixel).toEqual([255, 255, 255, 255]);
+});
+
+test("ein Bild mit riesiger Maske zeichnet der Viewer", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addPdf(user.id, notebookId, fixture("maskenbombe.pdf"), {
+    name: "maskenbombe",
+    pages: 1,
+  });
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.getByRole("button", { name: /^maskenbombe PDF/ }).click();
+  await expect(pageOf(page, 1)).toContainText("Dieses PDF hat eine Textebene");
+  const canvas = pageOf(page, 1).locator("canvas");
+  // Das schwarze Bild, durch die Maske ganz deckend.
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => [
+        ...element
+          .getContext("2d")!
+          .getImageData(element.width / 2, element.height * 0.75, 1, 1).data,
+      ]),
+    )
+    .toEqual([0, 0, 0, 255]);
+});
+
+test("Schließen beendet auch eine Datei, die sich nicht zeichnen lässt", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addPdf(user.id, notebookId, fixture("verschachtelt.pdf"), {
+    name: "verschachtelt",
+    pages: 1,
+  });
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.getByRole("button", { name: /^verschachtelt PDF/ }).click();
+  await expect(pageOf(page, 1)).toBeAttached();
+  // Lange genug, dass pdf.js mitten in der Arbeit steckt.
+  await page.waitForTimeout(500);
+  expect(page.workers()).toHaveLength(1);
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toBeHidden();
+  await expect.poll(() => page.workers().length).toBe(0);
+});
+
 test("schnell hin und her: Zu sehen ist nur die zuletzt gewählte Stelle", async ({
   page,
   user,

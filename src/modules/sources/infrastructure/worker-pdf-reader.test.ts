@@ -17,6 +17,8 @@ it.each([
   ["scan.pdf", { error: "no_text" }],
   ["301-seiten.pdf", { error: "too_many_pages" }],
   ["speicherbombe.pdf", { error: "too_complex" }],
+  ["spaete-bombe.pdf", { error: "too_complex" }],
+  ["textflut.pdf", { error: "too_complex" }],
 ])("%s ergibt %o", { timeout: 20_000 }, async (name, expected) => {
   await expect(checkPdf(await upload(name), reader)).resolves.toEqual(expected);
 });
@@ -46,54 +48,37 @@ it(
   },
 );
 
-it("eine Seite mit sehr viel Text ist zu viel, auch in einer kleinen Datei", async () => {
-  const line = "(Dieser Satz steht sehr oft auf derselben Seite.) Tj\n";
-  const content = deflateSync(
-    `BT /F 1 Tf 5 5 Td\n${line.repeat(65_000)}ET`,
-  ).toString("latin1");
-  const pdf = new Blob([
-    Buffer.from(
-      `%PDF-1.7
-1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj
-2 0 obj\n<</Type/Pages/Count 1/Kids[3 0 R]>>\nendobj
-3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>\nendobj
-4 0 obj\n<</Filter/FlateDecode/Length ${content.length}>>\nstream\n${content}\nendstream\nendobj
-5 0 obj\n<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>\nendobj
-trailer\n<</Root 1 0 R>>\n%%EOF`,
-      "latin1",
-    ),
-  ]);
-  expect(pdf.size).toBeLessThan(20_000);
-  await expect(checkPdf(pdf, reader)).resolves.toEqual({
-    error: "too_complex",
-  });
-  // Es liegt am Text, nicht an Zeit oder Speicher.
-  const patient = { ...PDF_LIMITS, maxCharacters: Infinity };
-  await expect(checkPdf(pdf, reader, patient)).resolves.toEqual({
-    pageCount: 1,
-  });
+/** Eine Seite mit diesem Inhalt, gepackt wie in echten Dateien. */
+function pageWith(content: string) {
+  const packed = deflateSync(content).toString("latin1");
+  const objects = [
+    "<</Type/Catalog/Pages 2 0 R>>",
+    "<</Type/Pages/Count 1/Kids[3 0 R]>>",
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",
+    `<</Filter/FlateDecode/Length ${packed.length}>>\nstream\n${packed}\nendstream`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+  ];
+  const body = objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join("");
+  const file = `%PDF-1.7\n${body}trailer\n<</Root 1 0 R>>\n%%EOF`;
+  return new Blob([Buffer.from(file, "latin1")]);
+}
+
+it("zählt auch Text neben der Seite, denn Google berechnet ihn", async () => {
+  // Alles in einer Zeile: Schon nach dem zweiten Satz ist der Rand der Seite erreicht.
+  const line = "(Dieser Satz steht sehr oft neben der Seite.) Tj\n";
+  const read = (lines: number) =>
+    checkPdf(pageWith(`BT /F 12 Tf 5 5 Td\n${line.repeat(lines)}ET`), reader);
+  await expect(read(2_000)).resolves.toEqual({ pageCount: 1 });
+  await expect(read(3_000)).resolves.toEqual({ error: "too_complex" });
 });
 
 it(
   "viel Vektorgrafik mit wenig Text ist nicht zu viel",
   { timeout: 20_000 },
   async () => {
-    const content = deflateSync(
-      `BT /F 12 Tf 20 800 Td (${"Ein Plan mit sehr vielen Linien und wenig Text. ".repeat(2)}) Tj ET
-${"0 0 m 500 700 l S\n".repeat(1_000_000)}`,
-    ).toString("latin1");
-    const pdf = new Blob([
-      Buffer.from(
-        `%PDF-1.7
-1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj
-2 0 obj\n<</Type/Pages/Count 1/Kids[3 0 R]>>\nendobj
-3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>\nendobj
-4 0 obj\n<</Filter/FlateDecode/Length ${content.length}>>\nstream\n${content}\nendstream\nendobj
-5 0 obj\n<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>\nendobj
-trailer\n<</Root 1 0 R>>\n%%EOF`,
-        "latin1",
-      ),
-    ]);
+    const text = "Ein Plan mit sehr vielen Linien und wenig Text. ".repeat(2);
+    const lines = "0 0 m 500 700 l S\n".repeat(1_000_000);
+    const pdf = pageWith(`BT /F 12 Tf 20 800 Td (${text}) Tj ET\n${lines}`);
     await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount: 1 });
   },
 );
@@ -113,6 +98,27 @@ it.each([
 ])("ein echtes PDF: %s", async (name, pageCount) => {
   const pdf = await openAsBlob(`tests/fixtures/retrieval/${name}`);
   await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount });
+});
+
+it("zählt den Text aller Seiten zusammen", async () => {
+  const pdf = await upload("301-seiten.pdf");
+  const read = (maxChars: number) =>
+    reader.read(pdf, { ...PDF_LIMITS, maxPages: 301, maxChars });
+  await expect(read(20_000)).resolves.toEqual({ error: "too_complex" });
+  await expect(read(30_000)).resolves.toEqual({
+    pageCount: 301,
+    hasText: true,
+  });
+});
+
+it("eine kaputte Seite macht die übrigen nicht unlesbar", async () => {
+  const good = await (await upload("spaete-bombe.pdf")).text();
+  // Seite 2 verweist jetzt auf einen Inhalt, den es nicht gibt.
+  const pdf = new Blob([good.replace("/Contents 6 0 R", "/Contents (x) R")]);
+  await expect(reader.read(pdf, PDF_LIMITS)).resolves.toEqual({
+    pageCount: 2,
+    hasText: true,
+  });
 });
 
 it("bricht nach Ablauf der Zeit ab", async () => {

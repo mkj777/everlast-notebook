@@ -61,6 +61,7 @@ pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx --dry-run
 Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht nennt die Funde mit Schwere und Status, und auch, was in Ordnung war:
 
 - [Audit 1: Login, Sessions und Zugriffsschutz](docs/security/audit-01-auth.md)
+- [Audit 2: Uploads, Storage und PDF-Verarbeitung](docs/security/audit-02-uploads.md)
 - [Audit 3: KI-Pfad, Abhängigkeiten und Deployment](docs/security/audit-03-ai-and-deployment.md)
 
 ## Prüfen

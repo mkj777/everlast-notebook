@@ -106,6 +106,20 @@ function encryption(id: Buffer) {
 
 const good = pdf(document(text(LINE)));
 
+/** Zwei Seiten: die erste harmlos, auf der zweiten steht `second`. */
+function secondPage(second: Buffer) {
+  const page = (content: number) =>
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${content} 0 R/Resources<</Font<</F ${FONT}>>>>>>`;
+  return pdf([
+    "<</Type/Catalog/Pages 2 0 R>>",
+    "<</Type/Pages/Count 2/Kids[3 0 R 4 0 R]>>",
+    page(5),
+    page(6),
+    text(LINE),
+    second,
+  ]);
+}
+
 /** 1 GB Leerzeichen, zweimal gepackt. */
 const bomb = deflateSync(
   deflateSync(Buffer.alloc(2 ** 30, " "), { level: 9 }),
@@ -146,6 +160,83 @@ const files: Record<string, Buffer> = {
   "301-seiten.pdf": pdf(document(text(LINE), { pages: 301 })),
   "speicherbombe.pdf": pdf(
     document(stream("/Filter[/FlateDecode/FlateDecode]", bomb)),
+  ),
+  "spaete-bombe.pdf": secondPage(
+    stream("/Filter[/FlateDecode/FlateDecode]", bomb),
+  ),
+  // Acht Ebenen, jede zeichnet die nächste zehnmal: 100 Millionen Rechtecke. Text ist keiner darin, deshalb
+  // merkt die Prüfung auf dem Server davon nichts.
+  "verschachtelt.pdf": pdf(
+    document(
+      stream("", Buffer.from(`BT /F 12 Tf 72 760 Td (${LINE}) Tj ET /N Do`)),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</N 5 0 R>>`,
+        extra: Array.from({ length: 9 }, (_, level) =>
+          stream(
+            `/Type/XObject/Subtype/Form/BBox[0 0 600 900]/Resources<</XObject<</N ${level + 6} 0 R>>>>`,
+            Buffer.from(level < 8 ? "/N Do ".repeat(10) : "0 0 5 5 re f"),
+          ),
+        ),
+      },
+    ),
+  ),
+  // Ein schwarzes Bild mit 10.000 mal 8.000 Pixeln über der halben Seite. Im Browser sind das 320 MB.
+  "bildbombe.pdf": pdf(
+    document(
+      stream(
+        "",
+        Buffer.from(
+          `BT /F 12 Tf 72 760 Td (${LINE}) Tj ET q 595 0 0 420 0 0 cm /I Do Q`,
+        ),
+      ),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</I 5 0 R>>`,
+        extra: [
+          stream(
+            "/Type/XObject/Subtype/Image/Width 10000/Height 8000/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode",
+            deflateSync(Buffer.alloc((10_000 / 8) * 8_000), { level: 9 }),
+          ),
+        ],
+      },
+    ),
+  ),
+  // Ein Bild von einem Pixel mit einer Maske von 10.000 mal 10.000. Nur die Maske ist zu groß.
+  "maskenbombe.pdf": pdf(
+    document(
+      stream(
+        "",
+        Buffer.from(
+          `BT /F 12 Tf 72 760 Td (${LINE}) Tj ET q 595 0 0 420 0 0 cm /I Do Q`,
+        ),
+      ),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</I 5 0 R>>`,
+        extra: [
+          stream(
+            "/Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceGray/BitsPerComponent 8/SMask 6 0 R",
+            Buffer.from([0x00]),
+          ),
+          stream(
+            "/Type/XObject/Subtype/Image/Width 10000/Height 10000/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode",
+            deflateSync(Buffer.alloc((10_000 / 8) * 10_000, 0xff), {
+              level: 9,
+            }),
+          ),
+        ],
+      },
+    ),
+  ),
+  // 2.000 Zeilen übereinander, zusammen rund 150.000 Zeichen.
+  "textflut.pdf": secondPage(
+    stream(
+      "/Filter/FlateDecode",
+      deflateSync(
+        `BT /F 12 Tf ${`1 0 0 1 72 760 Tm (${LINE}) Tj `.repeat(2_000)}ET`,
+        {
+          level: 9,
+        },
+      ),
+    ),
   ),
 };
 

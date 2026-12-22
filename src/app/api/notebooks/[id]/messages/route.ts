@@ -7,6 +7,7 @@ import {
   answerQuestion,
   startQuestion,
 } from "@/modules/conversation/application/ask-question";
+import { clearConversation } from "@/modules/conversation/application/clear-conversation";
 
 /** `SECONDS_PER_ANSWER` in der Fachschicht rechnet damit. */
 export const maxDuration = 60;
@@ -57,4 +58,14 @@ export async function POST(request: Request, context: Context) {
   // Geht der Browser zu, läuft die Antwort trotzdem zu Ende und steht beim nächsten Öffnen im Verlauf.
   after(() => answered);
   return Response.json(await answered, { status: 201 });
+}
+
+/** Leert den Verlauf. War er schon leer, ist das kein Fehler. */
+export async function DELETE(_request: Request, context: Context) {
+  await requireUser();
+  const notebookId = await readId(context);
+  return notebookId &&
+    (await clearConversation(notebookId, await getConversationDeps()))
+    ? new Response(null, { status: 204 })
+    : notFound();
 }

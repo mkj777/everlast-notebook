@@ -58,6 +58,9 @@ const ask = (user = me, limits = records(), notebookId = user.notebookId) =>
 const conversation = (user = me) =>
   new SupabaseOwnConversation(user.client).list(me.notebookId);
 
+const clear = (user = me) =>
+  new SupabaseOwnConversation(user.client).clear(me.notebookId);
+
 async function started(...args: Parameters<typeof ask>) {
   const result = await ask(...args);
   if (typeof result === "string") throw new Error(result);
@@ -82,15 +85,11 @@ describe("Fragen annehmen", () => {
     expect(data).toEqual([]);
   });
 
-  it("begrenzt pro Nutzer, auch wenn er den Verlauf löscht", async () => {
+  it("begrenzt pro Nutzer, auch wenn er den Verlauf leert", async () => {
     const limits = records(2);
     for (let i = 0; i < 2; i++) {
       await started(me, limits);
-      await me.client
-        .from("messages")
-        .delete()
-        .eq("notebook_id", me.notebookId)
-        .throwOnError();
+      await clear();
     }
     expect(await ask(me, limits)).toBe("user_limit");
     expect(await conversation()).toEqual([]);
@@ -154,6 +153,8 @@ describe("Antworten speichern", () => {
     const shown = await conversation();
     expect(shown).toHaveLength(1001);
     expect(shown.at(-1)?.question).toBe("Frage 1000");
+    await clear();
+    expect(await conversation()).toEqual([]);
   });
 
   it("nach einem Fehler lässt sich dieselbe Frage wiederholen, nach einer Antwort nicht", async () => {
@@ -193,6 +194,20 @@ describe("Antworten speichern", () => {
       .eq("answer_to", theirs.id)
       .throwOnError();
     expect(data).toEqual([{ kind: "error" }]);
+  });
+
+  it("wer den Verlauf während der Antwort leert, sieht sie nicht wieder und kann gleich neu fragen", async () => {
+    const question = await started();
+    await clear();
+    const next = await started();
+    await records().finish(question, answer);
+    expect(await conversation()).toMatchObject([{ id: next.id, answer: null }]);
+  });
+
+  it("einen fremden Verlauf leert niemand", async () => {
+    await records().finish(await started(), answer);
+    await clear(other);
+    expect(await conversation()).toMatchObject([{ answer }]);
   });
 
   it("ist das Notebook inzwischen gelöscht, geht die Antwort still verloren", async () => {

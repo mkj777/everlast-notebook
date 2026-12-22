@@ -176,6 +176,7 @@ Oben rechts auf jeder Seite nach dem Login sitzt ein Button mit dem Icon `UserRo
 - **Belege** unter der Antwort, einer pro Stelle: Ziffer, Auszug in einer Zeile, darunter Datei und Seite. Der Auszug ist der Satz, der die Aussage stützt. Eine Seite gibt es nur beim PDF.
 - **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Rechts steht, wie viele Dateien bereit sind, bei einer zu langen Frage die Zahl der Zeichen. Solange eine Antwort läuft, kann man schreiben, aber nicht senden.
 - **Leer:** Das Zeichen in `quiet` und „Was möchtest du wissen?“.
+- **Verlauf leeren:** Papierkorb oben rechts im Chat, sobald es etwas zu leeren gibt. Vorher fragt die App nach. Geht auch, während eine Antwort läuft: Sie verfällt, und man kann gleich neu fragen.
 - **Scrollen:** Eine neue Frage und ihre Antwort rücken ins Bild. Ist die Antwort länger als der Bereich, beginnt er oben mit der Frage.
 
 ## Zitate

@@ -2,11 +2,13 @@ import type { NotebookStores } from "@/modules/retrieval/application/notebook-in
 import { listSources } from "@/modules/sources/application/list-sources";
 import type { OwnSources } from "@/modules/sources/application/ports";
 import { citeAnswer } from "../domain/citations";
+import { contextOf } from "../domain/context";
 import type { Answer, Exchange } from "../domain/exchange";
 import { parseQuestion } from "../domain/question";
 import {
   AnswerModelError,
   type AnswerModel,
+  type OwnConversation,
   type QuestionInput,
   type QuestionRecords,
   type QuestionRefusal,
@@ -46,6 +48,7 @@ export async function answerQuestion(
     stores: NotebookStores;
     model: AnswerModel;
     records: QuestionRecords;
+    own: OwnConversation;
   },
 ): Promise<Exchange> {
   const answer = await findAnswer(question, deps).catch(
@@ -67,22 +70,31 @@ export async function answerQuestion(
 }
 
 async function findAnswer(
-  { notebookId, question }: StartedQuestion,
+  { id, notebookId, question }: StartedQuestion,
   {
     sources,
     stores,
     model,
-  }: { sources: OwnSources; stores: NotebookStores; model: AnswerModel },
+    own,
+  }: {
+    sources: OwnSources;
+    stores: NotebookStores;
+    model: AnswerModel;
+    own: OwnConversation;
+  },
 ): Promise<Answer> {
-  const [store, searched] = await Promise.all([
+  const [store, searched, exchanges] = await Promise.all([
     stores.find(notebookId),
     readySources(notebookId, sources),
+    own.list(notebookId),
   ]);
   if (!store || searched.size === 0) return { kind: "no_match" };
+  // Eine wiederholte Frage kennt nur, was vor ihr stand.
+  const earlier = exchanges.filter((exchange) => exchange.id < id);
   const found = await model.answer({
     store,
     sourceIds: [...searched],
-    turns: [{ role: "user", text: question }],
+    turns: [...contextOf(earlier, searched), { role: "user", text: question }],
   });
   if (!found) return { kind: "no_match" };
   // Noch einmal gelesen: Der Nutzer kann inzwischen eine Datei entfernt haben.

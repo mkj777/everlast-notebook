@@ -178,7 +178,7 @@ Tokens der lokalen Agenten nach Modell:
 - **Arbeitszeit** ist die Zeit zwischen zwei Einträgen einer Session, solange höchstens zehn Minuten dazwischenliegen. Das ist die Zeit der Agenten. Meine eigene ist nicht gemessen.
 - **Eingabe:** Agenten schicken bei jedem Schritt den ganzen Verlauf mit. Fast alles davon kommt aus dem Cache, deshalb ist die Spalte „Eingabe“ so klein.
 - **Kosten** sind ein Rechenwert: Tokens mal [Listenpreis der API](https://platform.claude.com/docs/en/about-claude/pricing) vom 22.12.2026. Sie sind keine Rechnung.
-- **„Behoben“** ist, was der Fixer selbst so meldet. Zwei PRs, die nur den Review-Workflow testeten, zählen bei den Reviews nicht mit, wohl aber bei den Kosten.
+- **„Behoben“** ist, was der Fixer selbst so meldet. Konnte er einen Teil nicht pushen, zählen alle Funde dieses Reviews als offen. Zwei PRs, die nur den Review-Workflow testeten, zählen bei den Reviews nicht mit, wohl aber bei den Kosten.
 - **Es fehlen:** Gespräche in anderen Ordnern, etwa zur Planung, kleine Anfragen von Claude Code, die nicht im Transkript stehen, und Sessions in der Cloud, falls es welche gab. Die Tokens der Reviews stehen nicht im Log, nur ihre Kosten.
 
 ```bash

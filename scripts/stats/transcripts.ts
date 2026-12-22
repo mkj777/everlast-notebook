@@ -189,17 +189,33 @@ export async function readUsage(repo: string): Promise<Usage> {
         ),
     ),
   );
-  const usage = new Usage();
+  // Ein kopierter Eintrag zählt für die Datei, die zuerst gelesen wird. Die Namen sind zufällig. Deshalb kommt
+  // zuerst, was früher endet: Das Original endet vor der Fortsetzung, die es kopiert hat. Subagenten folgen
+  // nach allen Sessions.
+  const order = [];
   for (const file of [...files].sort()) {
     const subagent = /[\\/]subagents[\\/]/.test(file) ? file : undefined;
-    for await (const line of createInterface({
-      input: createReadStream(file),
-    })) {
-      const entry = parse(line);
-      if (entry) usage.add(entry, subagent);
-    }
+    let end = 0;
+    for await (const { timestamp } of entries(file))
+      if (timestamp) end = Math.max(end, Date.parse(timestamp));
+    order.push({ file, subagent, end });
   }
+  order.sort(
+    (a, b) => Number(!!a.subagent) - Number(!!b.subagent) || a.end - b.end,
+  );
+  const usage = new Usage();
+  for (const { file, subagent } of order)
+    for await (const entry of entries(file)) usage.add(entry, subagent);
   return usage;
+}
+
+async function* entries(file: string) {
+  for await (const line of createInterface({
+    input: createReadStream(file),
+  })) {
+    const entry = parse(line);
+    if (entry) yield entry;
+  }
 }
 
 /** Die letzte Zeile kann halb geschrieben sein, solange eine Session läuft. */

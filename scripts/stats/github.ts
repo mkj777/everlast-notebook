@@ -19,11 +19,15 @@ export type Review = { findings: Finding[]; fixer: string | undefined };
 
 /**
  * Welche Funde nach dem Fixer offen sind. Seine Meldung nennt sie unter „Still open“ mit Datei und Zeile oder
- * als „Fund 1“. Hat er nichts gepusht, sind alle offen.
+ * als „Fund 1“. Hat er nichts gepusht, sind alle offen. Ebenso, wenn er nur einen Teil nicht pushen konnte:
+ * Dann nennt die Meldung nur die betroffenen Dateien, und welche Funde dahinterstehen, lässt sich nicht sagen.
  */
 export function openFindings({ findings, fixer }: Review): Finding[] {
   if (!fixer?.startsWith("The fixer pushed")) return findings;
   const open = fixer.split("Still open:")[1] ?? "";
+  // Diese Zeile schreibt `fixer-report.sh`, sobald eine Änderung oder ein Pfad nicht gepusht wurde.
+  if (open.includes("the findings behind every change that was not pushed"))
+    return findings;
   return findings.filter(({ path, line }, index) => {
     const place = `${path.split("/").at(-1)}:${line}`;
     // Nach der Zahl darf keine Ziffer folgen: Zeile 3 ist nicht Zeile 30.

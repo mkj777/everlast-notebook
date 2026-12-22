@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { openFindings, readCosts } from "../../scripts/stats/github";
 import { byModel, insert, modelName } from "../../scripts/stats/report";
 import {
@@ -6,6 +9,7 @@ import {
   folderName,
   overlap,
   PAUSE_MS,
+  readUsage,
   Usage,
   withoutPauses,
   type Entry,
@@ -66,6 +70,38 @@ describe("Transkripte", () => {
     expect(usage.sessions.size).toBe(2);
     expect(overlap(usage.busy)).toMatchObject({ total: 5 * 60_000, peak: 1 });
   });
+
+  it.each([
+    ["a", "b"],
+    ["b", "a"],
+  ])(
+    "das Original bleibt eine Session, in Datei %s neben der Fortsetzung in %s",
+    async (original, continuation) => {
+      const home = mkdtempSync(join(tmpdir(), "stats-"));
+      const folder = join(home, ".claude", "projects", folderName("/repo"));
+      mkdirSync(folder, { recursive: true });
+      const write = (name: string, entries: Entry[]) =>
+        writeFileSync(
+          join(folder, `${name}.jsonl`),
+          entries.map((entry) => JSON.stringify(entry)).join("\n"),
+        );
+      write(original, [answer("a", "msg_1", "s1", 0)]);
+      write(continuation, [
+        answer("a", "msg_1", "s2", 0),
+        answer("b", "msg_2", "s2", 5),
+      ]);
+      // `homedir` liest je nach System das eine oder das andere.
+      vi.stubEnv("HOME", home);
+      vi.stubEnv("USERPROFILE", home);
+      try {
+        const usage = await readUsage("/repo");
+        expect(usage.sessions).toEqual(new Set(["s1", "s2"]));
+      } finally {
+        vi.unstubAllEnvs();
+        rmSync(home, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("Meldungen von Claude Code selbst sind keine Anfrage", () => {
     const usage = new Usage();
@@ -175,6 +211,25 @@ describe("Funde", () => {
     expect(
       openFindings({ findings, fixer: `${pushed}- Fund 1 nur zum Teil` }),
     ).toEqual([findings[0]]);
+  });
+
+  it("wurde nur ein Teil nicht gepusht, ist kein Fund sicher behoben", () => {
+    const fixer = [
+      "The fixer pushed abc.",
+      "",
+      "Changed:",
+      "- etwas anderes",
+      "",
+      "Not pushed or only in part, the findings are open:",
+      "- Seite und Workflow (not pushed: .github/workflows/ci.yml, protected path)",
+      "",
+      "Left out, as the fixer may not change these paths:",
+      "- .github/workflows/ci.yml",
+      "",
+      "Still open:",
+      "- the findings behind every change that was not pushed",
+    ].join("\n");
+    expect(openFindings({ findings, fixer })).toEqual(findings);
   });
 
   it("ohne Push oder ohne Meldung ist nichts behoben", () => {

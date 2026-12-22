@@ -10,7 +10,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 - **Problem:** Nach dem Merge von PR #67 ging die neue Version nicht live. Vercel lehnte das Deployment ab, für 24 Stunden.
 - **Ursache:** Der Gratis-Tarif erlaubt 100 Deployments am Tag. Jeder Push jedes Agenten baute eine Preview, und mit mehreren Agenten gleichzeitig war das Limit am Abend erreicht. Die Previews selbst brauchte niemand (siehe „Previews zeigen einen Serverfehler, mit Absicht“).
-- **Lösung:** Nur noch `main` baut bei Vercel. Ob ein Branch baut, prüft die CI, die läuft ohnehin bei jedem Push.
+- **Lösung:** Das Projekt ist in ein vorhandenes Team mit Pro-Tarif umgezogen, samt Domain und Variablen und ohne Ausfall. Damit ging die neue Version zwölf Minuten nach dem Merge live. Dazu baut nur noch `main` bei Vercel. Ob ein Branch baut, prüft die CI, die läuft ohnehin bei jedem Push.
 - **Beleg:** `vercel.json`, [Limits von Vercel](https://vercel.com/docs/limits)
 
 ### Die Grenzen zählten nicht das, was sie begrenzen sollten

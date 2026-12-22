@@ -27,7 +27,7 @@ Alle Design-Tokens und Basis-Komponenten zeigt nach dem Anmelden <http://localho
 
 ## Deployment
 
-Die App läuft unter <https://notebook.maximiliankielholz.de>, Vercel und Supabase in ihren Gratis-Tarifen, Gemini mit Abrechnung.
+Die App läuft unter <https://notebook.maximiliankielholz.de>, Supabase im Gratis-Tarif, Vercel im Pro-Tarif, Gemini mit Abrechnung.
 
 | Was | Wo |
 | --- | --- |

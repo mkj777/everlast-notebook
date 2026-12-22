@@ -155,7 +155,7 @@ Je größer die Fläche, desto größer der Radius.
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
 | `--radius-paper` | `0.25rem` | `rounded-paper` | 4 px. Seite des Dokuments |
-| `--radius-mark` | `0.375rem` | `rounded-mark` | 6 px. Zitatmarke |
+| `--radius-mark` | `0.375rem` | `rounded-mark` | 6 px. Zitatmarke, Eintrag im Menü |
 | `--radius-control` | `0.75rem` | `rounded-control` | 12 px. Button, Kachel, Beleg, Feld, Menü |
 | `--radius-panel` | `1rem` | `rounded-panel` | 16 px. Bereich, Dialog, Sprechblase, Eingabefeld im Chat |
 

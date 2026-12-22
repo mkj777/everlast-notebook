@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Metadata } from "next";
+import { Components } from "./components";
 import { Scene } from "./scene";
 import { Contrasts, TokenGroup } from "./specimens";
 import { States } from "./states";
@@ -19,6 +20,7 @@ export default function TokensPage() {
       <Scene />
       <States />
       <div className="grid grid-cols-1 gap-24 px-6 py-24 tablet:px-8">
+        <Components />
         {groups.map((group) => (
           <TokenGroup
             key={group}

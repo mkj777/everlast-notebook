@@ -1,23 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/dialog";
+import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
+import { showToast } from "@/components/toast";
 import { Chat } from "./chat";
 import { Document } from "./document";
 import { Files } from "./files";
-import { useWorkspace } from "./workspace";
+import { useWorkspace, type SourceFile } from "./workspace";
 
 type Area = "files" | "chat" | "document";
 
 const PANEL = "min-h-0 flex-col overflow-hidden rounded-panel bg-surface";
 
-/**
- * Die App-Ansicht, nur aus Tokens. Ein Muster und keine Komponente: Die Bausteine der App
- * entstehen auf Base UI unter src/components.
- */
+/** Die App-Ansicht, zusammengesetzt aus src/components. Der Rest ist ein Muster, keine Komponente. */
 export function Scene() {
   const workspace = useWorkspace();
   const [area, setArea] = useState<Area>("chat");
   const { file } = workspace;
+
+  // Die Datei bleibt stehen, während der Dialog ausblendet.
+  const [removing, setRemoving] = useState<SourceFile>();
+  const [confirming, setConfirming] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const askToRemove = (target: SourceFile) => {
+    setRemoving(target);
+    setConfirming(true);
+  };
 
   // Handy: ein Bereich. Tablet: Chat und daneben Dateien oder Dokument. Desktop: alles.
   const visible = {
@@ -27,38 +36,38 @@ export function Scene() {
   };
 
   return (
-    <div className="flex h-dvh max-h-[60rem] min-h-[40rem] flex-col gap-2 p-2">
+    <Tabs
+      value={area}
+      onValueChange={setArea}
+      className="flex h-dvh max-h-[60rem] min-h-[40rem] flex-col gap-2 p-2"
+    >
       {area !== "document" && (
-        <div
-          role="group"
-          aria-label="Bereich"
-          className="grid grid-cols-2 gap-1 rounded-panel bg-surface p-1 tablet:hidden"
-        >
-          <Tab pressed={area === "files"} onClick={() => setArea("files")}>
-            Dateien
-          </Tab>
-          <Tab pressed={area === "chat"} onClick={() => setArea("chat")}>
-            Chat
-          </Tab>
-        </div>
+        <TabList label="Bereich" className="tablet:hidden">
+          <Tab value="files">Dateien</Tab>
+          <Tab value="chat">Chat</Tab>
+        </TabList>
       )}
       <div
         className={`grid min-h-0 flex-1 grid-cols-1 gap-2 tablet:grid-cols-2 ${file ? "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)_minmax(0,1fr)]" : "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]"}`}
       >
-        <section
-          aria-label="Dateien"
+        <TabArea
+          value="files"
+          label="Dateien"
           className={`${PANEL} ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
         >
           <Files
             workspace={workspace}
+            addButton={addButton}
+            onRemove={askToRemove}
             onOpen={(id) => {
               workspace.openFile(id);
               setArea("document");
             }}
           />
-        </section>
-        <section
-          aria-label="Chat"
+        </TabArea>
+        <TabArea
+          value="chat"
+          label="Chat"
           className={`${PANEL} ${visible.chat} tablet:flex`}
         >
           <Chat
@@ -68,7 +77,7 @@ export function Scene() {
               setArea("document");
             }}
           />
-        </section>
+        </TabArea>
         {file && (
           <section
             aria-label="Dokument"
@@ -77,6 +86,7 @@ export function Scene() {
             <Document
               file={file}
               workspace={workspace}
+              onRemove={() => askToRemove(file)}
               onClose={() => {
                 workspace.close();
                 setArea("chat");
@@ -85,27 +95,26 @@ export function Scene() {
           </section>
         )}
       </div>
-    </div>
-  );
-}
-
-function Tab({
-  pressed,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className="min-h-target rounded-control text-label font-medium text-ink-muted transition-colors hover:text-ink aria-pressed:bg-surface-raised aria-pressed:text-ink forced-colors:aria-pressed:underline"
-    >
-      {children}
-    </button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`„${removing?.name}“ entfernen?`}
+        description="Antworten, die sich auf die Datei stützen, bleiben lesbar. Ihre Zitate lassen sich nicht mehr öffnen."
+        action="Datei entfernen"
+        // Nach dem Entfernen gibt es den Auslöser nicht mehr.
+        finalFocus={() =>
+          workspace.files.some(({ id }) => id === removing?.id)
+            ? true
+            : addButton.current
+        }
+        onConfirm={() => {
+          if (!removing) return;
+          workspace.remove(removing.id);
+          if (area === "document") setArea("files");
+          setConfirming(false);
+          showToast("Datei entfernt");
+        }}
+      />
+    </Tabs>
   );
 }

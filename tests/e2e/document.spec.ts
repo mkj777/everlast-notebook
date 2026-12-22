@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import type { Citation } from "@/modules/conversation/domain/exchange";
-import { addAnswer, addPdf, realAnswer } from "./document-setup";
+import { addAnswer, addPdf, invoiceAnswer, realAnswer } from "./document-setup";
 import { fixture, test, type Page } from "./notebook";
 
 const viewer = (page: Page) => page.getByRole("region", { name: "Dokument" });
@@ -80,7 +80,7 @@ test("vom Zitat zur Stelle, blättern, schließen, auch nach dem Neuladen", asyn
   );
   await expect
     .poll(() => covered(page))
-    .toContain("zur Wahrnehmung berechtigter Interessen");
+    .toContain("(2) Der Umstand der Beobachtung und der Name");
 
   await page.reload();
   // Der Beleg führt an dieselbe Stelle wie die Marke. Hier nur mit der Tastatur.
@@ -133,6 +133,39 @@ test("die Aussage steht auf der Folgeseite oder geht dort weiter", async ({
   await expect(pageOf(page, 18).locator("[data-current]")).toHaveCount(2);
   await expect(pageOf(page, 19).locator("[data-current]")).toHaveCount(2);
   expect(await covered(page)).not.toContain("Seite 18");
+});
+
+test("zwei Aussagen aus einem Abschnitt führen zu zwei Stellen", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  const id = await addPdf(user.id, notebookId, retrieval("rechnung"), {
+    name: "Rechnung",
+    pages: 1,
+  });
+  await addAnswer(
+    user.id,
+    notebookId,
+    "Fällt dir etwas auf?",
+    invoiceAnswer(id),
+  );
+  await page.goto(`/notebooks/${notebookId}`);
+  const references = exchange(page, "Fällt dir etwas auf?").getByRole(
+    "listitem",
+  );
+  await expect(references).toHaveCount(2);
+
+  await cite(page, "Fällt dir etwas auf?").click();
+  await expect
+    .poll(() => covered(page))
+    .toMatch(/^5\. E-Mail-Versand, Abbonements .*453,00 EUR\s*$/);
+  await expect(references.first()).toContainText("5. E-Mail-Versand");
+
+  await cite(page, "Fällt dir etwas auf?", 2).click();
+  await expect.poll(() => covered(page)).toMatch(/^Zahlungsbedingungen: /);
+  expect(await covered(page)).not.toContain("Abbonements");
+  await expect(references.last()).toContainText("innerhalb von 7 Tagen");
 });
 
 /** Ein Zitat, das es so in keiner Datei gibt. */

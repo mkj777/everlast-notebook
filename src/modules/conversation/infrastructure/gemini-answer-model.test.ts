@@ -161,6 +161,15 @@ it("macht aus den Nummern Zitate mit Datei, Seite und Text aus der eigenen Liste
   expect(citations[0]!.quotedText).toBe(PASSAGES[1]!.text);
 });
 
+it("Nummern mit Komma dazwischen belegen dieselbe Aussage", async () => {
+  google(says({ type: "text", text: "Es sind 5 m² [#1], [#2]." }));
+  const { text, citations } = (await ask())!;
+  expect(citations.map(({ start, end }) => text.slice(start, end))).toEqual([
+    "Es sind 5 m²",
+    "Es sind 5 m²,",
+  ]);
+});
+
 it("Nummern, die es nicht gibt, fallen weg", async () => {
   google(says({ type: "text", text: "Ja [#0][#4]. Nein [#99, #3]." }));
   expect(await ask()).toMatchObject({

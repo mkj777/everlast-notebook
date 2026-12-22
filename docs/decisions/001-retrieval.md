@@ -15,7 +15,7 @@
 2. **Vektoren:** `gemini-embedding-001` macht aus jedem Abschnitt 768 Zahlen. Sie liegen mit dem Text in der Tabelle `passages`.
 3. **Suchen:** Eine Frage bekommt auch einen Vektor, bei einer Folgefrage dazu einen zweiten aus der vorigen und der neuen Frage. Postgres vergleicht ihn mit allen Abschnitten des Notebooks.
 4. **Auswählen:** Das Modell bekommt höchstens 27.000 Zeichen, rund 30 Abschnitte: die drei besten überhaupt, aus jeder Datei den Anfang, bei bis zu acht Dateien aus jeder die vier besten, dann die besten aus allen. Passt ein kleines Notebook ganz hinein, bekommt das Modell alles.
-5. **Zitieren:** Die Abschnitte sind nummeriert, und das Modell nennt hinter jeder Aussage die Nummer. Datei, Seite und Text kommen aus unserer Liste. Erfundene Nummern fallen weg.
+5. **Zitieren:** Die Abschnitte sind nummeriert, und das Modell nennt hinter jeder Aussage die Nummer. Datei, Seite und Text kommen aus unserer Liste. Erfundene Nummern fallen weg. Welcher Satz oder welche Tabellenzeile im Abschnitt die Aussage belegt, bestimmt `excerpt.ts` nach gemeinsamen Wörtern (#78). Zwei Stellen aus einem Abschnitt bekommen zwei Ziffern.
 
 ### Messung
 

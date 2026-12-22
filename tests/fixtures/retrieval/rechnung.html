@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Erfundene Rechnung für die Tests. Daraus entsteht rechnung.pdf, siehe README. -->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rechnung 2026-007</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 22mm 20mm;
+      }
+      body {
+        font:
+          10.5pt/1.5 Arial,
+          sans-serif;
+        color: #1a1a1a;
+      }
+      h1 {
+        margin: 12mm 0 6mm;
+        font-size: 17pt;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 2.2mm 2mm;
+        border-bottom: 0.3mm solid #ccc;
+        text-align: right;
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .total td {
+        border-bottom: 0;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Studio Beispiel, Musterweg 1, 12345 Musterstadt</p>
+    <p>An die Muster GmbH, Beispielallee 2, 12345 Musterstadt</p>
+    <h1>Rechnung Nr. 2026-007</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Beschreibung</th>
+          <th>Menge</th>
+          <th>Einzelpreis</th>
+          <th>Gesamtpreis</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Planung &amp; Aufbau</td>
+          <td>12,90 Std</td>
+          <td>60,00 EUR</td>
+          <td>774,00 EUR</td>
+        </tr>
+        <tr>
+          <td>2. Gestaltung</td>
+          <td>12,43 Std</td>
+          <td>60,00 EUR</td>
+          <td>745,80 EUR</td>
+        </tr>
+        <tr>
+          <td>3. Startseite, Konten</td>
+          <td>9,70 Std</td>
+          <td>60,00 EUR</td>
+          <td>582,00 EUR</td>
+        </tr>
+        <tr>
+          <td>4. Suche, Verwaltung</td>
+          <td>23,50 Std</td>
+          <td>60,00 EUR</td>
+          <td>1.410,00 EUR</td>
+        </tr>
+        <tr>
+          <td>5. E-Mail-Versand, Abbonements</td>
+          <td>7,55 Std</td>
+          <td>60,00 EUR</td>
+          <td>453,00 EUR</td>
+        </tr>
+        <tr>
+          <td>6. Abnahme</td>
+          <td>4,90 Std</td>
+          <td>60,00 EUR</td>
+          <td>294,00 EUR</td>
+        </tr>
+        <tr class="total">
+          <td>Gesamtbetrag</td>
+          <td></td>
+          <td></td>
+          <td>4.258,80 EUR</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Zahlungsbedingungen: Zahlung innerhalb von 7 Tagen ab Rechnungseingang
+      ohne Abzüge. Der Betrag ist bis zum 07.09.2026 fällig.
+    </p>
+  </body>
+</html>

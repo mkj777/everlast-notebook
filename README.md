@@ -7,7 +7,17 @@ Ein kleiner NotebookLM: PDFs hochladen, Fragen dazu stellen und Antworten bekomm
 **[Zur App](https://notebook.maximiliankielholz.de)** · [Wortlaut der Aufgabe](docs/testaufgabe.md) · [Logbuch: was schiefging und warum](docs/logbuch.md)
 
 <!-- LOOM: Sobald es das Video gibt, in der Zeile darüber hinter „Zur App“ verlinken. -->
-<!-- BILDER: Hier kommen die Bilder für Desktop und Handy hin. Befehl und Zeilen stehen in scripts/demo/screenshots.ts. -->
+
+![Am Desktop: links die Datei, in der Mitte die Antwort, rechts die markierte Stelle im PDF](docs/images/notebook-desktop.png)
+
+<img src="docs/images/chat-handy.png" width="260" alt="Am Handy: Antwort mit Zitaten"> <img src="docs/images/dokument-handy.png" width="260" alt="Am Handy: die markierte Stelle im PDF">
+
+<details>
+<summary>Die Übersicht</summary>
+
+![Die Übersicht: jedes Notebook mit der ersten Seite seiner Datei](docs/images/uebersicht-desktop.png)
+
+</details>
 
 - **Was sie kann:** Notebooks mit bis zu 30 PDFs, eine Zusammenfassung jeder Datei, Fragen und Folgefragen mit geprüften Zitaten, Login, auch am Handy. Steht etwas nicht in den Dateien, sagt sie das.
 - **Womit:** TypeScript, Next.js, Supabase, Google Gemini, Vercel.
@@ -382,6 +392,7 @@ Beide fragen nach Adresse, E-Mail und Passwort und zeigen davon nichts an, auch 
 - **Nur PDFs mit Text.** Einen Scan lehnt die App mit einem Hinweis ab, Texterkennung (OCR) gibt es nicht. Markdown, Textdateien und Word sind ein möglicher nächster Schritt. Sie bräuchten eigene Anzeigen, eigene Prüfungen beim Hochladen und Zitate ohne Seitenzahl: viel Aufwand und neue Angriffsfläche für etwas, das die Aufgabe nicht verlangt ([#32](https://github.com/mkj777/everlast-notebook/issues/32)).
 - **Größe:** 20 MB, 300 Seiten und 3 Millionen Zeichen pro PDF, 30 Dateien pro Notebook. So weit ist gemessen.
 - **Antworten:** Jede ist belegt, aber nicht jede ist richtig. Manche Vergleiche bleiben ohne Antwort, und eine englische Frage zu einem deutschen PDF kann auf Deutsch beantwortet werden. Die Antwort erscheint am Stück, nicht Wort für Wort.
+- **Markierte Stelle:** Das Modell nennt den Abschnitt, den Satz darin sucht die App über gemeinsame Wörter. Formuliert die Antwort ganz anders als die Datei, kann die Markierung danebenliegen. Datei, Seite und Abschnitt stimmen trotzdem ([#78](https://github.com/mkj777/everlast-notebook/issues/78)).
 - **Limits:** 30 Fragen pro Minute und Konto, 100 für alle. Den Testzugang teilen sich mehrere Personen, sie sehen auch dieselben Notebooks.
 - **Kosten:** Eine Frage kostet im Schnitt 0,33 Cent. Gegen Missbrauch hilft am Ende nur das Ausgabenlimit bei Google. Ist es erreicht, bleibt alles lesbar, aber Fragen und neue PDFs gehen nicht.
 - **iPhone:** Die Tests am Handy laufen in Chrome. In der Engine von Safari wurde von Hand geprüft, die Tastatur von iOS lässt sich nicht nachstellen.

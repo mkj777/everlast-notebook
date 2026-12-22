@@ -21,8 +21,8 @@ import { readSample, type Sample } from "./sample.ts";
 // Der Probelauf ohne Gemini braucht `SEARCH_INDEX=fake pnpm dev` und `--fake`. Seine Antworten sind Platzhalter,
 // und das Zitat steht nicht im PDF. Diese Bilder landen deshalb unter `test-results/readme`.
 //
-// Alles entsteht mit einem eigenen Nutzer in der lokalen Supabase, der am Ende wieder verschwindet. Danach
-// ersetzen diese Zeilen den Kommentar „BILDER“ im README:
+// Alles entsteht mit einem eigenen Nutzer in der lokalen Supabase, der am Ende wieder verschwindet. Im README
+// stehen die Bilder oben so:
 //
 //   ![Am Desktop: links die Datei, in der Mitte die Antwort, rechts die markierte Stelle im PDF](docs/images/notebook-desktop.png)
 //

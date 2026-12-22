@@ -80,7 +80,7 @@ test("vom Zitat zur Stelle, blättern, schließen, auch nach dem Neuladen", asyn
   );
   await expect
     .poll(() => covered(page))
-    .toContain("zur Wahrnehmung berechtigter Interessen");
+    .toContain("(2) Der Umstand der Beobachtung und der Name");
 
   await page.reload();
   // Der Beleg führt an dieselbe Stelle wie die Marke. Hier nur mit der Tastatur.

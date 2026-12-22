@@ -177,6 +177,51 @@ const invented = (sourceId: string, page = 1): Citation => ({
   positions: [5],
 });
 
+test("aus der Übersicht zurück: Das Dokument ist noch offen, an derselben Stelle", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  const bdsg = await addPdf(user.id, notebookId, retrieval("bdsg"), LAW);
+  await addAnswer(
+    user.id,
+    notebookId,
+    "Kamera?",
+    realAnswer("bdsg-kamera", { bdsg }),
+  );
+  await page.goto("/");
+  const notebook = page.getByRole("link", { name: "Verträge" });
+  await notebook.click();
+  await cite(page, "Kamera?").click();
+  await expect(mark(page).first()).toBeInViewport();
+
+  // Next.js versteckt das Notebook nur. Dabei schließt sich das PDF, der Rest bleibt.
+  await page.getByRole("link", { name: "Zurück zu den Notebooks" }).click();
+  await notebook.click();
+  await expect(mark(page).first()).toBeInViewport();
+  expect(await covered(page)).toContain("Die Beobachtung öffentlich");
+
+  await page.goBack();
+  await expect(notebook).toBeVisible();
+  await page.goForward();
+  await expect(mark(page).first()).toBeInViewport();
+
+  // Ohne Zitat beginnt die Datei wieder vorn, und die Kopfzeile sagt es auch.
+  const first = viewer(page).getByText("Seite 1 von 46", { exact: true });
+  await page
+    .getByRole("button", { name: /^Bundesdatenschutzgesetz P/ })
+    .click();
+  await expect(pageOf(page, 1)).toBeInViewport();
+  await viewer(page)
+    .getByRole("region", { name: LAW.name })
+    .evaluate((view) => view.scrollTo({ top: 9000, behavior: "instant" }));
+  await expect(first).toBeHidden();
+  await page.getByRole("link", { name: "Zurück zu den Notebooks" }).click();
+  await notebook.click();
+  await expect(pageOf(page, 1)).toBeInViewport();
+  await expect(first).toBeVisible();
+});
+
 test("nicht zu finden: Die Seite erscheint, dazu der Auszug", async ({
   page,
   user,

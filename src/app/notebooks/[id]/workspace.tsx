@@ -72,6 +72,7 @@ export function Workspace({
     file: open,
     citation,
     from,
+    visit,
     panel,
     scroller,
     openFile,
@@ -326,8 +327,8 @@ export function Workspace({
                 className={`${PANEL} ${visible("document")} desktop:flex`}
               >
                 <DocumentPanel
-                  // Jede Datei beginnt ohne die gemerkte Seite der vorigen.
-                  key={open.id}
+                  // Jede Datei beginnt ohne die gemerkte Seite der vorigen, nach einem Ausflug in die Übersicht neu.
+                  key={`${open.id} ${visit}`}
                   file={open}
                   citation={citation}
                   back={
@@ -379,6 +380,11 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
   const opener = useRef<Element | null>(null);
   /** Der oberste Eintrag im Verlauf gehört dem Dokument. */
   const inHistory = useRef(false);
+
+  // Next.js wirft ein verlassenes Notebook nicht weg, sondern versteckt es (`<Activity>`): Der Stand bleibt, aber
+  // alle Effekte räumen auf, und das PDF ist geschlossen. Wer zurückkommt, braucht deshalb eine neue Ansicht.
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((before) => before + 1), []);
 
   function hide() {
     flushSync(() => {
@@ -442,6 +448,7 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
     file,
     citation: file && open?.citation,
     from: open?.from,
+    visit,
     panel,
     scroller,
     openFile(id: string) {

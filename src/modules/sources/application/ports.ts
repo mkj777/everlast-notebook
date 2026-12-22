@@ -67,7 +67,7 @@ export interface SourceFiles {
 export interface PdfReader {
   read(
     pdf: Blob,
-    limits: { maxPages: number },
+    limits: { maxPages: number; maxCharacters: number },
   ): Promise<
     | { pageCount: number; hasText: boolean }
     | { error: "damaged" | "password_protected" | "too_complex" }

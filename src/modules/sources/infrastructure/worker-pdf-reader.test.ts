@@ -1,5 +1,6 @@
 import { openAsBlob } from "node:fs";
 import type { Worker } from "node:worker_threads";
+import { deflateSync } from "node:zlib";
 import { expect, it } from "vitest";
 import { checkPdf } from "../application/check-pdf";
 import { PDF_LIMITS } from "../domain/limits";
@@ -44,6 +45,34 @@ it(
     });
   },
 );
+
+it("eine Seite mit sehr viel Text ist zu viel, auch in einer kleinen Datei", async () => {
+  const line = "(Dieser Satz steht sehr oft auf derselben Seite.) Tj\n";
+  const content = deflateSync(
+    `BT /F 1 Tf 5 5 Td\n${line.repeat(65_000)}ET`,
+  ).toString("latin1");
+  const pdf = new Blob([
+    Buffer.from(
+      `%PDF-1.7
+1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj
+2 0 obj\n<</Type/Pages/Count 1/Kids[3 0 R]>>\nendobj
+3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>\nendobj
+4 0 obj\n<</Filter/FlateDecode/Length ${content.length}>>\nstream\n${content}\nendstream\nendobj
+5 0 obj\n<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>\nendobj
+trailer\n<</Root 1 0 R>>\n%%EOF`,
+      "latin1",
+    ),
+  ]);
+  expect(pdf.size).toBeLessThan(20_000);
+  await expect(checkPdf(pdf, reader)).resolves.toEqual({
+    error: "too_complex",
+  });
+  // Es liegt am Text, nicht an Zeit oder Speicher.
+  const patient = { ...PDF_LIMITS, maxCharacters: Infinity };
+  await expect(checkPdf(pdf, reader, patient)).resolves.toEqual({
+    pageCount: 1,
+  });
+});
 
 it("ein PDF über 20 MB wird gar nicht erst geöffnet", async () => {
   const good = await upload("gut.pdf");

@@ -81,6 +81,22 @@ it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert
   ]);
 });
 
+it("begrenzt die Länge der Antwort und zeigt, wo sie abbricht", async () => {
+  const bodies = google(async () =>
+    Response.json({
+      id: "",
+      status: "incomplete",
+      steps: [
+        { type: "model_output", content: [{ ...CITED, text: "Ja, aber " }] },
+      ],
+    }),
+  );
+  await expect(ask()).resolves.toMatchObject({ text: "Ja, aber …" });
+  expect(bodies).toMatchObject([
+    { generation_config: { max_output_tokens: 4096 } },
+  ]);
+});
+
 it("rechnet Bytes in Zeichen um, auch mit Umlauten, Emojis und mehreren Blöcken", async () => {
   const first = "Für Übungen 🙂 gilt: ";
   const before = "Die Größe 🏳️‍🌈 beträgt ";

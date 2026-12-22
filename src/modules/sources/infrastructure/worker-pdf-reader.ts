@@ -32,18 +32,21 @@ async function whenFree<T>(task: () => Promise<T>): Promise<T> {
 export class WorkerPdfReader implements PdfReader {
   constructor(private readonly limits = DEFAULT_LIMITS) {}
 
-  read(pdf: Blob, limits: { maxPages: number }): Promise<Result> {
+  read(
+    pdf: Blob,
+    limits: { maxPages: number; maxCharacters: number },
+  ): Promise<Result> {
     return whenFree(() => this.readInWorker(pdf, limits));
   }
 
   private async readInWorker(
     pdf: Blob,
-    { maxPages }: { maxPages: number },
+    { maxPages, maxCharacters }: { maxPages: number; maxCharacters: number },
   ): Promise<Result> {
     const { timeMs, memoryMb } = this.limits;
     const data = new Uint8Array(await pdf.arrayBuffer());
     const worker = new Worker(new URL("./pdf-worker.ts", import.meta.url), {
-      workerData: { data, maxPages },
+      workerData: { data, maxPages, maxCharacters },
       transferList: [data.buffer],
       // Gilt nur für Objekte. Entpackte Daten liegen außerhalb, die misst `watch`.
       resourceLimits: { maxOldGenerationSizeMb: memoryMb },

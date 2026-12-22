@@ -11,7 +11,8 @@ export const test = base.extend<{ blocked: string[] }>({
     async ({ context }, provide) => {
       const blocked: string[] = [];
       context.on("console", (message) => {
-        if (message.text().includes("Content Security Policy"))
+        // Firefox schreibt es mit Bindestrichen.
+        if (/content.security.policy/i.test(message.text()))
           blocked.push(message.text());
       });
       await provide(blocked);

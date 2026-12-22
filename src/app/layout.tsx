@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "@/components/toast";
 import { hankenGrotesk } from "./fonts";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Eigener Stapelkontext: Popups von Base UI liegen damit immer über der Seite. */}
         <div className="isolate min-h-dvh">{children}</div>
+        <Toaster />
       </body>
     </html>
   );

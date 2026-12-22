@@ -16,9 +16,9 @@ export type Citation = {
   sourceId: string;
   /** Seite des PDFs ab 1, auf der `quotedText` beginnt. */
   page: number;
-  /** Der ganze Abschnitt aus der Suche, rund 1.500 Zeichen. */
+  /** Der ganze Abschnitt aus der Suche, rund 900 Zeichen. Mehrere Zitate können aus demselben stammen. */
   quotedText: string;
-  /** Der Satz daraus, der am besten zu der Aussage vor der ersten Ziffer passt. */
+  /** Die Stelle daraus, die zur Aussage vor der Ziffer passt: ein Satz, eine Tabellenzeile oder alles. */
   excerpt: string;
   /** Hinter welchen Zeichen der Antwort die Ziffer steht. */
   positions: number[];

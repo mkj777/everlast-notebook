@@ -128,6 +128,42 @@ describe("Text, den die Suche anders liest als pdf.js", () => {
   });
 });
 
+it("eine Rechnung: markiert die Zeile der Tabelle und den Satz darunter", async () => {
+  const pdf = await getDocument({
+    data: new Uint8Array(readFileSync("tests/fixtures/retrieval/rechnung.pdf")),
+    verbosity: 0,
+  }).promise;
+  const { items } = await (await pdf.getPage(1)).getTextContent();
+  const page = {
+    page: 1,
+    items: items.flatMap((item) => ("str" in item ? item.str : [])),
+  };
+  const quotedText = page.items.join(" ").replace(/\s+/g, " ").trim();
+  const text =
+    "Bei Position 5 steht „Abbonements“. Die Frist von 7 Tagen ab Rechnungseingang ist kurz.";
+  const end = text.indexOf(" Die Frist");
+  const cited = { sourceId: "rechnung", page: 1, quotedText };
+  const answer = citeAnswer(
+    {
+      text,
+      citations: [
+        { ...cited, start: 0, end },
+        { ...cited, start: end, end: text.length },
+      ],
+    },
+    new Map([["rechnung", "rechnung.pdf"]]),
+  );
+  if (answer.kind !== "answer") throw new Error("ohne Zitat");
+  expect(
+    answer.citations.map((citation) =>
+      marked(citation, [page])!.filter(Boolean).join(" "),
+    ),
+  ).toEqual([
+    "5. E-Mail-Versand, Abbonements 7,55 Std 60,00 EUR 453,00 EUR",
+    "Zahlungsbedingungen: Zahlung innerhalb von 7 Tagen ab Rechnungseingang ohne Abzüge.",
+  ]);
+});
+
 type Row = { id: string; text: string; cited?: string[]; excerpts?: string[] };
 
 describe("die gespeicherten Antworten aus der Messung", () => {

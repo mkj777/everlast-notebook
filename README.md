@@ -21,7 +21,7 @@ Anmelden geht lokal mit `test@example.com` und `nur-lokal-nie-im-deployment`. Di
 
 Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
 
-Alle Design-Tokens zeigt nach dem Anmelden <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
+Alle Design-Tokens und Basis-Komponenten zeigt nach dem Anmelden <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
 
 ## Prüfen
 

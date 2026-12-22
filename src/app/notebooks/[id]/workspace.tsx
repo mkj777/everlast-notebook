@@ -1,6 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent } from "react";
+import { NotebookMenu } from "@/app/notebooks/notebook-menu";
+import { TitleField } from "@/app/notebooks/title-field";
+import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
 import { ConfirmDialog } from "@/components/dialog";
 import { EmptyState } from "@/components/empty-state";
 import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
@@ -36,6 +40,15 @@ export function Workspace({
   const open = files.find(({ id }) => id === openId);
   // Ist die offene Datei weg, bleibt auf dem Handy sonst ein leerer Bildschirm.
   const shown = area === "document" && !open ? "files" : area;
+
+  const router = useRouter();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const notebookRemoval = useNotebookRemoval(() => {
+    // Ersetzt den Eintrag im Verlauf: „Zurück“ soll nicht ins gelöschte Notebook führen.
+    router.replace("/");
+    router.refresh();
+  });
 
   const [dragging, setDragging] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -89,7 +102,43 @@ export function Workspace({
             className={`${PANEL} ${visible("files")} ${shown === "document" ? "" : "tablet:flex"} desktop:flex ${dragging ? "outline-2 -outline-offset-2 outline-accent" : ""}`}
           >
             <FilesPanel
-              title={notebook.title}
+              title={
+                editingTitle ? (
+                  <TitleField
+                    notebook={notebook}
+                    onDone={({ byKeyboard }) => {
+                      setEditingTitle(false);
+                      if (byKeyboard) menuButton.current?.focus();
+                    }}
+                  />
+                ) : (
+                  <h1 className="text-title">
+                    <button
+                      type="button"
+                      title="Umbenennen"
+                      onClick={() => setEditingTitle(true)}
+                      className="line-clamp-2 w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
+                    >
+                      {notebook.title}
+                    </button>
+                  </h1>
+                )
+              }
+              editingTitle={editingTitle}
+              menu={
+                <NotebookMenu
+                  title={notebook.title}
+                  button={menuButton}
+                  onRename={() => setEditingTitle(true)}
+                  onDelete={() =>
+                    notebookRemoval.ask({
+                      ...notebook,
+                      sourceCount: files.filter(({ id }) => !isLocal(id))
+                        .length,
+                    })
+                  }
+                />
+              }
               files={files}
               openId={openId}
               addButton={addButton}
@@ -135,6 +184,7 @@ export function Workspace({
           files.some(({ id }) => id === removal.id) ? true : addButton.current
         }
       />
+      <ConfirmDialog {...notebookRemoval.dialog} finalFocus={menuButton} />
     </main>
   );
 }

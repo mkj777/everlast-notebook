@@ -47,6 +47,7 @@ const ask = (answerMs = 5_000) =>
   new GeminiAnswerModel("schlüssel", { answerMs, retryAfterMs: 1 }).answer({
     store: "fileSearchStores/s",
     sourceIds: ["a", "b"],
+    overview: "- vertrag.pdf: Ein Mietvertrag.",
     turns: [
       { role: "user", text: "Wie lange?" },
       { role: "assistant", text: "Kurz." },
@@ -72,6 +73,17 @@ it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert
         },
       ],
       input: [
+        // Aus fremdem Text entstanden, deshalb nie in `system_instruction`.
+        {
+          type: "user_input",
+          content: [
+            {
+              text: expect.stringContaining(
+                "\n- vertrag.pdf: Ein Mietvertrag.",
+              ),
+            },
+          ],
+        },
         { type: "user_input", content: [{ text: "Wie lange?" }] },
         { type: "model_output", content: [{ text: "Kurz." }] },
         { type: "user_input", content: [{ text: "Mindestlohn?" }] },

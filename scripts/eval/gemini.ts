@@ -2,8 +2,17 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 import {
   NO_MATCH as NOT_FOUND,
   NO_MATCH_BEFORE,
+  overviewTurn,
   SYSTEM_PROMPT,
 } from "../../src/modules/conversation/infrastructure/answer-prompt.ts";
+import {
+  excerptOf,
+  parseSummary,
+} from "../../src/modules/sources/domain/summary.ts";
+import {
+  SUMMARY_PROMPT,
+  SUMMARY_SCHEMA,
+} from "../../src/modules/sources/infrastructure/summary-prompt.ts";
 import { loadApiKey } from "./key.ts";
 
 export type Mode = "text" | "json";
@@ -110,6 +119,46 @@ async function withRetry<T>(
   }
 }
 
+/** Fasst zusammen wie `GeminiSummaryModel` in der App. */
+export async function summarizePdf(text: string) {
+  const start = Date.now();
+  const { value: result } = await withRetry(() =>
+    ai.interactions.create(
+      {
+        model: "gemini-3.5-flash-lite",
+        store: false,
+        system_instruction: SUMMARY_PROMPT,
+        input: [
+          {
+            type: "user_input",
+            content: [{ type: "text", text: excerptOf(text) }],
+          },
+        ],
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: SUMMARY_SCHEMA,
+        },
+        generation_config: { thinking_level: "low", max_output_tokens: 2048 },
+      },
+      { timeout: 20_000, maxRetries: 0 },
+    ),
+  );
+  const json = result.steps
+    .flatMap((step) =>
+      step.type === "model_output" ? (step.content ?? []) : [],
+    )
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+  const { summary, topic, title } = JSON.parse(json) as Record<string, string>;
+  return {
+    title: title!,
+    summary: parseSummary({ text: summary!, topic: topic!, title: title! })!,
+    tokens: result.usage?.total_tokens ?? 0,
+    ms: Date.now() - start,
+  };
+}
+
 export async function ask(
   store: string,
   model: string,
@@ -117,6 +166,7 @@ export async function ask(
   question: string,
   history: Turn[],
   sourceIds: string[],
+  overview: string,
   prompt = SYSTEM[mode],
 ): Promise<Answer> {
   await pace(model);
@@ -127,17 +177,21 @@ export async function ask(
         model,
         store: false,
         system_instruction: prompt,
-        input: [...history, { role: "user" as const, text: question }].map(
-          (turn) => ({
-            type:
-              turn.role === "user"
-                ? ("user_input" as const)
-                : ("model_output" as const),
-            content: [
-              { type: "text" as const, text: turn.text ?? NO_MATCH_BEFORE },
-            ],
-          }),
-        ),
+        input: [
+          ...(overview
+            ? [{ role: "user" as const, text: overviewTurn(overview) }]
+            : []),
+          ...history,
+          { role: "user" as const, text: question },
+        ].map((turn) => ({
+          type:
+            turn.role === "user"
+              ? ("user_input" as const)
+              : ("model_output" as const),
+          content: [
+            { type: "text" as const, text: turn.text ?? NO_MATCH_BEFORE },
+          ],
+        })),
         tools: [
           {
             type: "file_search",

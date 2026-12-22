@@ -23,6 +23,9 @@ export function TitleField({
   onDone: (how: { byKeyboard: boolean }) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  // Der Titel beim Öffnen. Während man schreibt, kann der automatische dazukommen. Wer dann nichts geändert
+  // hat, soll ihn nicht mit dem alten überschreiben.
+  const [before] = useState(notebook.title);
   const [error, setError] = useState<keyof typeof MESSAGES>();
   const [saving, startSaving] = useTransition();
   // Verschwindet das Feld oder speichert es schon, meldet der Browser trotzdem noch, dass es den Fokus verliert.
@@ -44,7 +47,7 @@ export function TitleField({
     if (settled.current) return;
     const parsed = parseTitle(input.current?.value ?? "");
     if ("error" in parsed) return setError(parsed.error);
-    if (parsed.title === notebook.title) return close(byKeyboard);
+    if (parsed.title === before) return close(byKeyboard);
     settled.current = true;
     setError(undefined);
     startSaving(async () => {
@@ -66,7 +69,7 @@ export function TitleField({
       ref={input}
       label="Titel"
       hideLabel
-      defaultValue={notebook.title}
+      defaultValue={before}
       error={error && MESSAGES[error]}
       autoComplete="off"
       readOnly={saving}

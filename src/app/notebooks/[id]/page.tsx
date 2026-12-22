@@ -27,9 +27,13 @@ async function Notebook(props: Props) {
   const notebook =
     id && (await new SupabaseOwnNotebooks(await getSessionClient()).find(id));
   if (!notebook) notFound();
-  const { own: conversation, sources: own } = await getConversationDeps();
+  const {
+    own: conversation,
+    sources: own,
+    summaries,
+  } = await getConversationDeps();
   const [sources, exchanges] = await Promise.all([
-    listSources(notebook.id, { own }),
+    listSources(notebook.id, { own, summaries }),
     conversation.list(notebook.id),
   ]);
   return (

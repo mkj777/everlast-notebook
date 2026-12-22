@@ -22,6 +22,11 @@ export type FileEntry = Omit<Source, "state"> & {
 export const isBusy = ({ state }: FileEntry) =>
   state.status === "uploading" || state.status === "processing";
 
+/** Die Datei ist bereit, ihre Zusammenfassung kommt noch. */
+export const isSummarizing = ({ state, summary }: FileEntry) =>
+  state.status === "ready" &&
+  (summary.status === "running" || summary.status === "due");
+
 /** Ohne Endung, das Format steht auf dem Icon. */
 export const displayName = ({ filename }: FileEntry) =>
   filename.replace(/\.pdf$/i, "") || filename;

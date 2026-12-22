@@ -6,6 +6,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Zwei deutsche Sätze kippten die Sprache
+
+- **Problem:** Mit der Zusammenfassung als Überblick beantwortete die KI englische Fragen öfter auf Deutsch. Richtig beantwortete Einschätzungen fielen von 23 auf 21 von 26. Außerdem bekamen englische Dateien eine deutsche Zusammenfassung.
+- **Ursache:** Der Satz, der den Überblick einleitet, und der Auftrag zum Zusammenfassen waren deutsch. Das wog schwerer als die Sprache der Frage oder der Datei.
+- **Lösung:** Beide Texte sind jetzt englisch. Danach kam die Zusammenfassung in 30 von 30 Versuchen in der Sprache der Datei, und Einschätzungen lagen bei 24 von 26. Eine englische Frage zum deutschen Angebot beantwortet das Modell weiter auf Deutsch.
+- **Beleg:** [ADR 001](decisions/001-retrieval.md#überblick-über-die-dateien-22122026-59), [PR #62](https://github.com/mkj777/everlast-notebook/pull/62)
+
 ### ⭐ Der Schutz vor teuren PDFs brauchte drei Anläufe
 
 - **Problem:** Google rechnet das Indexieren nach Textmenge ab, und Text lässt sich in einem PDF stark packen. Eine Datei mit 20 MB konnte rechnerisch 4 bis 5 $ kosten.
@@ -35,9 +42,10 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
   | neuer Prompt | 0 von 3 |
   | neuer Prompt mit Zusammenfassung | 3 von 3, mit Zitaten |
 
-- **Lösung:** Der Prompt trennt Tatsachen von Einschätzungen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
+- **Lösung:** Der Prompt trennt Tatsachen von Einschätzungen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung kam danach als eigenes Feature.
+- **Mit Zusammenfassung, gemessen in #59:** Kurze Fragen mit Bezug wie „Fass das kurz zusammen“ gelingen in 12 statt 10 von 12 Fällen, fehlende Tatsachen und fremde Themen lehnt das Modell weiter jedes Mal ab. Fragen zu mehreren Dateien wurden nicht besser, 3 statt 4 von 6: Es beschreibt alle Dateien, belegt aber nicht jede. Vergleiche wie „Was ist aufwendiger, der Login oder die Zitate?“ bleiben ohne Antwort.
 - **Verworfen:** ein teureres Modell, und eine zusätzliche Anfrage, die jede Frage erst einordnet. Beides kostet mehr und war nach den Messwerten nicht nötig.
-- **Beleg:** [#55](https://github.com/mkj777/everlast-notebook/issues/55), [PR #57](https://github.com/mkj777/everlast-notebook/pull/57), [#59](https://github.com/mkj777/everlast-notebook/issues/59)
+- **Beleg:** [#55](https://github.com/mkj777/everlast-notebook/issues/55), [PR #57](https://github.com/mkj777/everlast-notebook/pull/57), [#59](https://github.com/mkj777/everlast-notebook/issues/59), [PR #62](https://github.com/mkj777/everlast-notebook/pull/62)
 
 ### Ein Fixer führte nebenbei eine neue Regel ein
 

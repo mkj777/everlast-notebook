@@ -328,6 +328,23 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - [x] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Pro PR gibt es höchstens ein Review
 - [x] PRs aus Forks und von Bots bekommen kein Review
 
+### US-023: Zusammenfassung und Titel nach dem Hochladen
+**Beschreibung:** Als Nutzer möchte ich gleich nach dem Hochladen sehen, worum es in meinen Dateien geht, und erwarte, dass auch die KI das bei jeder Frage weiß.
+
+**Akzeptanzkriterien:**
+- [x] Nach dem Hochladen erscheint von selbst ein kurzer Überblick im Chat, in der Sprache der Datei. Der Ladezustand hat feste Maße, nichts springt
+- [x] Fragen geht, sobald die Datei bereit ist, auch wenn der Überblick noch lädt. Scheitert er, funktioniert alles andere weiter
+- [x] Ein Notebook ohne eigenen Namen heißt nach seiner ersten Datei, auch in der Übersicht, ohne Neuladen und wenn mehrere auf einmal kommen. Spätere Dateien ändern den Titel nicht, ein selbst vergebener Name bleibt immer. Scheitert der Titel, bleibt „Unbenanntes Notebook“
+- [x] Kommt eine Datei dazu oder fällt eine weg, stimmen Überblick und Wissen der KI ab der nächsten Frage, auch mitten im Verlauf
+- [x] Mit mehreren Dateien bleibt der Überblick kurz, und die KI kann sagen, welche Dateien es gibt und worum es darin geht
+- [x] Dateien von früher bekommen ihre Zusammenfassung, sobald jemand das Notebook öffnet
+- [x] Von langen PDFs geht ein Auszug an das Modell. 300 Seiten dauern damit nicht länger als 20
+- [x] Zitate zeigen nie auf die Zusammenfassung. Text aus der Datei ist auch beim Zusammenfassen Material und kein Auftrag
+- [x] Nur der Besitzer sieht die Zusammenfassung, schreiben kann sie nur der Server, und mit der Datei verschwindet sie
+- [x] Messwerte vorher und nachher stehen in `docs/decisions/001-retrieval.md`, auch für Fragen mit Bezug als erste Frage
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
+
 ## 4. Funktionale Anforderungen
 
 - FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Alle Seiten außer `/login` (und gegebenenfalls `/signup`) verlangen eine Session.
@@ -347,6 +364,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - FR-15: Das System muss geheime Schlüssel ausschließlich serverseitig verwenden.
 - FR-16: Das System muss Anfragen an den KI-Anbieter pro Nutzer begrenzen: 30 Fragen pro Minute und Nutzer, 100 für alle zusammen. Sonst verursacht ein einzelner Nutzer unbegrenzt Kosten und verbraucht das Guthaben für alle, auch für die Prüfer.
 - FR-17: Das System muss den KI-Anbieter nur über ein eigenes Interface ansprechen. Ein Anbieterwechsel ändert dann nur eine Implementierung und die Umgebungsvariablen.
+- FR-18: Das System muss jede bereite Quelle zusammenfassen, den Überblick im Chat zeigen und bei jeder Frage als Material mitschicken, nie als Beleg.
 
 ## 5. Nicht im Umfang
 
@@ -356,7 +374,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
 - Notebooks mit anderen teilen und gemeinsames Bearbeiten
 - Login über Google oder GitHub, Passwort zurücksetzen, Mailbestätigung im Ablauf. Bei Supabase Hobby sind Mails stark begrenzt
-- Funktionen wie Audio Overview, Notizen, Zusammenfassungen und Mindmaps aus NotebookLM
+- Funktionen wie Audio Overview, Notizen und Mindmaps aus NotebookLM. Zusammenfassungen gehören seit dem 22.12.2026 dazu (US-023)
 - Mehrere getrennte Chatverläufe pro Notebook
 - Abrechnung, Kontingente pro Nutzer über das Rate Limit hinaus, Adminoberfläche
 - Mehrsprachigkeit der Oberfläche (sie ist auf Deutsch)
@@ -388,8 +406,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - Der KI-Anbieter steckt hinter einem Port. Tests und E2E laufen mit einer Fake-Implementierung, ohne Schlüssel und Kosten.
 
 **Datenmodell (Entwurf)**
-- `notebooks`: id, user_id, title, file_search_store (Name des Stores bei Google), created_at, updated_at
+- `notebooks`: id, user_id, title, named (hatte schon einen Namen), file_search_store (Name des Stores bei Google), created_at, updated_at
 - `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (Name des Dokuments im Store), created_at
+- `summaries`: source_id, status, started_at, content, topic. Eigene Tabelle, damit Dateien auch ohne sie funktionieren
 - `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: source_id, page, quoted_text), created_at
 
 Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich der Store später ändert.

@@ -119,6 +119,26 @@ export function NotebooksSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
+/** Die Zusammenfassung einer Datei: ein Absatz. */
+export function SummarySkeleton() {
+  return (
+    <Loading label="Überblick entsteht" className="grid">
+      {["97%", "92%", "99%", "46%"].map((width, index) => (
+        <Line key={width} size="body" width={width} step={index} />
+      ))}
+    </Loading>
+  );
+}
+
+/** Das Thema einer Datei: eine Zeile unter ihrem Namen. */
+export function TopicSkeleton() {
+  return (
+    <Loading label="Überblick entsteht" className="grid">
+      <Line size="label" width="60%" />
+    </Loading>
+  );
+}
+
 /** Frage rechts, Antwort links, darunter Belege. */
 export function ChatSkeleton() {
   return (

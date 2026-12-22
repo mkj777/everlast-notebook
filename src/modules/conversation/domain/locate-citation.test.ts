@@ -167,7 +167,7 @@ describe("die gespeicherten Antworten aus der Messung", () => {
           { sourceId: source, page, quotedText, start: 0, end: text.length },
         ],
       },
-      new Set([source]),
+      new Map([[source, source]]),
     );
     if (answer.kind !== "answer") throw new Error("ohne Zitat");
     const pages = [page, page + 1].flatMap((number) => {

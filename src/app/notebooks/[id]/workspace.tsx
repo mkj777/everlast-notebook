@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
@@ -11,6 +17,7 @@ import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
+import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
 import type { Source } from "@/modules/sources/domain/source";
 import { ChatPanel } from "./chat-panel";
 import { DocumentPanel, type OpenCitation } from "./document-panel";
@@ -26,6 +33,9 @@ const hasFiles = (event: DragEvent) =>
   event.dataTransfer.types.includes("Files");
 
 /** Ein Notebook: Dateien, Chat und die geöffnete Datei. Die Aufteilung steht in docs/design-system.md. */
+/** Der Server vergibt den Titel, gleich nachdem er das Ergebnis der Datei gespeichert hat. */
+const TITLE_DELAY_MS = 2_000;
+
 export function Workspace({
   notebook,
   initialSources,
@@ -60,6 +70,28 @@ export function Workspace({
   const shown = area === "document" && !open ? "files" : area;
 
   const router = useRouter();
+  // Mit jeder fertigen oder gescheiterten Datei kann auch der Titel kommen, vielleicht einen Moment später.
+  // `refresh` erneuert auch die Übersicht, zu der „Zurück“ führt.
+  const settled = files.filter(
+    ({ state, summary }) =>
+      state.status === "failed" || summary.status === "ready",
+  ).length;
+  const seenSettled = useRef(settled);
+  const unnamed = notebook.title === DEFAULT_TITLE;
+  useEffect(() => {
+    if (settled === seenSettled.current) return;
+    if (!unnamed) {
+      seenSettled.current = settled;
+      return;
+    }
+    router.refresh();
+    const again = setTimeout(() => {
+      seenSettled.current = settled;
+      router.refresh();
+    }, TITLE_DELAY_MS);
+    return () => clearTimeout(again);
+  }, [settled, unnamed, router]);
+
   const menuButton = useRef<HTMLButtonElement>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const notebookRemoval = useNotebookRemoval(() => {
@@ -135,9 +167,10 @@ export function Workspace({
                       type="button"
                       title="Umbenennen"
                       onClick={() => setEditingTitle(true)}
-                      className="line-clamp-2 w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
+                      className="w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
                     >
-                      {notebook.title}
+                      {/* Eigenes Element: Im Innenabstand wäre sonst die dritte Zeile angeschnitten zu sehen. */}
+                      <span className="line-clamp-2">{notebook.title}</span>
                     </button>
                   </h1>
                 )

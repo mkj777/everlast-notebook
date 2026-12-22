@@ -7,20 +7,33 @@ const normalize = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Text je PDF-Seite aus dem Textlayer von pdf.js, so wie ihn später der Viewer sieht. */
-export async function readPages(file: string): Promise<string[]> {
+/**
+ * Der Text aus dem Textlayer von pdf.js: `pages` je Seite zum Vergleichen, `text` am Stück wie in
+ * `pdf-worker.ts`, für die Zusammenfassung.
+ */
+export async function readPdf(
+  file: string,
+): Promise<{ pages: string[]; text: string }> {
   const pdf = await getDocument({
     data: new Uint8Array(await readFile(file)),
     verbosity: 0,
   }).promise;
   const pages: string[] = [];
+  const texts: string[] = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const { items } = await (await pdf.getPage(number)).getTextContent();
     pages.push(
       normalize(items.map((item) => ("str" in item ? item.str : "")).join(" ")),
     );
+    texts.push(
+      items
+        .map((item) =>
+          "str" in item ? item.str + (item.hasEOL ? "\n" : "") : "",
+        )
+        .join(""),
+    );
   }
-  return pages;
+  return { pages, text: texts.join("\n\n") };
 }
 
 /**

@@ -50,6 +50,18 @@ const LIMITS = new Set<string>([
   "app_storage_full",
 ] satisfies UploadRefusal[]);
 
+async function listSources(client: SupabaseClient, notebookId: string) {
+  const { data } = await client
+    .from("sources")
+    .select(COLUMNS)
+    .eq("notebook_id", notebookId)
+    .order("created_at")
+    .order("id")
+    .overrideTypes<Row[], { merge: false }>()
+    .throwOnError();
+  return data.map(toStoredSource);
+}
+
 /** Mit der Session des Nutzers. Row Level Security entscheidet, was er sieht. */
 export class SupabaseOwnSources implements OwnSources {
   constructor(private readonly session: SupabaseClient) {}
@@ -64,16 +76,8 @@ export class SupabaseOwnSources implements OwnSources {
     return data !== null;
   }
 
-  async list(notebookId: string): Promise<StoredSource[]> {
-    const { data } = await this.session
-      .from("sources")
-      .select(COLUMNS)
-      .eq("notebook_id", notebookId)
-      .order("created_at")
-      .order("id")
-      .overrideTypes<Row[], { merge: false }>()
-      .throwOnError();
-    return data.map(toStoredSource);
+  list(notebookId: string): Promise<StoredSource[]> {
+    return listSources(this.session, notebookId);
   }
 
   async find(sourceId: string): Promise<StoredSource | null> {
@@ -173,6 +177,10 @@ export class SupabaseSourceRecords implements SourceRecords {
 
   async remove(sourceId: string): Promise<void> {
     await this.admin.from("sources").delete().eq("id", sourceId).throwOnError();
+  }
+
+  list(notebookId: string): Promise<StoredSource[]> {
+    return listSources(this.admin, notebookId);
   }
 }
 

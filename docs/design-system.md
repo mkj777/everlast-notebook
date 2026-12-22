@@ -80,7 +80,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 
 | Was lädt | Anzeige |
 | --- | --- |
-| Ein Bereich, dessen Aufbau feststeht | Skeleton aus `skeleton.tsx`: Notebooks, Dateien, Chatverlauf, Dokument |
+| Ein Bereich, dessen Aufbau feststeht | Skeleton aus `skeleton.tsx`: Notebooks, Dateien, Chatverlauf, Überblick, Dokument |
 | Die Antwort auf eine Frage | `Waiting` mit Zeichen und Text |
 | Eine Aktion | Zeichen im Button, der Name bleibt stehen |
 | Eine Datei wird verarbeitet | Ihr Icon atmet, der Status steht darunter |
@@ -156,6 +156,7 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 - **Liste:** Eine Zeile pro Notebook in der Lesespalte, die zuletzt geänderten zuerst: Titel, darunter Zahl der Dateien und Datum. Die ganze Zeile öffnet das Notebook. „Neues Notebook“ steht neben der Überschrift, im Leerzustand darunter.
 - **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Liste und im Notebook.
 - **Umbenennen:** Das Feld ersetzt den Titel an seiner Stelle. Enter oder Verlassen speichert, Escape bricht ab. Im Notebook öffnet es auch ein Klick auf den Titel. Bei einem Fehler bleibt es offen, die Meldung steht darunter.
+- **Name von selbst:** „Unbenanntes Notebook“ heißt nach der ersten Datei, sobald sie zusammengefasst ist. Der Titel wechselt ohne Hinweis. Ein selbst vergebener Name bleibt immer.
 - **Löschen:** Der Dialog nennt Titel und Zahl der Dateien. Klappt es nicht, bleibt er offen und das Notebook erhalten.
 
 ## Dateien
@@ -179,7 +180,8 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 - **Antwort ist nur Text.** Absätze und Listen bleiben, Markdown, HTML, Links und Bilder gibt es nicht. Sie könnten aus einer fremden Datei stammen.
 - **Belege** unter der Antwort, einer pro Stelle: Ziffer, Auszug in einer Zeile, darunter Datei und Seite. Der Auszug ist der Satz, der die Aussage stützt. Eine Seite gibt es nur beim PDF.
 - **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Rechts steht, wie viele Dateien bereit sind, bei einer zu langen Frage die Zahl der Zeichen. Solange eine Antwort läuft, kann man schreiben, aber nicht senden.
-- **Leer:** Das Zeichen in `quiet` und „Was möchtest du wissen?“.
+- **Überblick:** Steht über dem Verlauf in der Lesespalte, ohne Kasten, Überschrift oder Button. Eine Datei bekommt zwei bis drei Sätze. Ab zwei Dateien steht pro Datei der Name und darunter ihr Thema in `ink-muted`, nach fünf „und 3 weitere Dateien“. Er scrollt mit dem Verlauf weg.
+- **Leer:** Das Zeichen in `quiet` und „Was möchtest du wissen?“. Nur ohne Überblick, also ohne Datei oder wenn die Zusammenfassung nicht geklappt hat. Einen Fehler zeigt die App dann nicht, denn fragen kann man trotzdem.
 - **Verlauf leeren:** Papierkorb oben rechts im Chat, sobald es etwas zu leeren gibt. Vorher fragt die App nach. Geht auch, während eine Antwort läuft: Sie verfällt, und man kann gleich neu fragen.
 - **Scrollen:** Eine neue Frage und ihre Antwort rücken ins Bild. Ist die Antwort länger als der Bereich, beginnt er oben mit der Frage.
 

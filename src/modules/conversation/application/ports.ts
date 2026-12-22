@@ -54,6 +54,8 @@ export interface AnswerModel {
     store: string;
     /** Nur in diesen Quellen suchen. */
     sourceIds: string[];
+    /** Worum es in den Dateien geht, aus `overviewOf`. Nur zur Orientierung, nie ein Beleg. */
+    overview: string;
     /** Der Verlauf aus `contextOf`, die Frage zuletzt. */
     turns: Turn[];
   }): Promise<{ text: string; citations: FoundCitation[] } | null>;

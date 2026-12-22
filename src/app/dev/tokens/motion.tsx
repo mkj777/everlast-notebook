@@ -9,7 +9,11 @@ import { Button } from "@/components/button";
 import { REPLAY } from "@/components/intro-script";
 import { Question } from "@/components/chat";
 import { Mark, type MarkState } from "@/components/mark";
-import { NotebooksSkeleton } from "@/components/skeleton";
+import {
+  NotebooksSkeleton,
+  SummarySkeleton,
+  TopicSkeleton,
+} from "@/components/skeleton";
 import { Waiting } from "@/components/waiting";
 import { Scene } from "./scene";
 
@@ -183,6 +187,10 @@ function Loading() {
       <Scene loading={loading} />
       <div className="mx-auto w-full max-w-reading px-4 py-8">
         <NotebooksSkeleton />
+        <div className="mt-8 grid gap-8">
+          <SummarySkeleton />
+          <TopicSkeleton />
+        </div>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ export async function checkPdf(
   pdf: Blob,
   reader: PdfReader,
   limits = PDF_LIMITS,
-): Promise<{ pageCount: number } | { error: SourceError }> {
+): Promise<{ pageCount: number; text: string } | { error: SourceError }> {
   if (pdf.size > limits.maxBytes) return { error: "too_large" };
   if (!(await hasPdfSignature(pdf))) return { error: "not_pdf" };
 
@@ -16,5 +16,5 @@ export async function checkPdf(
   if ("error" in content) return content;
   if (content.pageCount > limits.maxPages) return { error: "too_many_pages" };
   if (!content.hasText) return { error: "no_text" };
-  return { pageCount: content.pageCount };
+  return { pageCount: content.pageCount, text: content.text };
 }

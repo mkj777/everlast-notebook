@@ -1,5 +1,4 @@
 import { AnswerModelError, type AnswerModel } from "../application/ports";
-import type { Turn } from "../domain/context";
 
 const TEXT =
   "Die Rückgabe dauert höchstens 14 Tage. Danach gilt der volle Preis.";
@@ -12,12 +11,13 @@ const QUOTES = [
  * Antwortet ohne Schlüssel und Netz, meist dasselbe. Ein Wort in der Frage wählt einen anderen Ausgang:
  * „Mindestlohn“ steht nicht in den Quellen, „überlastet“ scheitert beim ersten Mal, „Guthaben“ jedes Mal,
  * „langsam“ braucht drei Sekunden, „erfunden“ zitiert eine Quelle, die es nicht gibt. „dort“ sucht das Thema
- * im Verlauf: Ging es vorher um das Zurückgeben, kommt die Stelle zu den Kosten, sonst nichts.
+ * im Verlauf: Ging es vorher um das Zurückgeben, kommt die Stelle zu den Kosten, sonst nichts. „Welche
+ * Dateien“ wiederholt den Überblick.
  */
 export class FakeAnswerModel implements AnswerModel {
   private readonly failed = new Set<string>();
 
-  async answer(input: { store: string; sourceIds: string[]; turns: Turn[] }) {
+  async answer(input: Parameters<AnswerModel["answer"]>[0]) {
     const question = input.turns.at(-1)?.text ?? "";
     if (question.includes("langsam"))
       await new Promise((resolve) => setTimeout(resolve, 3_000));
@@ -51,6 +51,19 @@ export class FakeAnswerModel implements AnswerModel {
         ],
       };
     }
+    if (question.includes("Welche Dateien"))
+      return {
+        text: input.overview,
+        citations: [
+          {
+            sourceId: input.sourceIds[0]!,
+            page: 1,
+            quotedText: QUOTES[0]!,
+            start: 0,
+            end: input.overview.length,
+          },
+        ],
+      };
     const sourceId = question.includes("erfunden")
       ? crypto.randomUUID()
       : input.sourceIds[0]!;

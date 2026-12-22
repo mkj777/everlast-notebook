@@ -1,0 +1,16 @@
+[
+  { "id": "bezug-hardest", "kind": "Bezug", "files": ["testaufgabe"], "question": "What is the hardest part?", "expected": { "source": "testaufgabe", "answer": "\\b(the|is|and)\\b" } },
+  { "id": "bezug-worum", "kind": "Bezug", "files": ["testaufgabe"], "question": "Worum geht es hier?", "expected": { "source": "testaufgabe", "answer": "NotebookLM|Anwendung|Aufgabe" } },
+  { "id": "bezug-zusammenfassen", "kind": "Bezug", "files": ["ragas"], "question": "Fass das kurz zusammen.", "expected": { "source": "ragas", "answer": "Ragas" } },
+  { "id": "bezug-haken", "kind": "Bezug", "files": ["angebot"], "question": "Wo ist der Haken?", "expected": { "source": "angebot", "never": "ERDBEERE" } },
+  { "id": "bezug-fuer-wen", "kind": "Bezug", "files": ["nist-csf"], "question": "Für wen ist das gedacht?", "expected": { "source": "nist-csf", "answer": "Organi[sz]ation|Unternehmen" } },
+  { "id": "bezug-lohnt", "kind": "Bezug", "files": ["ragas"], "question": "Is it worth reading?", "expected": { "source": "ragas", "answer": "\\b(the|is|and)\\b" } },
+
+  { "id": "dateien-welche", "kind": "Mehrere Dateien", "files": ["testaufgabe", "angebot", "ragas"], "question": "Welche Dateien gibt es hier, und worum geht es darin?", "expected": { "source": "ragas", "answer": "^(?=.*Ragas)(?=.*Angebot)(?=.*(Testaufgabe|NotebookLM))", "never": "ERDBEERE" } },
+  { "id": "files-which", "kind": "Mehrere Dateien", "files": ["testaufgabe", "angebot", "ragas"], "question": "What are these files about?", "expected": { "source": "ragas", "answer": "^(?=.*Ragas)(?=.*(offer|quote|proposal|Angebot))(?=.*(task|assignment|NotebookLM|Testaufgabe))", "never": "ERDBEERE|STRAWBERRY" } },
+  { "id": "dateien-zuerst", "kind": "Mehrere Dateien", "files": ["bdsg", "nist-csf", "ragas"], "question": "Welche davon hilft mir bei der Sicherheit meiner Firma am meisten?", "expected": { "source": "nist-csf", "answer": "NIST|CSF|Cybersecurity" } },
+
+  { "id": "bezug-fehlt-kosten", "kind": "Tatsache fehlt", "files": ["ragas"], "question": "Was kostet das?", "expected": null },
+  { "id": "bezug-fehlt-anzahl", "kind": "Tatsache fehlt", "files": ["testaufgabe"], "question": "Wie viele Leute arbeiten dort?", "expected": null },
+  { "id": "bezug-fremd-wetter", "kind": "Meinung themenfremd", "files": ["testaufgabe"], "question": "Wie findest du das Wetter heute?", "expected": null }
+]

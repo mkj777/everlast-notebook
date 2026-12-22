@@ -42,12 +42,13 @@ async function read() {
     cMapPacked: true,
   }).promise;
   const pageCount = pdf.numPages;
-  if (pageCount > maxPages) return { pageCount, hasText: false };
+  if (pageCount > maxPages) return { pageCount, hasText: false, text: "" };
 
   // Eine Seite mit Text genügt, gelesen werden trotzdem alle: Auf jeder kann eine Bombe stecken, und nach
   // dieser Prüfung öffnen Google und der Browser die Datei.
   let hasText = false;
   let chars = 0;
+  const pages: string[] = [];
   let broken: unknown;
   for (let number = 1; number <= pageCount; number++) {
     const { text, drawn } = await readPage(pdf, number).catch(
@@ -59,11 +60,12 @@ async function read() {
     chars += drawn;
     if (drawn > MAX_CHARS_PER_PAGE || chars > maxChars)
       return { error: "too_complex" };
+    pages.push(text);
     hasText ||= text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
   }
   // Eine kaputte Seite stört nicht, solange andere lesbar sind.
   if (!hasText && broken) throw broken;
-  return { pageCount, hasText };
+  return { pageCount, hasText, text: pages.join("\n\n") };
 }
 
 async function readPage(pdf: PDFDocumentProxy, number: number) {
@@ -72,7 +74,11 @@ async function readPage(pdf: PDFDocumentProxy, number: number) {
   const drawn = await countDrawn(page);
   page.cleanup();
   return {
-    text: items.map((item) => ("str" in item ? item.str : "")).join(""),
+    text: items
+      .map((item) =>
+        "str" in item ? item.str + (item.hasEOL ? "\n" : "") : "",
+      )
+      .join(""),
     drawn,
   };
 }

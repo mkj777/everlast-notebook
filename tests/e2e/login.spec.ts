@@ -45,6 +45,9 @@ test("Login führt immer zur Startseite und setzt sichere Cookies", async ({
       httpOnly: true,
       secure: true,
       sameSite: "Lax",
+      // Mit diesem Präfix nimmt der Browser das Cookie nur von genau dieser Adresse an. Sonst könnte eine
+      // andere Subdomain dem Nutzer eine fremde Session unterschieben.
+      name: expect.stringMatching(/^__Host-/),
     });
   // Mit Session kommt die Anfrage bei der (fehlenden) Route an.
   expect((await page.request.get("/api/neu")).status()).toBe(404);

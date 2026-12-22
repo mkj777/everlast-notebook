@@ -56,9 +56,7 @@ function visit(ip: string) {
     user: {},
   };
   const value = `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
-  const cookie = ["sb-127-auth-token", "__Host-session"]
-    .map((name) => `${name}=${value}`)
-    .join("; ");
+  const cookie = `session=${value}`;
   return proxy(
     new NextRequest("http://localhost/api/neu", {
       headers: { cookie, "x-forwarded-for": ip },

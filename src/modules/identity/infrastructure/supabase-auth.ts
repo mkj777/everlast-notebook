@@ -6,10 +6,15 @@ import {
 import type { LoginResult, PasswordAuth } from "../application/login";
 import type { User } from "../domain/user";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const cookieOptions: CookieOptionsWithName = {
+  // Mit __Host- nimmt der Browser das Cookie nur von genau dieser Adresse an. Sonst könnte eine andere
+  // Subdomain dem Nutzer eine fremde Session unterschieben. Das Präfix verlangt `secure`.
+  name: isProduction ? "__Host-session" : "session",
   // Standard von @supabase/ssr ist false. JavaScript im Browser braucht die Session nicht.
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: isProduction,
   sameSite: "lax",
 };
 

@@ -10,33 +10,43 @@ import {
 /** Mehr Dateien nennt der Überblick nicht einzeln. Sie liegen ja daneben. */
 const MAX_LISTED = 5;
 
-const isReady = ({ state }: FileEntry) => state.status === "ready";
 const hasSummary = ({ summary }: FileEntry) => summary.status === "ready";
+
+/**
+ * Bereite Dateien, denn nur die kennt die KI. Gibt es noch keine, kann auch niemand fragen. Dann zählt, was
+ * schon zusammengefasst ist: Der Import eines langen PDFs dauert viel länger.
+ */
+function describable(files: FileEntry[]): FileEntry[] {
+  const ready = files.filter(({ state }) => state.status === "ready");
+  return ready.length > 0
+    ? ready
+    : files.filter((file) => isBusy(file) && hasSummary(file));
+}
 
 /** Gibt es etwas zu zeigen oder kommt gleich etwas? Ohne Zusammenfassung bleibt der Chat, wie er war. */
 export function hasOverview(files: FileEntry[]): boolean {
-  const ready = files.filter(isReady);
-  return ready.length > 0
-    ? ready.some((file) => hasSummary(file) || isSummarizing(file))
+  const known = describable(files);
+  return known.length > 0
+    ? known.some((file) => hasSummary(file) || isSummarizing(file))
     : files.some(isBusy);
 }
 
 /**
  * Worum es im Notebook geht, über dem Verlauf. Eine Datei bekommt ihre Zusammenfassung, mehrere bekommen je
- * eine Zeile. Gezeigt wird nur, was die KI auch weiß: bereite Dateien.
+ * eine Zeile.
  */
 export function Overview({ files }: { files: FileEntry[] }) {
-  const ready = files.filter(isReady);
-  const only = ready.length === 1 ? ready[0]! : undefined;
-  const more = ready.length - MAX_LISTED;
+  const known = describable(files);
+  const only = known.length === 1 ? known[0]! : undefined;
+  const more = known.length - MAX_LISTED;
   return (
     <section
       aria-label="Überblick"
       className="mx-auto w-full max-w-reading shrink-0"
     >
-      {ready.length > 1 ? (
+      {known.length > 1 ? (
         <ul className="grid grid-cols-1 gap-4">
-          {ready.slice(0, MAX_LISTED).map((file) => (
+          {known.slice(0, MAX_LISTED).map((file) => (
             <li key={file.id} className="text-label wrap-anywhere">
               <p className="font-medium">{displayName(file)}</p>
               <Late loading={isSummarizing(file)} skeleton={<TopicSkeleton />}>

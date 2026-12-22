@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { citeAnswer, splitAtCitations, type FoundCitation } from "./citations";
 
-const READY = new Set(["gesetz", "vertrag"]);
+const READY = new Map([
+  ["gesetz", "gesetz"],
+  ["vertrag", "vertrag"],
+]);
 
 /** Ein Zitat, das `claim` im Text belegt. */
 const cite = (
@@ -130,6 +133,32 @@ it("der Beleg zeigt den Satz, der die Antwort stützt, nicht den Anfang des Absc
   // Eine Antwort in einer anderen Sprache teilt kein Wort mit der Quelle.
   expect(excerpt("Yes.")).toBe(
     "Gegenüber einem Verantwortlichen gilt Absatz 5.",
+  );
+});
+
+it("nennt Dateien nie bei ihrer ID, und die Ziffern bleiben an ihrem Platz", () => {
+  const id = "b03f7cf2-e0d6-41b5-9c0d-0ca7be4cffc2";
+  const text = `- Mappe.pdf (\`${id}.pdf\`): Regeln.\n- In ${id}.pdf steht mehr [${id}.pdf].`;
+  const until = (part: string) => ({
+    sourceId: id,
+    quotedText: part,
+    start: 0,
+    end: text.indexOf(part) + part.length,
+  });
+  const answer = citeAnswer(
+    {
+      text,
+      citations: [
+        cite(text, "", until(`(\`${id}.pdf`)),
+        cite(text, "", until("Regeln")),
+        cite(text, "", until("steht mehr")),
+      ],
+    },
+    new Map([[id, "Mappe.pdf"]]),
+  );
+  if (answer.kind !== "answer") throw new Error("keine Antwort");
+  expect(splitAtCitations(answer.text, answer.citations).join("|")).toBe(
+    "- Mappe.pdf:|1| Regeln.|2|\n- In Mappe.pdf steht mehr.|3",
   );
 });
 

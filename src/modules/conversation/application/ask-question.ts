@@ -106,7 +106,11 @@ async function findAnswer(
   });
   if (!found) return { kind: "no_match" };
   // Noch einmal gelesen: Der Nutzer kann inzwischen eine Datei entfernt haben.
-  return citeAnswer(found, idsOf(await readySources(notebookId, deps)));
+  const ready = await readySources(notebookId, deps);
+  return citeAnswer(
+    found,
+    new Map(ready.map(({ id, filename }) => [id, filename])),
+  );
 }
 
 const idsOf = (sources: { id: string }[]) =>

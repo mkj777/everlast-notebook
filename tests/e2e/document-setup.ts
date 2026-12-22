@@ -96,7 +96,7 @@ export function realAnswer(id: string, sources: Record<string, string>) {
         };
       }),
     },
-    new Set(Object.values(sources)),
+    new Map(Object.entries(sources).map(([name, id]) => [id, `${name}.pdf`])),
   );
   if (answer.kind !== "answer") throw new Error(`${id} hat keine Zitate`);
   return answer;

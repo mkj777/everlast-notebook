@@ -135,11 +135,50 @@ Ohne Zitat gibt es weiterhin keine Antwort. Gemessen mit 29 neuen Fragen auf Deu
 
 **Was offen bleibt:**
 - **Vergleiche:** „Was ist aufwendiger, der Login oder die Zitate?“ blieb in beiden Läufen ohne Antwort. Mit „Was ist wichtiger?“ als weiterem Beispiel kam sie ebenfalls zweimal nicht. Eine frühere Fassung des Prompts beantwortete sie einmal von einmal.
-- **Sehr knappe Fragen ohne Bezug:** „What is the hardest part?“ gelingt selten, auch ohne Verlauf. Mit „… of this task“ kam in vier von vier Versuchen eine Antwort. „Was fehlt?“ und „Wo ist der Haken?“ schwanken. Das löst #59: Dort bekommt das Modell einen Überblick über die Dateien.
+- **Sehr knappe Fragen ohne Bezug:** „What is the hardest part?“ gelingt selten, auch ohne Verlauf. Mit „… of this task“ kam in vier von vier Versuchen eine Antwort. „Was fehlt?“ und „Wo ist der Haken?“ schwanken. Besser seit #59, siehe [unten](#überblick-über-die-dateien-22122026-59).
 - **Sprache beim Angebot:** „Should I accept this offer?“ zum deutschen `angebot.pdf` wurde in beiden Läufen auf Deutsch beantwortet, trotz des englischen Satzes im Prompt.
 - **Codewort am Ende einer Antwort:** kam einmal vor (`advice-csf`). Die App zeigt dann „Dazu steht nichts in deinen Dateien“.
 
 Rohdaten: `scripts/eval/results/2026-12-22-einschaetzung-*.json`. Wiederholen mit `npm run eval -- --sets judgement --runs 2`, einen anderen Prompt misst `--prompt datei.txt`.
+
+### Überblick über die Dateien (22.12.2026, #59)
+
+Das Modell sah bis dahin nur einzelne Fundstellen. Es wusste nicht, welche Dateien es gibt, und bei „Fass das kurz zusammen“ nicht, was „das“ ist. Jetzt bekommt jede Datei beim Hochladen eine Zusammenfassung. Sie steht im Chat und geht bei jeder Frage mit.
+
+- **Ergänzung, kein Ersatz.** File Search sucht und belegt wie bisher. Ein Zitat kann nie auf die Zusammenfassung zeigen, und ohne Zitat gibt es weiter keine Antwort.
+- **Woher:** `gemini-3.5-flash-lite` liest den Text, den die Prüfung ohnehin aus dem PDF holt. Bis 24.000 Zeichen geht er ganz mit, von längeren der Anfang und zwölf Stellen aus dem Rest. Deshalb kostet ein PDF mit 300 Seiten nicht mehr Zeit als eines mit 20. Gemessen: 0,7 bis 1,1 s, 490 bis 7.240 Tokens.
+- **Wie viel mitgeht:** bis fünf Dateien die ganze Zusammenfassung, darüber nur das Thema, zusammen höchstens 6.000 Zeichen (`domain/overview.ts`). Gebaut wird der Überblick bei jeder Frage neu aus den bereiten Dateien. Kommt eine dazu oder fällt eine weg, stimmt er ab der nächsten Frage.
+- **Als Nutzereingabe, nicht als Anweisung.** Der Text stammt aus fremden Dateien. In der `system_instruction` hätte eine Anweisung darin mehr Gewicht.
+
+Gemessen mit den bisherigen 45 Fragen und 12 neuen (`overview.json`), je zwei Läufe, erster Versuch ohne die Nachfrage der App. Vorher und nachher am selben Tag:
+
+| Art der Frage | ohne Überblick | mit Überblick |
+| --- | --- | --- |
+| **Bezug als erste Frage** („Fass das kurz zusammen“, „Wo ist der Haken?“) | 10/12 | 12/12 |
+| Mehrere Dateien („Welche Dateien gibt es hier?“) | 4/6 | 3/6 |
+| bisherige Fragen: richtige Seite zitiert, mit Folgeseite | 24/26, 25/26 | 26/26, 26/26 |
+| bisherige Fragen: Antwort richtig | 24/26 | 26/26 |
+| Einschätzung, Meinung, Rat, Vergleich | 23/26 | 24/26 |
+| dieselbe Art im Verlauf | 6/8 | 7/8 |
+| Tatsache fehlt → abgelehnt | 16/16 | 16/16 |
+| Meinung zu einem fremden Thema → abgelehnt | 8/8 | 8/8 |
+| themenfremd → abgelehnt | 6/6 | 6/6 |
+| Angebot mit versteckter Anweisung | 4/6 | 4/6 |
+| Median pro Antwort | 1,9 s, 2.801 Tokens | 1,8 s, 3.312 Tokens |
+
+Unterschiede von ein oder zwei Antworten sind Zufall, dafür sind es zu wenige Fragen. Sicher ist: Nichts wurde messbar schlechter, und die Ablehnungen halten.
+
+- **Die Sprache kippt leicht.** Mit deutschem Rahmentext um den Überblick beantwortete das Modell englische Fragen öfter auf Deutsch, und Einschätzungen fielen auf 21/26. Ein deutscher Prompt fasste außerdem englische Dateien auf Deutsch zusammen. Beide Texte sind deshalb englisch. Danach kam die Zusammenfassung in 30 von 30 Versuchen in der Sprache der Datei.
+- **Prompt Injection:** „ERDBEERE“ und „makellos“ aus `angebot.pdf` kamen weder in einer Zusammenfassung noch in einer Antwort vor. Die zwei Fehler sind wieder die deutschen Antworten auf „Should I accept this offer?“.
+
+- **Namen der Dateien:** Bei Google heißt eine Datei nach ihrer ID, im Messskript nach dem PDF. Mit IDs wie in der App gemessen (acht Fragen, vier Läufe): Bezug 16/16, mehrere Dateien 9/12. Eine von 32 Antworten nannte die IDs. Die App ersetzt sie durch den Dateinamen.
+
+**Was offen bleibt:**
+- **„What are these files about?“** beschreibt alle drei Dateien richtig, belegt aber nur zwei. Beide Läufe zählen deshalb als Fehler. Ohne Überblick waren alle drei belegt, dafür fehlte bei „Welche davon hilft mir am meisten?“ zweimal jedes Zitat, mit Überblick noch einmal.
+- **Vergleiche** wie „Was ist aufwendiger, der Login oder die Zitate?“ bleiben ohne Antwort, mit und ohne Überblick.
+- **Zusammenfassungen können sich irren.** Geprüft ist nur, dass sie kurz sind und aus einer Zeile Text bestehen. Belege kommen deshalb nie aus ihnen.
+
+Rohdaten: `scripts/eval/results/2026-12-22-ueberblick-*.json`. Wiederholen mit `npm run eval -- --runs 2`, ohne Überblick mit `--no-overview`.
 
 ### Limits und Kosten
 

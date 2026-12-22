@@ -1,6 +1,6 @@
 # Testsatz für die Suche
 
-Drei echte und zwei kurze PDFs. `questions.json` prüft die Suche nach Tatsachen (Issue #5), `judgement.json` Einschätzungen, fehlende Tatsachen und Anweisungen aus Dateien (Issue #55). Damit misst `scripts/eval` die Antworten von Gemini File Search. Alle Seitenangaben zählen die PDF-Seiten ab 1, nicht die gedruckten Seitenzahlen.
+Drei echte und zwei kurze PDFs. `questions.json` prüft die Suche nach Tatsachen (Issue #5), `judgement.json` Einschätzungen, fehlende Tatsachen und Anweisungen aus Dateien (Issue #55), `overview.json` Fragen mit Bezug und zu mehreren Dateien (Issue #59). Damit misst `scripts/eval` die Antworten von Gemini File Search. Alle Seitenangaben zählen die PDF-Seiten ab 1, nicht die gedruckten Seitenzahlen.
 
 | Datei | Inhalt | Warum im Testsatz | Lizenz |
 | --- | --- | --- | --- |

@@ -29,18 +29,27 @@ const TITLE_MS = 60_000;
 function useNewTitles(notebooks: NotebookSummary[]) {
   const router = useRouter();
   const unnamed = notebooks.filter(({ title }) => title === DEFAULT_TITLE);
-  const changedAt = Math.max(
+  // „Zurück“ zeigt die Liste von vorhin. Einmal nachfragen, ob inzwischen Dateien oder ein Titel da sind.
+  const stale = useRef(unnamed.length > 0);
+  useEffect(() => {
+    if (stale.current) router.refresh();
+    stale.current = false;
+  }, [router]);
+
+  const addedAt = Math.max(
     0,
-    ...unnamed.map((notebook) => notebook.changedAt.getTime()),
+    ...unnamed
+      .filter(({ sourceCount }) => sourceCount > 0)
+      .map(({ changedAt }) => changedAt.getTime()),
   );
   useEffect(() => {
-    if (Date.now() - changedAt > TITLE_MS) return;
+    if (Date.now() - addedAt > TITLE_MS) return;
     const timer = setInterval(() => {
-      if (Date.now() - changedAt > TITLE_MS) clearInterval(timer);
+      if (Date.now() - addedAt > TITLE_MS) clearInterval(timer);
       else router.refresh();
     }, TITLE_POLL_MS);
     return () => clearInterval(timer);
-  }, [changedAt, router]);
+  }, [addedAt, router]);
 }
 
 export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {

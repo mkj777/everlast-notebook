@@ -14,12 +14,15 @@ export type FoundCitation = {
 /**
  * Macht aus dem Text des Modells eine Antwort. Es bleiben nur Zitate auf bereite Quellen des Notebooks.
  * Bleibt keins übrig, gibt es keine Antwort: Unbelegtes zeigt die App nicht.
+ *
+ * `readySources` ordnet jeder ID ihren Dateinamen zu.
  */
 export function citeAnswer(
   found: { text: string; citations: FoundCitation[] },
-  readySources: ReadonlySet<string>,
+  readySources: ReadonlyMap<string, string>,
 ): Answer {
   const raw = storable(found.text).trimEnd();
+  const plain = (text: string) => named(withoutMarkdown(text), readySources);
   const text = plain(raw);
   const citations: Citation[] = [];
 
@@ -60,11 +63,20 @@ export function citeAnswer(
  * Das Modell gliedert mit Markdown. Zu sehen ist nur Text: Listen lesen sich auch so, Sternchen und Rauten
  * stören.
  */
-const plain = (text: string) =>
+const withoutMarkdown = (text: string) =>
   text
     .replaceAll("**", "")
     .replace(/^( *)\* +/gm, "$1- ")
     .replace(/^#+ +/gm, "");
+
+/** Bei Google heißt eine Datei nach ihrer ID. Manchmal nennt das Modell sie so, meist als Zusatz in Klammern. */
+function named(text: string, sources: ReadonlyMap<string, string>) {
+  for (const [id, filename] of sources)
+    text = text
+      .replace(new RegExp(` ?[([]\`?${id}(\\.pdf)?\`?([)\\]]|$)`, "g"), "")
+      .replace(new RegExp(`${id}(\\.pdf)?`, "g"), () => filename);
+  return text;
+}
 
 /** Das Zitat endet vor dem Satzzeichen, die Ziffer gehört dahinter. */
 function afterSentence(text: string, end: number): number {

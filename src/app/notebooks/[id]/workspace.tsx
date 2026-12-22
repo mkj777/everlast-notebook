@@ -154,9 +154,10 @@ export function Workspace({
                       type="button"
                       title="Umbenennen"
                       onClick={() => setEditingTitle(true)}
-                      className="line-clamp-2 w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
+                      className="w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
                     >
-                      {notebook.title}
+                      {/* Eigenes Element: Im Innenabstand wäre sonst die dritte Zeile angeschnitten zu sehen. */}
+                      <span className="line-clamp-2">{notebook.title}</span>
                     </button>
                   </h1>
                 )

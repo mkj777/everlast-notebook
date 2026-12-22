@@ -212,7 +212,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 
 **Akzeptanzkriterien:**
 - [x] Bei 375 px Breite gibt es kein horizontales Scrollen
-- [x] Im Notebook schaltet man über Tabs zwischen Dateien und Chat um. Der Viewer füllt den Bildschirm, das Kreuz oder „Zurück“ führt dorthin zurück, wo man herkam
+- [x] Im Notebook schaltet man über Tabs zwischen Dateien und Chat um. Der Viewer füllt den Bildschirm, der Pfeil oben links oder „Zurück“ führt dorthin zurück, wo man herkam
 - [x] Bedienelemente sind mindestens 44 × 44 px groß. Das Eingabefeld bleibt bei geöffneter Tastatur sichtbar
 - [x] Ein Upload über die Dateiauswahl des Handys funktioniert
 - [x] Playwright-Tests laufen zusätzlich mit einem Mobil-Viewport
@@ -273,6 +273,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
   - Barrierefreiheit (WCAG AA, Fokus, 44 × 44 px)
   - die Liste der Basis-Komponenten
 - [x] Ob es einen Dark Mode gibt, ist entschieden und begründet
+- [x] Jede Ansicht hat denselben Rahmen, und jedes Icon steht für genau eine Handlung. Beides regelt `docs/design-system.md`, Tests prüfen den Platz von Profil und Rückweg und gleichen die Icons mit dem Code ab
 
 ### US-019: Tailwind-Design-Tokens
 **Beschreibung:** Als Entwickler brauche ich die Tokens des Design-Systems als zweites Dokument und als Tailwind-Theme, damit Farben, Abstände und Schriften nur an einer Stelle definiert sind.

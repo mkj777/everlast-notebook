@@ -14,7 +14,7 @@ export function Chat({
   loading: boolean;
   onCite: (number: number) => void;
 }) {
-  const { exchanges, ready, ask } = workspace;
+  const { exchanges, ask } = workspace;
   const scroller = useRef<HTMLDivElement>(null);
   const seen = useRef(exchanges);
 
@@ -32,7 +32,7 @@ export function Chat({
         role="log"
         aria-label="Verlauf"
         tabIndex={0}
-        className="flex-1 overflow-y-auto px-4 py-6 -outline-offset-2 tablet:p-8"
+        className="flex-1 overflow-y-auto px-4 py-6 -outline-offset-2 tablet:px-8 tablet:pt-10 tablet:pb-8"
       >
         {loading ? (
           <ChatSkeleton />
@@ -51,7 +51,7 @@ export function Chat({
           </div>
         )}
       </div>
-      <Composer ready={ready} maxLength={1000} onAsk={ask} />
+      <Composer maxLength={1000} onAsk={ask} />
     </>
   );
 }

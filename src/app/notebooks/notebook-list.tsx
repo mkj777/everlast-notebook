@@ -2,18 +2,30 @@
 
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
-import { Plus } from "@/components/icons";
+import { IconText } from "@/components/icon-text";
+import { FileText, Plus, TriangleAlert } from "@/components/icons";
+import { NotebooksSkeleton } from "@/components/skeleton";
 import type { NotebookSummary } from "@/modules/notebooks/domain/notebook";
 import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
 import { createNotebookAction } from "./actions";
 import { NotebookMenu } from "./notebook-menu";
 import { TitleField } from "./title-field";
-import { countFiles, useNotebookRemoval } from "./use-notebook-removal";
+import { useNotebookRemoval } from "./use-notebook-removal";
 
 // Feste Zeitzone, sonst rechnen Server und Browser verschieden.
 const DATE = new Intl.DateTimeFormat("de-DE", {
@@ -52,22 +64,26 @@ function useNewTitles(notebooks: NotebookSummary[]) {
   }, [addedAt, router]);
 }
 
-export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
-  useNewTitles(notebooks);
+/** Die ganze Übersicht. Kopfzeile und Profil stehen sofort da, die Liste kommt nach. */
+export function NotebookList({
+  notebooks,
+  profile,
+}: {
+  notebooks: Promise<NotebookSummary[]>;
+  profile: ReactNode;
+}) {
   const [creating, startCreating] = useTransition();
   const [createFailed, setCreateFailed] = useState(false);
   /** Schon gelöscht, aber noch in der Liste vom Server. */
   const [removed, setRemoved] = useState<string[]>([]);
-  const removal = useNotebookRemoval((id) => setRemoved([...removed, id]));
   const createButton = useRef<HTMLButtonElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  const shown = notebooks.filter(({ id }) => !removed.includes(id));
 
   const create = (
     <Button
       ref={createButton}
       variant="primary"
       icon={<Plus />}
+      aria-label="Neues Notebook"
       busy={creating}
       onClick={() => {
         setCreateFailed(false);
@@ -80,24 +96,89 @@ export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
         });
       }}
     >
-      Neues Notebook
+      Notebook
     </Button>
   );
 
   return (
+    <div className="flex min-h-dvh flex-col p-safe">
+      <AppHeader
+        home
+        actions={
+          <>
+            <Suspense>
+              <IfAny notebooks={notebooks} removed={removed}>
+                {create}
+              </IfAny>
+            </Suspense>
+            {profile}
+          </>
+        }
+      >
+        <h1 className="truncate text-title">Notebooks</h1>
+      </AppHeader>
+      <main className="mx-auto flex w-full max-w-reading flex-1 flex-col py-2 tablet:py-10">
+        {createFailed && (
+          <p role="alert" className="mb-4 text-label text-danger">
+            <IconText icon={TriangleAlert}>
+              Das Notebook konnte nicht angelegt werden. Versuch es erneut.
+            </IconText>
+          </p>
+        )}
+        <Suspense fallback={<NotebooksSkeleton />}>
+          <List
+            notebooks={notebooks}
+            removed={removed}
+            onRemoved={(id) => setRemoved([...removed, id])}
+            create={create}
+            createButton={createButton}
+          />
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
+const without = (notebooks: NotebookSummary[], removed: string[]) =>
+  notebooks.filter(({ id }) => !removed.includes(id));
+
+/** Ohne Notebooks steht „Hinzufügen“ in der Mitte der Seite und nicht noch einmal in der Kopfzeile. */
+function IfAny({
+  notebooks,
+  removed,
+  children,
+}: {
+  notebooks: Promise<NotebookSummary[]>;
+  removed: string[];
+  children: ReactNode;
+}) {
+  return without(use(notebooks), removed).length > 0 && children;
+}
+
+function List({
+  notebooks,
+  removed,
+  onRemoved,
+  create,
+  createButton,
+}: {
+  notebooks: Promise<NotebookSummary[]>;
+  removed: string[];
+  onRemoved: (id: string) => void;
+  create: ReactNode;
+  createButton: RefObject<HTMLButtonElement | null>;
+}) {
+  const all = use(notebooks);
+  useNewTitles(all);
+  const removal = useNotebookRemoval(onRemoved);
+  const opener = useRef<HTMLButtonElement>(null);
+  const shown = without(all, removed);
+
+  return (
     <>
-      <div className="mb-8 flex min-h-target flex-wrap items-center justify-between gap-4">
-        <h1 className="text-display">Notebooks</h1>
-        {shown.length > 0 && create}
-      </div>
-      {createFailed && (
-        <p role="alert" className="mb-4 text-label text-danger">
-          Das Notebook konnte nicht angelegt werden. Versuch es erneut.
-        </p>
-      )}
       {shown.length === 0 ? (
         <EmptyState
-          icon={<FileIcon format="PDF" className="w-12" />}
+          icon={<FileIcon format="PDF" className="w-16" />}
           title="Leg dein erstes Notebook an"
           action={create}
         >
@@ -157,9 +238,14 @@ function NotebookRow({
           <span className="line-clamp-2 text-title wrap-anywhere">
             {notebook.title}
           </span>
-          <span className="text-caption text-ink-muted">
-            {countFiles(notebook.sourceCount)}, geändert am{" "}
-            {DATE.format(notebook.changedAt)}
+          <span className="flex gap-3 text-caption text-ink-muted tabular-nums">
+            <IconText icon={FileText} small>
+              {notebook.sourceCount}
+              <span className="sr-only">
+                {notebook.sourceCount === 1 ? " Datei" : " Dateien"}
+              </span>
+            </IconText>
+            geändert am {DATE.format(notebook.changedAt)}
           </span>
         </Link>
       )}

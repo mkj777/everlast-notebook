@@ -3,6 +3,7 @@ import { Button } from "@/components/button";
 import { DocumentHeader } from "@/components/document-header";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
+import { Trash2 } from "@/components/icons";
 import { DocumentSkeleton } from "@/components/skeleton";
 import { CITATIONS, type SourceFile, type Workspace } from "./workspace";
 
@@ -65,7 +66,7 @@ function Unreadable({
       title={failed ? "In dieser Datei ist kein lesbarer Text" : file.info}
       action={
         failed && (
-          <Button variant="outline" onClick={onRemove}>
+          <Button variant="outline" icon={<Trash2 />} onClick={onRemove}>
             Datei entfernen
           </Button>
         )

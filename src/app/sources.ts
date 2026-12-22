@@ -22,13 +22,17 @@ function getSearchIndex(): SearchIndex {
       : new GeminiSearchIndex(process.env.GEMINI_API_KEY ?? ""));
 }
 
-/** Alles, was die Anwendungsfälle rund um Quellen brauchen. */
-export async function getSourceDeps() {
-  const admin = createClient(
+/** Datenbank und Storage mit den Rechten des Servers, an Row Level Security vorbei. */
+export const getAdminClient = () =>
+  createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     process.env.SUPABASE_SECRET_KEY ?? "",
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
+
+/** Alles, was die Anwendungsfälle rund um Quellen brauchen. */
+export async function getSourceDeps() {
+  const admin = getAdminClient();
   return {
     own: new SupabaseOwnSources(await getSessionClient()),
     records: new SupabaseSourceRecords(admin),

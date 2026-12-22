@@ -163,8 +163,11 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 ## Chat
 
 - **Frage** rechts in einer Sprechblase (`accent-soft`), **Antwort** links ohne Kasten. So bleibt lange Schrift ruhig.
-- **Belege** unter der Antwort, einer pro Zitat: Ziffer, Auszug in einer Zeile, darunter Datei und Seite. Eine Seite gibt es nur beim PDF.
-- **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Rechts steht, wie viele Dateien bereit sind.
+- **Antwort ist nur Text.** Absätze und Listen bleiben, Markdown, HTML, Links und Bilder gibt es nicht. Sie könnten aus einer fremden Datei stammen.
+- **Belege** unter der Antwort, einer pro Stelle: Ziffer, Auszug in einer Zeile, darunter Datei und Seite. Der Auszug ist der Satz, der die Aussage stützt. Eine Seite gibt es nur beim PDF.
+- **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Rechts steht, wie viele Dateien bereit sind, bei einer zu langen Frage die Zahl der Zeichen. Solange eine Antwort läuft, kann man schreiben, aber nicht senden.
+- **Leer:** Das Zeichen in `quiet` und „Was möchtest du wissen?“.
+- **Scrollen:** Eine neue Frage und ihre Antwort rücken ins Bild. Ist die Antwort länger als der Bereich, beginnt er oben mit der Frage.
 
 ## Zitate
 
@@ -177,6 +180,7 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 - **Sprung:** Ist die Stelle nicht zu sehen, scrollt das Dokument sie ins obere Drittel. Dann zieht sich das Grün mit `animate-mark` einmal darüber.
 - **Blättern:** Die Kopfzeile des Dokuments zählt die Stellen („Stelle 1 von 3“) und führt zur vorigen und nächsten.
 - **Datei entfernt:** Marke und Beleg bleiben lesbar, lassen sich aber nicht mehr öffnen. Der Beleg sagt, warum.
+- **Nicht zu öffnen** heißt: kein Button, keine Reaktion auf die Maus. So sehen bis zum Viewer ([#9](https://github.com/mkj777/everlast-notebook/issues/9)) alle Belege aus.
 - Über einem echten PDF liegt die Farbe mit `mix-blend-multiply`, damit die Schrift darunter schwarz bleibt.
 
 ## Typografie
@@ -245,4 +249,4 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |
 | Dateikachel mit Status | eigenes Markup | siehe [Dateien](#dateien) |
 
-Zitatmarke, Beleg und Hervorhebung im Dokument gehören zu den Feature-Issues und bauen auf diesen Komponenten auf.
+Aus dem Chat (#7) kommen `chat.tsx` (Frage, keine Treffer, Fehler, Eingabefeld) und `cited-answer.tsx` (Antwort mit Marken und Belegen) dazu. Die Hervorhebung im Dokument gehört zu #9.

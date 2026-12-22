@@ -30,6 +30,34 @@ export async function createNotebook(userId: string, title = "Verträge") {
   return data.id as string;
 }
 
+/** Eine Datei, die schon durchsuchbar ist, ohne sie hochzuladen. */
+export async function addReadySource(
+  userId: string,
+  notebookId: string,
+  filename = "Mietvertrag.pdf",
+) {
+  await admin
+    .from("notebooks")
+    .update({ file_search_store: `fileSearchStores/${notebookId}` })
+    .eq("id", notebookId)
+    .throwOnError();
+  const { data } = await admin
+    .from("sources")
+    .insert({
+      user_id: userId,
+      notebook_id: notebookId,
+      filename,
+      size_bytes: 1,
+      page_count: 4,
+      status: "ready",
+      file_search_document: "documents/test",
+    })
+    .select()
+    .single()
+    .throwOnError();
+  return data.id as string;
+}
+
 type User = Awaited<ReturnType<typeof createUser>>;
 
 /** Angemeldet, mit einem eigenen leeren Notebook. */

@@ -74,6 +74,22 @@ Der Schlüssel kommt aus `GEMINI_API_KEY` oder aus der `.env.local` im Haupt-Che
 - **Löschen** funktioniert: Nach dem Löschen eines Dokuments kamen keine Zitate mehr daraus. Ein gelöschter Store antwortet mit 404. Beides braucht `force: true`, sobald Inhalt da ist.
 - **`store: false`** gehört in jede Anfrage. Sonst speichert Google Frage und Antwort im Gratis-Tarif einen Tag lang ([Doku](https://aistudio.google.com/docs/interactions-overview#data-storage-retention)).
 
+### Nachgemessen mit dem Prompt der App (22.12.2026, #7)
+
+Das Messskript nutzt seitdem den Prompt der App (`answer-prompt.ts`) und sucht wie sie nur in den genannten Quellen. Gemessen an denselben 16 Fragen, je ein Lauf:
+
+| Prompt | richtige Seite zitiert | ohne jedes Zitat | Antwort richtig | themenfremd erkannt |
+| --- | --- | --- | --- | --- |
+| mit „Schreibe ohne Markdown“ am Ende | 9/13 | **3/13** | 13/13 | 3/3 |
+| **ohne diesen Satz, dafür „Belege jede Aussage mit einem Zitat aus File Search“ (gewählt)** | 12/13, mit Folgeseite 13/13 | 0/13 | 13/13 | 3/3 |
+
+- **Vorgaben zur Form kosten Zitate.** „Als reiner Text ohne Markdown und ohne Links“ ließ in drei Stichproben jedes Zitat verschwinden. Das Modell schreibt deshalb, wie es will, und die App räumt Sternchen und Rauten weg. Jede Änderung am Prompt gehört nachgemessen.
+- **Ein neuer Versuch ohne Zitate.** Kommt eine Antwort ohne ein einziges Zitat, fragt der Adapter genau einmal nach. Sonst stünde bei einer richtigen Antwort „Dazu steht nichts in deinen Dateien“.
+- **`metadata_filter` funktioniert** mit `source_id="…" OR source_id="…"`, geprüft mit bis zu 100 Quellen. Die App sucht damit nur in bereiten Quellen. Die Prüfung der Zitate danach bleibt trotzdem.
+- **`url_citation`:** Manchmal nennt das Modell zusätzlich Webseiten, aus denen es einen Satz kennt. Das sind keine Belege und sie werden verworfen.
+- **`end_index`** liegt vor dem Satzzeichen. Die App setzt die Marke dahinter.
+- **Dauer:** Der Median lag in dieser Nacht bei 16 s statt 3,6 s, dazu kamen einzelne 503. Bei 503 gibt es ebenfalls genau einen neuen Versuch, alles zusammen innerhalb von 45 s.
+
 ### Limits und Kosten
 
 | Frage | Antwort | Quelle |

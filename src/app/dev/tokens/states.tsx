@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NoMatch, Question } from "./chat";
+import { AnswerProblem, NoMatch, Question } from "@/components/chat";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
@@ -41,13 +41,10 @@ export function States() {
       </State>
       <State>
         <Question>Gilt das auch für Azubis?</Question>
-        <div role="alert" className="grid justify-items-start gap-4">
-          <p className="text-pretty text-danger">
-            Das KI-Kontingent ist gerade aufgebraucht. Versuch es in einer
-            Minute erneut.
-          </p>
-          <Button variant="outline">Erneut versuchen</Button>
-        </div>
+        <AnswerProblem onRetry={() => {}}>
+          Das KI-Kontingent ist gerade aufgebraucht. Versuch es in einer Minute
+          erneut.
+        </AnswerProblem>
       </State>
       <State>
         <Question>Wie hoch ist der Mindestlohn?</Question>

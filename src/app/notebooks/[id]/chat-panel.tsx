@@ -1,0 +1,173 @@
+import { useEffect, useRef } from "react";
+import {
+  AnswerProblem,
+  Composer,
+  countFiles,
+  NoMatch,
+  Question,
+} from "@/components/chat";
+import { CitedAnswer } from "@/components/cited-answer";
+import { EmptyState } from "@/components/empty-state";
+import { Mark } from "@/components/mark";
+import { Waiting } from "@/components/waiting";
+import { splitAtCitations } from "@/modules/conversation/domain/citations";
+import type {
+  Answer,
+  AnswerError,
+  Exchange,
+} from "@/modules/conversation/domain/exchange";
+import { MAX_QUESTION_LENGTH } from "@/modules/conversation/domain/question";
+import { displayName, isBusy, type FileEntry } from "./file-entry";
+import {
+  isPending,
+  useChat,
+  type ChatEntry,
+  type ChatRefusal,
+} from "./use-chat";
+
+export function ChatPanel({
+  notebookId,
+  initialExchanges,
+  files,
+}: {
+  notebookId: string;
+  initialExchanges: Exchange[];
+  files: FileEntry[];
+}) {
+  const { entries, busy, ask, retry } = useChat(notebookId, initialExchanges);
+  const ready = files.filter(({ state }) => state.status === "ready");
+  const scroller = useRef<HTMLDivElement>(null);
+
+  // Eine neue Frage und ihre Antwort rücken ins Bild. Eine lange Antwort beginnt oben mit ihrer Frage.
+  const last = entries.at(-1);
+  const progress = last && `${last.key} ${isPending(last)}`;
+  useEffect(() => {
+    const newest = scroller.current?.querySelector<HTMLElement>(
+      "article:last-of-type",
+    );
+    if (newest) scroller.current?.scrollTo({ top: newest.offsetTop - 24 });
+  }, [progress]);
+
+  return (
+    <>
+      <div
+        ref={scroller}
+        role="log"
+        aria-label="Verlauf"
+        tabIndex={0}
+        className="relative flex flex-1 flex-col overflow-y-auto px-4 py-6 -outline-offset-2 tablet:p-8"
+      >
+        {entries.length === 0 ? (
+          <EmptyState
+            icon={<Mark tone="quiet" className="size-16" />}
+            title={
+              ready.length > 0
+                ? "Was möchtest du wissen?"
+                : "Hier stellst du deine Fragen"
+            }
+          />
+        ) : (
+          <div className="mx-auto grid w-full max-w-reading grid-cols-1 gap-10">
+            {entries.map((entry) => (
+              <article key={entry.key} className="grid grid-cols-1 gap-4">
+                <Question>{entry.question}</Question>
+                <Waiting
+                  busy={isPending(entry)}
+                  label={`Sucht in ${countFiles(ready.length)}`}
+                >
+                  <Outcome
+                    entry={entry}
+                    files={ready}
+                    busy={busy}
+                    onRetry={() => retry(entry)}
+                  />
+                </Waiting>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+      <Composer
+        ready={ready.length}
+        locked={
+          ready.length > 0
+            ? undefined
+            : files.some(isBusy)
+              ? "Gleich geht es los, deine Datei wird noch verarbeitet"
+              : "Füge zuerst eine Datei hinzu"
+        }
+        busy={busy}
+        maxLength={MAX_QUESTION_LENGTH}
+        onAsk={ask}
+      />
+    </>
+  );
+}
+
+function Outcome({
+  entry: { answer, refusal },
+  files,
+  busy,
+  onRetry,
+}: {
+  entry: ChatEntry;
+  files: FileEntry[];
+  busy: boolean;
+  onRetry: () => void;
+}) {
+  const problem = refusal ?? (answer?.kind === "error" && answer.error);
+  if (problem)
+    return (
+      <AnswerProblem
+        onRetry={problem === "not_found" ? undefined : onRetry}
+        disabled={busy}
+      >
+        {PROBLEMS[problem]}
+      </AnswerProblem>
+    );
+  if (answer?.kind === "no_match") return <NoMatch />;
+  if (answer?.kind === "answer") return <Cited answer={answer} files={files} />;
+  return null;
+}
+
+/** Bis zum Viewer (#9) lassen sich die Stellen nicht öffnen, deshalb ohne `onOpen`. */
+function Cited({
+  answer: { text, citations },
+  files,
+}: {
+  answer: Extract<Answer, { kind: "answer" }>;
+  files: FileEntry[];
+}) {
+  const passages = citations.map(({ sourceId, page, excerpt }, index) => {
+    const file = files.find(({ id }) => id === sourceId);
+    const source = file && { name: displayName(file), page };
+    return [index + 1, { quote: excerpt, source }] as const;
+  });
+  return (
+    <CitedAnswer
+      parts={splitAtCitations(text, citations)}
+      passages={Object.fromEntries(passages)}
+    />
+  );
+}
+
+const QUOTA =
+  "Das KI-Kontingent ist gerade aufgebraucht. Versuch es in einer Minute erneut.";
+
+const PROBLEMS: Record<AnswerError | ChatRefusal, string> = {
+  limit: QUOTA,
+  app_limit: QUOTA,
+  user_limit:
+    "Du hast gerade viele Fragen gestellt. Versuch es in einer Minute erneut.",
+  overloaded: "Die KI ist gerade überlastet. Versuch es gleich erneut.",
+  timeout: "Die Antwort hat zu lange gedauert. Versuch es erneut.",
+  failed: "Das hat nicht geklappt. Versuch es erneut.",
+  interrupted: "Die Antwort wurde abgebrochen. Versuch es erneut.",
+  busy: "In diesem Notebook läuft noch eine andere Frage. Versuch es gleich erneut.",
+  no_sources: "Keine Datei ist bereit. Füge eine hinzu und versuch es erneut.",
+  not_found: "Dieses Notebook gibt es nicht mehr. Öffne ein anderes.",
+  not_sent:
+    "Der Server ist nicht zu erreichen. Prüfe deine Verbindung und versuch es erneut.",
+  empty: "Die Frage ist leer.",
+  too_long: `Die Frage ist zu lang. Erlaubt sind ${MAX_QUESTION_LENGTH} Zeichen.`,
+};

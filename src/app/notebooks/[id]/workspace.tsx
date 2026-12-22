@@ -6,11 +6,12 @@ import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
 import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
 import { ConfirmDialog } from "@/components/dialog";
-import { EmptyState } from "@/components/empty-state";
 import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
+import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
 import type { Source } from "@/modules/sources/domain/source";
+import { ChatPanel } from "./chat-panel";
 import { DocumentPanel } from "./document-panel";
 import { displayName, type FileEntry } from "./file-entry";
 import { FilesPanel } from "./files-panel";
@@ -27,15 +28,20 @@ const hasFiles = (event: DragEvent) =>
 export function Workspace({
   notebook,
   initialSources,
+  initialExchanges,
 }: {
   notebook: Notebook;
   initialSources: Source[];
+  initialExchanges: Exchange[];
 }) {
   const { files, add, remove, retry, isLocal } = useFiles(
     notebook.id,
     initialSources,
   );
-  const [area, setArea] = useState<Area>("files");
+  // Auf dem Handy ist nur ein Bereich zu sehen. Wer schon gefragt hat, will zurück zu seinen Antworten.
+  const [area, setArea] = useState<Area>(
+    initialExchanges.length > 0 ? "chat" : "files",
+  );
   const [openId, setOpenId] = useState<string>();
   const open = files.find(({ id }) => id === openId);
   // Ist die offene Datei weg, bleibt auf dem Handy sonst ein leerer Bildschirm.
@@ -155,8 +161,10 @@ export function Workspace({
             label="Chat"
             className={`${PANEL} ${visible("chat")} tablet:flex`}
           >
-            <ChatPlaceholder
-              ready={files.some(({ state }) => state.status === "ready")}
+            <ChatPanel
+              notebookId={notebook.id}
+              initialExchanges={initialExchanges}
+              files={files}
             />
           </TabArea>
           {open && (
@@ -229,17 +237,4 @@ function useRemoval(remove: (id: string) => Promise<boolean>) {
       },
     },
   };
-}
-
-/** Bis der Chat kommt (#7). */
-function ChatPlaceholder({ ready }: { ready: boolean }) {
-  return ready ? (
-    <EmptyState icon={null} title="Deine Dateien sind bereit">
-      Fragen dazu kannst du hier bald stellen.
-    </EmptyState>
-  ) : (
-    <EmptyState icon={null} title="Füge zuerst eine Datei hinzu">
-      Hier geht es weiter, sobald eine Datei bereit ist.
-    </EmptyState>
-  );
 }

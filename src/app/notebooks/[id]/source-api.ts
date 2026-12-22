@@ -3,7 +3,7 @@ import type { Source } from "@/modules/sources/domain/source";
 
 /** Die Aufrufe aus dem Browser. Ist der Server nicht zu erreichen, werfen sie. */
 
-async function call(path: string, init?: RequestInit) {
+export async function call(path: string, init?: RequestInit) {
   const response = await fetch(path, init);
   // Die Session ist abgelaufen. Beim Neuladen führt proxy.ts zum Login.
   if (response.status === 401) location.reload();

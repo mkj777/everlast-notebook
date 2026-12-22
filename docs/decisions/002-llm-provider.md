@@ -32,7 +32,7 @@ Gegen Mistral spricht vor allem, dass unklar ist, ob die API im kostenlosen Modu
 
 - **Zitate kommen von File Search und werden geprüft:** File Search liefert zu jeder Antwort Zitate mit Dokument und Seite. Der Server übernimmt nur Zitate auf Dokumente bereiter Quellen dieses Notebooks (PRD, FR-8).
 - **Austauschbarkeit:** Der Anbieter steckt hinter einem eigenen Interface (Port im Fachbereich `conversation`). Ein Wechsel betrifft eine Implementierung und die Umgebungsvariablen (PRD, FR-17). Tests laufen mit einer Fake-Implementierung.
-- **Limits des Gratis-Tarifs:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit pro Nutzer schützt das Kontingent (PRD, FR-16).
+- **Limits des Gratis-Tarifs:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit in der Datenbank schützt das Kontingent (PRD, FR-16): 5 Fragen pro Minute und Nutzer, 12 für alle zusammen. Die drei übrigen Anfragen sind Reserve für den zweiten Versuch.
 - **Suche über Gemini File Search:** Die Suche läuft über das fertige RAG der Gemini API (001). Die Antwort kommt als normaler Text mit Zitaten, nicht als JSON. Mit JSON-Schema verliert `gemini-3.5-flash-lite` fast alle Zitate (1 von 13, siehe 001).
 
 ## Ergebnisse der Prüfung (#5, 21.12.2026)

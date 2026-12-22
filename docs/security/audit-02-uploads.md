@@ -6,13 +6,13 @@
 
 ## Ergebnis
 
-Kein Weg führte an fremde Dateien, und kein PDF hat in der App Code ausgeführt oder etwas nachgeladen. Gefunden wurden vier Schwächen mit geringer Wirkung, drei behoben und eine nur teilweise. Drei Punkte sind bewusst akzeptiert.
+Kein Weg führte an fremde Dateien, und kein PDF hat in der App Code ausgeführt oder etwas nachgeladen. Gefunden wurden vier Schwächen mit geringer Wirkung, drei behoben und eine zum Teil. Der Rest davon und drei weitere Punkte sind bewusst akzeptiert.
 
 | Nr. | Fund | Schwere | Status |
 | --- | --- | --- | --- |
 | 1 | Die Prüfung endete nach der ersten Seite mit Text | niedrig | behoben, [`6f411bd`](https://github.com/mkj777/everlast-notebook/commit/6f411bd) |
 | 2 | Löschen während eines Uploads konnte die Datei zurücklassen | niedrig | behoben, [`f58895b`](https://github.com/mkj777/everlast-notebook/commit/f58895b) |
-| 3 | Ein riesiges Bild im PDF nimmt dem Browser fast 3 GB Speicher | niedrig | teilweise behoben, [`ab81bd4`](https://github.com/mkj777/everlast-notebook/commit/ab81bd4) |
+| 3 | Ein riesiges Bild im PDF nimmt dem Browser fast 3 GB Speicher | niedrig | teilweise behoben, [`ab81bd4`](https://github.com/mkj777/everlast-notebook/commit/ab81bd4), [`024364a`](https://github.com/mkj777/everlast-notebook/commit/024364a), Rest akzeptiert |
 | 4 | Eine lange Punktreihe im PDF friert den Tab beim Öffnen eines Zitats ein | niedrig | behoben, [`bb4c848`](https://github.com/mkj777/everlast-notebook/commit/bb4c848) |
 | 5 | Verschachtelte Zeichenbefehle beschäftigen den Viewer, bis man ihn schließt | niedrig | akzeptiert |
 | 6 | Ein angemeldeter Nutzer kann die Verarbeitung für andere verzögern | niedrig | akzeptiert |
@@ -44,7 +44,7 @@ Die Schwere ist gemeint wie in [Audit 1](audit-01-auth.md). Bei 3, 4 und 5 schad
 - **Szenario:** Die Prüfung auf dem Server liest Text und entpackt keine Bilder. Ein einfarbiges Bild ist gepackt winzig, im Browser kostet es 4 Byte pro Pixel.
 - **Nachgestellt:** Bei einem PDF mit 855 KB und einem Bild von 30.000 mal 30.000 Pixeln belegte der Tab in Chrome 2,9 GB. Auf dem Handy dürfte er abstürzen, das ist nicht geprüft.
 - **Fix:** Der Viewer lässt Bilder mit mehr als 75 Millionen Pixeln weg. Ein Scan in A3 mit 600 dpi passt noch. Was größer als 16,7 Millionen Pixel ist, verkleinert er.
-- **Offen:** Die Grenze von 75 Millionen gilt nicht für die Maske eines Bildes, und pdf.js entpackt eine Maske immer ganz. In Chrome (headless, unter Linux) belegte eine Maske von 14.000 mal 14.000 Pixeln an einem Bild von 1 Pixel ohne die Verkleinerung rund 1,9 GB zusätzlich, mit ihr 0,7 GB. Bei 30.000 mal 30.000 waren es 4,4 und 2,8 GB. Eine winzige Datei kann den Tab also weiter zum Absturz bringen. pdf.js hat dafür keine Grenze.
+- **Akzeptierter Rest:** Die Grenze von 75 Millionen gilt nicht für die Maske eines Bildes, und pdf.js entpackt eine Maske immer ganz. In Chrome (headless, unter Linux) belegte eine Maske von 14.000 mal 14.000 Pixeln an einem Bild von 1 Pixel ohne die Verkleinerung rund 1,9 GB zusätzlich, mit ihr 0,7 GB. Bei 30.000 mal 30.000 waren es 4,4 und 2,8 GB. Eine winzige Datei kann den Tab also weiter zum Absturz bringen. Dagegen hilft nur ein eigener Eingriff in pdf.js, der bei jedem Update nachgezogen werden müsste. Das lohnt sich nicht: Betroffen ist nur der Tab, der die Datei öffnet. Server, andere Nutzer und gespeicherte Daten sind es nicht.
 - **Test:** `tests/e2e/document.spec.ts` mit `bildbombe.pdf` und `maskenbombe.pdf`. Der zweite prüft, dass die Seite gezeichnet wird, nicht den Speicher.
 
 ### 4. Eine lange Punktreihe friert den Tab beim Öffnen eines Zitats ein (niedrig)

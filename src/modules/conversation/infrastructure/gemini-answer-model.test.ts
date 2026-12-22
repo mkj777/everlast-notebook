@@ -37,8 +37,10 @@ const CITED = {
     },
   ],
 };
-const refuse = (status: number) => async () =>
-  Response.json({ error: { code: status, message: "Nein" } }, { status });
+const refuse =
+  (status: number, message = "Nein") =>
+  async () =>
+    Response.json({ error: { code: status, message } }, { status });
 
 const ask = (answerMs = 5_000) =>
   new GeminiAnswerModel("schlüssel", { answerMs, retryAfterMs: 1 }).answer({
@@ -155,6 +157,12 @@ it("ohne ein einziges Zitat fragt es genau einmal nach", async () => {
 
 it.each([
   ["Kontingent erschöpft", refuse(429), "limit"],
+  ["Guthaben leer", refuse(402), "unavailable"],
+  [
+    "Ausgabenlimit erreicht",
+    refuse(429, "Your project has exceeded its monthly spending cap."),
+    "unavailable",
+  ],
   ["Anfrage abgelehnt", refuse(400), "failed"],
   ["kein Netz", () => Promise.reject(new TypeError("fetch failed")), "failed"],
 ])("%s: kein neuer Versuch", async (_case, answer, failure) => {

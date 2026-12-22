@@ -4,6 +4,8 @@ export type AnswerError =
   | "limit"
   /** Der Anbieter nimmt gerade keine Anfragen an. */
   | "overloaded"
+  /** Guthaben oder Ausgabenlimit beim Anbieter ist aufgebraucht. Das ändert nur der Betreiber. */
+  | "unavailable"
   | "timeout"
   | "failed"
   /** Der Server hat die Antwort nicht zu Ende gebracht. */

@@ -8,6 +8,7 @@ const MODEL = "gemini-3.5-flash-lite";
 const ANSWER_MS = 45_000;
 const RETRY_AFTER_MS = 2_000;
 
+const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
 const UNAVAILABLE = 503;
 
@@ -149,7 +150,10 @@ function charactersIn(text: string, bytes: number): number {
 }
 
 function classify(error: unknown) {
-  const { status } = error as { status?: number };
+  const { status, message } = error as { status?: number; message?: string };
+  // Ein erreichtes Ausgabenlimit meldet Google wie das Minutenlimit, nur mit anderem Text (ADR 002).
+  if (status === PAYMENT_REQUIRED || /spending cap/i.test(message ?? ""))
+    return "unavailable";
   if (status === TOO_MANY_REQUESTS) return "limit";
   if (status === UNAVAILABLE) return "overloaded";
   return "failed";

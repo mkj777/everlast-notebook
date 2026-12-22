@@ -5,7 +5,7 @@
 
 ## Kontext
 
-Zu jeder Frage muss die App die passenden Stellen in den PDFs eines Notebooks finden. Die Antwort zitiert diese Stellen, und ein Klick auf ein Zitat springt auf die richtige Seite im PDF. Der KI-Anbieter ist Google Gemini (002). Es wird nichts gekauft.
+Zu jeder Frage muss die App die passenden Stellen in den PDFs eines Notebooks finden. Die Antwort zitiert diese Stellen, und ein Klick auf ein Zitat springt auf die richtige Seite im PDF. Der KI-Anbieter ist Google Gemini (002). Es wird nichts gekauft (Stand 21.12.2026, inzwischen läuft Gemini mit Abrechnung, siehe 002).
 
 ## Optionen
 
@@ -72,7 +72,7 @@ Der Schlüssel kommt aus `GEMINI_API_KEY` oder aus der `.env.local` im Haupt-Che
 - **Strukturierte Ausgabe** lässt sich mit File Search kombinieren, aber beim gewählten Modell verschwinden dabei fast alle Zitate. Deshalb: normaler Text mit Annotationen, und für „keine passende Stelle“ ein festes Codewort im Systemprompt. Eine Antwort ohne Zitat gilt ebenfalls als „keine passende Stelle“.
 - **Folgefragen** funktionieren, wenn der Verlauf als `user_input` und `model_output` in `input` mitgeht. Was genau mitgeht, steht [unten](#folgefragen-22122026-8).
 - **Löschen** funktioniert: Nach dem Löschen eines Dokuments kamen keine Zitate mehr daraus. Ein gelöschter Store antwortet mit 404. Beides braucht `force: true`, sobald Inhalt da ist.
-- **`store: false`** gehört in jede Anfrage. Sonst speichert Google Frage und Antwort im Gratis-Tarif einen Tag lang ([Doku](https://aistudio.google.com/docs/interactions-overview#data-storage-retention)).
+- **`store: false`** gehört in jede Anfrage. Sonst speichert Google Frage und Antwort: mit Abrechnung 55 Tage lang, im Gratis-Tarif einen Tag ([Doku](https://aistudio.google.com/docs/interactions-overview#data-storage-retention)).
 
 ### Nachgemessen mit dem Prompt der App (22.12.2026, #7)
 
@@ -109,6 +109,10 @@ Geprüft mit wenigen echten Anfragen an das BDSG. Das ist eine Stichprobe, keine
 - In der App, nach der Frage zur Videoüberwachung: „Und wann müssen die Daten gelöscht werden?“ fand mit Verlauf zweimal von zwei die Löschregel für Videodaten (§ 4, Seite 7). Ohne Verlauf kam zweimal von zwei die allgemeine Regel.
 
 ### Limits und Kosten
+
+Stand 21.12.2026 im Gratis-Tarif. Seit dem 22.12.2026 läuft Gemini mit Abrechnung in Tier 1 (002). Das ändert zwei Zeilen:
+- **Indexieren:** Die Embeddings kosten 0,15 $ je Million Tokens ([Preise](https://ai.google.dev/gemini-api/docs/pricing)). Speicher und Embeddings bei der Suche bleiben kostenlos.
+- **Speicher:** 10 GB pro Projekt statt 1 GB ([Doku](https://ai.google.dev/gemini-api/docs/file-search#rate-limits)). Enger ist jetzt Supabase Storage mit 1 GB im Gratis-Tarif ([Preise](https://supabase.com/pricing)). Die App erlaubt deshalb 300 MB pro Nutzer und 800 MB für alle. Bei Google sind das mit dem Faktor 3 rund 2,4 GB.
 
 | Frage | Antwort | Quelle |
 | --- | --- | --- |

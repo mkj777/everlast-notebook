@@ -15,6 +15,7 @@ import type {
 
 const IMPORT_ERRORS: Record<SearchIndexFailure, SourceError> = {
   limit: "import_limit",
+  unavailable: "import_unavailable",
   timeout: "import_timeout",
   failed: "import_failed",
 };

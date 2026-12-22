@@ -10,9 +10,9 @@ const QUOTES = [
 
 /**
  * Antwortet ohne Schlüssel und Netz, meist dasselbe. Ein Wort in der Frage wählt einen anderen Ausgang:
- * „Mindestlohn“ steht nicht in den Quellen, „überlastet“ scheitert beim ersten Mal, „langsam“ braucht drei
- * Sekunden, „erfunden“ zitiert eine Quelle, die es nicht gibt. „dort“ sucht das Thema im Verlauf:
- * Ging es vorher um das Zurückgeben, kommt die Stelle zu den Kosten, sonst nichts.
+ * „Mindestlohn“ steht nicht in den Quellen, „überlastet“ scheitert beim ersten Mal, „Guthaben“ jedes Mal,
+ * „langsam“ braucht drei Sekunden, „erfunden“ zitiert eine Quelle, die es nicht gibt. „dort“ sucht das Thema
+ * im Verlauf: Ging es vorher um das Zurückgeben, kommt die Stelle zu den Kosten, sonst nichts.
  */
 export class FakeAnswerModel implements AnswerModel {
   private readonly failed = new Set<string>();
@@ -22,6 +22,8 @@ export class FakeAnswerModel implements AnswerModel {
     if (question.includes("langsam"))
       await new Promise((resolve) => setTimeout(resolve, 3_000));
     if (question.includes("Mindestlohn")) return null;
+    if (question.includes("Guthaben"))
+      throw new AnswerModelError("unavailable");
     if (question.includes("überlastet")) {
       const key = `${input.store} ${question}`;
       if (!this.failed.has(key)) {

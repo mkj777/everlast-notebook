@@ -1,6 +1,10 @@
 export type SearchIndexFailure =
   /** Kontingent oder Speicher beim Anbieter ist erschöpft. */
-  "limit" | "timeout" | "failed";
+  | "limit"
+  /** Guthaben oder Ausgabenlimit beim Anbieter ist aufgebraucht. Das ändert nur der Betreiber. */
+  | "unavailable"
+  | "timeout"
+  | "failed";
 
 export class SearchIndexError extends Error {
   constructor(

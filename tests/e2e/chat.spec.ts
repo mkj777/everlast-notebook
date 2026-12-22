@@ -134,6 +134,17 @@ test("Fehler des Anbieters: verständlich, auch nach dem Neuladen, und wiederhol
   expect(await stored(notebookId)).toHaveLength(2);
 });
 
+test("leeres Guthaben: Die KI ist nicht verfügbar, und niemand soll in einer Minute wiederkommen", async ({
+  page,
+  notebookId,
+}) => {
+  await page.goto(`/notebooks/${notebookId}`);
+  await ask(page, "Ist noch Guthaben da?");
+  const problem = exchange(page, "Guthaben").getByRole("alert");
+  await expect(problem).toContainText("Die KI ist gerade nicht verfügbar.");
+  await expect(problem).not.toContainText("Minute");
+});
+
 test("während der Antwort neu laden: sie läuft weiter und kommt genau einmal", async ({
   page,
   notebookId,
@@ -405,8 +416,9 @@ test.describe("ohne unsere Oberfläche", () => {
     expect(await stored(notebookId)).toEqual([]);
   });
 
-  test("doppelt abgeschickt wird einmal gefragt, mehr als fünf pro Minute nie", async ({
+  test("doppelt abgeschickt wird einmal gefragt, mehr als 30 pro Minute nie", async ({
     page: { request },
+    user,
     notebookId,
   }) => {
     const statuses = await Promise.all(
@@ -415,13 +427,16 @@ test.describe("ohne unsere Oberfläche", () => {
       ),
     );
     expect(statuses.sort()).toEqual([201, 409, 409]);
-    for (let i = 2; i <= 5; i++)
-      expect(
-        (await post(request, notebookId, { question: `Frage ${i}` })).status(),
-      ).toBe(201);
-    const refused = await post(request, notebookId, { question: "Frage 6" });
+    // Die Fragen 2 bis 29 trägt der Test selbst ein, das geht schneller.
+    await admin
+      .from("question_attempts")
+      .insert(Array.from({ length: 28 }, () => ({ user_id: user.id })))
+      .throwOnError();
+    const last = await post(request, notebookId, { question: "Frage 30" });
+    expect(last.status()).toBe(201);
+    const refused = await post(request, notebookId, { question: "Frage 31" });
     expect(refused.status()).toBe(429);
     expect(await refused.json()).toEqual({ error: "user_limit" });
-    expect(await stored(notebookId)).toHaveLength(10);
+    expect(await stored(notebookId)).toHaveLength(4);
   });
 });

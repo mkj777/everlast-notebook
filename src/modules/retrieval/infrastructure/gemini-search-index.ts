@@ -11,9 +11,12 @@ const REQUEST_MS = 20_000;
 const POLL_MS = 1_000;
 
 const NOT_FOUND = 404;
+const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
 /** `RESOURCE_EXHAUSTED` in der Zählung von gRPC, so meldet es ein laufender Import. */
 const GRPC_RESOURCE_EXHAUSTED = 8;
+/** Leeres Guthaben und erreichtes Ausgabenlimit. Beim Limit unterscheidet nur der Text (ADR 002). */
+const OUT_OF_MONEY = /prepayment credits|spending cap/i;
 
 /** Gemini File Search. Was beim Bauen zu beachten war, steht in docs/decisions/001-retrieval.md. */
 export class GeminiSearchIndex implements SearchIndex {
@@ -104,10 +107,9 @@ export class GeminiSearchIndex implements SearchIndex {
       operation = await this.ai.operations.get({ operation });
     }
     if (operation.error)
-      throw new SearchIndexError(
-        operation.error.code === GRPC_RESOURCE_EXHAUSTED ? "limit" : "failed",
-        { cause: operation.error },
-      );
+      throw new SearchIndexError(classifyImport(operation.error), {
+        cause: operation.error,
+      });
     return required(operation.response?.documentName);
   }
 }
@@ -134,10 +136,22 @@ async function attempt<T>(call: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Der Fehler eines laufenden Imports. Er kommt mit HTTP 200. */
+function classifyImport({
+  code,
+  message,
+}: Record<string, unknown>): SearchIndexFailure {
+  if (OUT_OF_MONEY.test(String(message))) return "unavailable";
+  return code === GRPC_RESOURCE_EXHAUSTED ? "limit" : "failed";
+}
+
 function classify(error: unknown): SearchIndexFailure {
-  if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS)
-    return "limit";
   const { name, message } = error as Error;
+  if (error instanceof ApiError) {
+    if (error.status === PAYMENT_REQUIRED || OUT_OF_MONEY.test(message))
+      return "unavailable";
+    if (error.status === TOO_MANY_REQUESTS) return "limit";
+  }
   return /TimeoutError|AbortError/.test(name) || /timed? ?out/i.test(message)
     ? "timeout"
     : "failed";

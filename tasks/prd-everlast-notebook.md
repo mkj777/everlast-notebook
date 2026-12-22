@@ -15,7 +15,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
-| KI | Google Gemini API im Gratis-Tarif mit `gemini-3.5-flash-lite`, siehe `docs/decisions/002-llm-provider.md` |
+| KI | Google Gemini API mit `gemini-3.5-flash-lite`, seit dem 22.12.2026 mit Abrechnung (Tier 1), siehe `docs/decisions/002-llm-provider.md` |
 | Suche in den Quellen | Gemini File Search (fertiges RAG der Gemini API), ein Store pro Notebook, hinter einem Port, siehe `docs/decisions/001-retrieval.md`. Geprüft und gemessen in US-010 |
 
 ## 2. Ziele
@@ -166,7 +166,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - [ ] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf eine Stelle, die File Search geliefert hat, also auf Quelle, Seite und zitierten Text
 - [ ] Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Alle anderen werden verworfen und nie angezeigt
 - [ ] Fährt man mit der Maus über eine Zitatmarke oder tippt sie an, erscheinen Quellname, Seite und Textausschnitt
-- [ ] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent des Gratis-Tarifs (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“
+- [ ] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“. Bei leerem Guthaben (HTTP 402) sagt die App, dass die KI gerade nicht verfügbar ist
 - [ ] Frage und Antwort samt Zitaten werden gespeichert
 - [ ] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Der KI-Anbieter und File Search stecken hinter Ports und werden in den Tests ersetzt
 - [ ] Typecheck und Lint sind grün
@@ -345,12 +345,12 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - FR-13: Das System muss jeden Fehler als verständliche Meldung auf Deutsch anzeigen. Das gilt für Upload, Verarbeitung, Suche, KI-Anbieter, fehlende Rechte und nicht gefundene Daten. Technische Details erscheinen nicht in der Oberfläche.
 - FR-14: Das System muss ab 375 px Breite vollständig bedienbar sein.
 - FR-15: Das System muss geheime Schlüssel ausschließlich serverseitig verwenden.
-- FR-16: Das System muss Anfragen an den KI-Anbieter pro Nutzer begrenzen, zum Beispiel auf X Fragen pro Minute. Sonst verbraucht ein einzelner Nutzer das Kontingent des Gratis-Tarifs für alle, auch für die Prüfer.
+- FR-16: Das System muss Anfragen an den KI-Anbieter pro Nutzer begrenzen: 30 Fragen pro Minute und Nutzer, 100 für alle zusammen. Sonst verursacht ein einzelner Nutzer unbegrenzt Kosten und verbraucht das Guthaben für alle, auch für die Prüfer.
 - FR-17: Das System muss den KI-Anbieter nur über ein eigenes Interface ansprechen. Ein Anbieterwechsel ändert dann nur eine Implementierung und die Umgebungsvariablen.
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source, die Hobby-Tarife von Vercel und Supabase und der Gratis-Tarif der Gemini API, inklusive File Search
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Einzige Ausnahme ist die Gemini API inklusive File Search, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
 - Eine eigene RAG-Pipeline (Zerlegen, Embeddings, eigene Suche). Sie ist nur der Ausweg aus `docs/decisions/001-retrieval.md`
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
@@ -399,7 +399,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 - Die Laufzeit einer Funktion ist begrenzt. Die Verarbeitung eines PDFs muss in eine Funktion passen, oder sie wird aufgeteilt. Das aktuelle Limit muss zu Beginn geprüft werden, daraus folgt das Seitenlimit.
 
 **Grenzen von Supabase Hobby (Free)**
-- Speicher: 500 MB Datenbank, 1 GB Storage, 50 MB pro Datei. Daraus folgen die Limits pro PDF, vorgeschlagen sind 20 MB und 300 Seiten (Frage 9.4).
+- Speicher: 500 MB Datenbank, 1 GB Storage, 50 MB pro Datei. Daraus folgen die Limits pro PDF, vorgeschlagen sind 20 MB und 300 Seiten (Frage 9.4), und die Grenzen für alle PDFs zusammen: 300 MB pro Nutzer, 800 MB für alle.
 - Ein Projekt wird nach 7 Tagen ohne Aktivität pausiert. Das darf bis zur Bewertung nicht passieren, zum Beispiel durch einen Vercel-Cron, der täglich eine Abfrage macht.
 - Mails sind stark begrenzt. Den Testnutzer lege ich deshalb per Seed oder im Dashboard an, ohne Bestätigungsmail.
 
@@ -431,7 +431,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 
 ## 9. Offene Fragen
 
-1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Es bleibt beim Gratis-Tarif, weil die App ein befristetes Testprojekt ist.
+1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Seit dem 22.12.2026 läuft es mit Abrechnung (Tier 1) statt im Gratis-Tarif.
 2. **Suche:** entschieden und gemessen, es ist Gemini File Search (`docs/decisions/001-retrieval.md`).
 3. **Registrierung:** Offen für alle (dann ist das Rate Limit wichtig) oder nur vorab angelegte Konten wie der Testzugang?
 4. **Limits pro PDF:** Vorgeschlagen sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.

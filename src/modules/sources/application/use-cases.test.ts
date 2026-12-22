@@ -184,6 +184,7 @@ describe("Verarbeiten", () => {
 
   it.each([
     ["limit", "import_limit"],
+    ["unavailable", "import_unavailable"],
     ["timeout", "import_timeout"],
     ["failed", "import_failed"],
   ] as const)(

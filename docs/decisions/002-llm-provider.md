@@ -1,6 +1,6 @@
 # 002: KI-Anbieter ist Google Gemini
 
-- **Status:** angenommen. Modell und Limits sind durch #5 geklärt. Es bleibt beim Gratis-Tarif, auch für den Testzugang (siehe unten).
+- **Status:** angenommen. Modell geklärt durch #5. Seit dem 22.12.2026 läuft Gemini mit Abrechnung in Tier 1, siehe [Mit Abrechnung](#mit-abrechnung-tier-1-22122026-49). Was unten über den Gratis-Tarif steht, ist überholt und bleibt zum Nachlesen.
 - **Datum:** 2026-12-21. Eine erste Fassung vom selben Tag nannte Mistral. Sie wurde verworfen, die Gründe stehen unten.
 
 ## Kontext
@@ -13,6 +13,43 @@ Die Vorgaben:
 - **Claude scheidet aus.**
 - **Ein Anbieter:** Wenn möglich soll ein einziger Anbieter für Chat und Embeddings reichen.
 
+## Mit Abrechnung: Tier 1 (22.12.2026, #49)
+
+**Entscheidung von Max:** Das Gemini-Projekt bekommt ein Abrechnungskonto. Modell und Anbieter bleiben. Das ersetzt die [Entscheidung vom 21.12.](#gratis-tarif-und-nutzer-im-ewr) für den Gratis-Tarif.
+
+**Gründe:**
+- 15 Anfragen pro Minute für alle zusammen sind zu wenig, wenn mehrere Personen gleichzeitig testen. Sie teilen sich ein Konto.
+- Die Bedingungen erlauben eine App für Nutzer im EWR nur über „Paid Services“. Das sind Aufrufe über ein Projekt mit aktivem Abrechnungskonto ([Bedingungen](https://ai.google.dev/gemini-api/terms), Fassung vom 23.03.2026). Damit ist die Bedingung erfüllt.
+
+**Limits:**
+
+| | Google, Tier 1 | Unsere App |
+| --- | --- | --- |
+| Anfragen pro Minute | 4.000 | 30 Fragen pro Nutzer, 100 für alle |
+| Tokens pro Minute | 4 Mio. | – |
+| Anfragen pro Tag | 150.000 | – |
+| Speicher | 10 GB in File Search (001) | 300 MB pro Nutzer, 800 MB für alle |
+
+- Die Anfragen und Tokens gelten für `gemini-3.5-flash-lite` und stehen nur in AI Studio hinter dem Login (Stand 22.12.2026). Unsere Grenzen liegen weit darunter.
+- Google begrenzt in Tier 1 zusätzlich die Ausgaben: 10 $ in zehn Minuten und 250 $ im Monat ([Doku](https://ai.google.dev/gemini-api/docs/rate-limits)).
+- Unsere Grenzen schützen jetzt vor Missbrauch und Kosten, nicht mehr das Kontingent.
+
+**Kosten** ([Preise](https://ai.google.dev/gemini-api/docs/pricing), Stand 22.12.2026):
+- **Antwort:** 0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe. Bei den gemessenen rund 2.500 Tokens sind das 0,1 bis 0,2 Cent, je nach Länge der Antwort. Eine Folgefrage bringt bis zu 15.000 Zeichen Verlauf mit (001), geschätzt 5.000 Tokens und damit höchstens 0,15 Cent mehr. Ein zweiter Versuch kostet noch einmal so viel.
+- **Hochladen:** 0,15 $ je Million Tokens für die Embeddings. Bei geschätzt 500 Tokens pro Seite kostet ein PDF mit 300 Seiten gut 2 Cent. Speichern und Suchen sind kostenlos.
+- **Obergrenze:** 100 Fragen pro Minute kosten rechnerisch 6 bis 12 $ pro Stunde, mit vollem Verlauf bis etwa 20 $. Deshalb gehört ein Ausgabenlimit pro Monat dazu. Max stellt es in AI Studio ein. Laut Doku greift es mit bis zu zehn Minuten Verzögerung.
+
+**Leeres Guthaben und erreichtes Ausgabenlimit:** Google nimmt keine Anfragen mehr an. Fragen und neue PDFs scheitern, alles Gespeicherte bleibt lesbar. Chat und Upload sagen dann, dass die KI gerade nicht verfügbar ist, und raten nicht zu einem Versuch in einer Minute.
+
+| Fall | Antwort von Google | Beleg |
+| --- | --- | --- |
+| Guthaben leer | HTTP 402, „Your prepayment credits are depleted“ | [Doku](https://aistudio.google.com/docs/billing), [Ankündigung](https://discuss.ai.google.dev/t/api-update-depleted-prepay-credits-now-return-http-402-instead-of-429/183654) |
+| Ausgabenlimit erreicht | HTTP 429 wie beim Minutenlimit, mit dem Text „exceeded its monthly spending cap“ | nur Berichte im Forum ([Projekt](https://discuss.ai.google.dev/t/gemini-api-429-monthly-spending-cap-exceeded-despite-tier-1-and-prepaid-balance/179506), [Konto](https://discuss.ai.google.dev/t/urgent-billing-spend-cap-malfunction-ai-studio/146350)), die Doku nennt keinen Code |
+
+Beide Fälle sind nur mit einem Test-Double geprüft. Ändert Google den Text beim Ausgabenlimit, erscheint wieder die Meldung zum Minutenlimit.
+
+**Datenschutz:** Für bezahlte Dienste nutzt Google Eingaben und Antworten nicht zur Verbesserung seiner Produkte. Zur Erkennung von Missbrauch speichert es sie für begrenzte Zeit, eine Dauer nennen die Bedingungen nicht. `store: false` bleibt nötig: Sonst liegen Frage und Antwort jetzt 55 Tage bei Google statt einen ([Doku](https://aistudio.google.com/docs/interactions-overview)).
+
 ## Betrachtete Optionen
 
 | Anbieter | Chat | Embeddings beim selben Anbieter | Bemerkung |
@@ -22,7 +59,9 @@ Die Vorgaben:
 | Groq | kleine Llama- und Qwen-Modelle | nein | passt nur zur reinen Volltextsuche |
 | OpenRouter `:free`, Cloudflare Workers AI | viele Modelle | teils | enge Tageslimits, weniger verlässlich |
 
-## Entscheidung
+## Entscheidung (21.12.2026)
+
+Der Tarif ist überholt, der Rest gilt.
 
 Wir nehmen die Google Gemini API im Gratis-Tarif mit dem Modell `gemini-3.5-flash-lite`. Embeddings erstellt File Search selbst (001). So bleibt es bei einem Anbieter mit einem Schlüssel. Das offizielle SDK ist `@google/genai`. Es steckt nur im Adapter der Infrastruktur.
 
@@ -32,7 +71,7 @@ Gegen Mistral spricht vor allem, dass unklar ist, ob die API im kostenlosen Modu
 
 - **Zitate kommen von File Search und werden geprüft:** File Search liefert zu jeder Antwort Zitate mit Dokument und Seite. Der Server übernimmt nur Zitate auf Dokumente bereiter Quellen dieses Notebooks (PRD, FR-8).
 - **Austauschbarkeit:** Der Anbieter steckt hinter einem eigenen Interface (Port im Fachbereich `conversation`). Ein Wechsel betrifft eine Implementierung und die Umgebungsvariablen (PRD, FR-17). Tests laufen mit einer Fake-Implementierung.
-- **Limits des Gratis-Tarifs:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit in der Datenbank schützt das Kontingent (PRD, FR-16): 5 Fragen pro Minute und Nutzer, 12 für alle zusammen. Die drei übrigen Anfragen sind Reserve für den zweiten Versuch.
+- **Limits:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit in der Datenbank begrenzt die Fragen (PRD, FR-16). Im Gratis-Tarif waren es 5 pro Minute und Nutzer und 12 für alle zusammen, die heutigen Werte stehen oben.
 - **Suche über Gemini File Search:** Die Suche läuft über das fertige RAG der Gemini API (001). Die Antwort kommt als normaler Text mit Zitaten, nicht als JSON. Mit JSON-Schema verliert `gemini-3.5-flash-lite` fast alle Zitate (1 von 13, siehe 001).
 
 ## Ergebnisse der Prüfung (#5, 21.12.2026)
@@ -53,9 +92,13 @@ Gegen Mistral spricht vor allem, dass unklar ist, ob die API im kostenlosen Modu
 
 ### Nutzung zum Training
 
+_Überholt seit dem 22.12.2026, siehe oben._
+
 Im Gratis-Tarif nutzt Google Eingaben und Antworten grundsätzlich zur Verbesserung seiner Produkte, auch durch menschliche Prüfer. Für den EWR, die Schweiz und das Vereinigte Königreich gelten aber die Datenregeln der bezahlten Dienste, also keine solche Nutzung ([Bedingungen, „Unpaid Services“](https://ai.google.dev/gemini-api/terms), Fassung vom 23.03.2026). Das gehört ins README, zusammen mit dem Rat, keine vertraulichen PDFs hochzuladen.
 
 ### Gratis-Tarif und Nutzer im EWR
+
+_Überholt seit dem 22.12.2026, siehe oben. Der Plan für das Abschalten gilt weiter._
 
 In denselben Bedingungen steht unter „Use Restrictions“, dass man Nutzern im EWR, in der Schweiz und im Vereinigten Königreich eine App nur über „Paid Services“ anbieten darf. „Paid“ ist die API erst, wenn das Projekt ein aktives Abrechnungskonto hat. Technisch wird das nicht verhindert.
 

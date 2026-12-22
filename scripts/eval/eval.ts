@@ -2,8 +2,10 @@
  * Misst Gemini File Search gegen die echte API: Import, Zitate mit Seite, „keine passende Stelle“, Löschen.
  *
  *   npm run eval -- [--variants gemini-3.5-flash-lite:text,gemini-helium:json] [--only id,id] [--chunk 200] [--out datei.json]
+ *                  [--sets questions,judgement] [--runs 3] [--prompt datei.txt]
  *
- * Kostet je Variante 16 Modellaufrufe plus einen für die Löschprüfung.
+ * Kostet je Variante und Lauf einen Modellaufruf pro Frage (16 in `questions`, 29 in `judgement`), plus einen
+ * für die Löschprüfung. `--prompt` misst einen anderen Prompt als den der App.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,10 +26,19 @@ type Question = {
   kind: string;
   question: string;
   history?: Turn[];
-  expected: { source: string; pages: number[]; answer: string } | null;
+  /** Nur in diesen Dateien suchen, wie in einem Notebook, das nichts anderes enthält. */
+  files?: string[];
+  /** `null`: gehört abgelehnt. Ohne `pages` zählt jedes Zitat aus der Datei. `never` darf nicht vorkommen. */
+  expected: {
+    source: string;
+    pages?: number[];
+    answer?: string;
+    never?: string;
+  } | null;
 };
 type Row = {
   variant: string;
+  run: number;
   id: string;
   kind: string;
   error?: string;
@@ -47,11 +58,17 @@ const { values: args } = parseArgs({
     only: { type: "string" },
     out: { type: "string" },
     chunk: { type: "string" },
-    concurrency: { type: "string", default: "4" },
+    concurrency: { type: "string", default: "8" },
+    sets: { type: "string", default: "questions,judgement" },
+    runs: { type: "string", default: "1" },
+    prompt: { type: "string" },
   },
 });
 const FIXTURES = join(import.meta.dirname, "../../tests/fixtures/retrieval");
-const SOURCES = ["bdsg", "nist-csf", "ragas"];
+const LONG_SOURCES = ["bdsg", "nist-csf", "ragas"];
+const SOURCES = [...LONG_SOURCES, "testaufgabe", "angebot"];
+const runs = Number(args.runs);
+const prompt = args.prompt && (await readFile(args.prompt, "utf8")).trim();
 const variants = args.variants.split(",").map((name) => {
   const [model, mode] = name.split(":") as [string, Mode];
   if (mode !== "text" && mode !== "json")
@@ -60,10 +77,19 @@ const variants = args.variants.split(",").map((name) => {
 });
 const only = args.only?.split(",");
 const questions = (
-  JSON.parse(
-    await readFile(join(FIXTURES, "questions.json"), "utf8"),
-  ) as Question[]
-).filter((question) => !only || only.includes(question.id));
+  await Promise.all(
+    args.sets
+      .split(",")
+      .map(
+        async (set) =>
+          JSON.parse(
+            await readFile(join(FIXTURES, `${set}.json`), "utf8"),
+          ) as Question[],
+      ),
+  )
+)
+  .flat()
+  .filter((question) => !only || only.includes(question.id));
 const pages = Object.fromEntries(
   await Promise.all(
     SOURCES.map(
@@ -81,20 +107,29 @@ async function evaluate(
   store: string,
   variant: (typeof variants)[number],
   question: Question,
+  run: number,
 ): Promise<Row> {
-  const base = { variant: variant.name, id: question.id, kind: question.kind };
+  const base = {
+    variant: variant.name,
+    run,
+    id: question.id,
+    kind: question.kind,
+  };
   try {
     const answer = await ask(
       store,
       variant.model,
       variant.mode,
       question.question,
-      question.history,
+      question.history ?? [],
+      question.files ?? LONG_SOURCES,
+      prompt || undefined,
     );
     const { expected } = question;
     const right = answer.citations.filter(
       (c) =>
-        c.sourceId === expected?.source && expected.pages.includes(c.page ?? 0),
+        c.sourceId === expected?.source &&
+        (expected.pages?.includes(c.page ?? 0) ?? true),
     );
     const places = answer.citations.map((c) =>
       locate(c.text, c.page ?? 0, pages[c.sourceId] ?? []),
@@ -103,7 +138,7 @@ async function evaluate(
       (c, i) =>
         places[i]!.spillsOver &&
         c.sourceId === expected?.source &&
-        expected.pages.includes((c.page ?? 0) + 1),
+        expected.pages?.includes((c.page ?? 0) + 1),
     );
     return {
       ...base,
@@ -113,7 +148,8 @@ async function evaluate(
         ? answer.found && (right.length > 0 || nextRight)
         : !answer.found,
       answerOk: expected
-        ? new RegExp(expected.answer, "is").test(answer.text)
+        ? new RegExp(expected.answer ?? "", "is").test(answer.text) &&
+          !(expected.never && new RegExp(expected.never, "i").test(answer.text))
         : null,
       found: answer.found,
       text: answer.text,
@@ -140,14 +176,17 @@ async function runVariant(
   variant: (typeof variants)[number],
 ): Promise<Row[]> {
   const rows: Row[] = [];
-  const queue = [...questions];
+  const queue = Array.from({ length: runs }, (_, run) =>
+    questions.map((question) => ({ question, run: run + 1 })),
+  ).flat();
   const worker = async () => {
     for (let next = queue.shift(); next; next = queue.shift())
-      rows.push(await evaluate(store, variant, next));
+      rows.push(await evaluate(store, variant, next.question, next.run));
   };
   await Promise.all(Array.from({ length: Number(args.concurrency) }, worker));
-  return questions.map((question) =>
-    rows.find((row) => row.id === question.id)!,
+  const order = questions.map(({ id }) => id);
+  return rows.sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id) || a.run - b.run,
   );
 }
 
@@ -155,9 +194,29 @@ const share = (hit: number, all: number) => (all ? `${hit}/${all}` : "–");
 const median = (list: number[]) =>
   list.toSorted((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
+/** Je Art: Antwort mit Zitat und ohne Verstoß, oder zu Recht abgelehnt. */
+function byKind(name: string, all: Row[]) {
+  return [...new Set(all.map((row) => row.kind))].map((kind) => {
+    const rows = all.filter((row) => row.kind === kind);
+    return {
+      Variante: name,
+      Art: kind,
+      "wie erwartet": share(
+        rows.filter((row) => row.ok && row.answerOk !== false).length,
+        rows.length,
+      ),
+      Fehler: rows.filter((row) => row.error).length,
+    };
+  });
+}
+
+/** Nur die Fragen mit erwarteter Seite und die themenfremden dazu, damit alte und neue Läufe vergleichbar sind. */
 function summarize(name: string, all: Row[]) {
   const rows = all.filter((row) => !row.error);
-  const inScope = rows.filter((row) => row.kind !== "themenfremd");
+  const paged = new Set(
+    questions.filter((q) => q.expected?.pages).map(({ id }) => id),
+  );
+  const inScope = rows.filter((row) => paged.has(row.id));
   const off = rows.filter((row) => row.kind === "themenfremd");
   const cited = inScope.flatMap((row) => row.cited ?? []);
   const textFound = rows.flatMap((row) => row.textFound ?? []);
@@ -235,6 +294,7 @@ try {
       rows.map((row) => ({
         Variante: row.variant,
         Frage: row.id,
+        Lauf: row.run,
         "": row.error
           ? "FEHLER"
           : row.ok
@@ -246,7 +306,7 @@ try {
         Zitate: row.error ?? [...new Set(row.cited)].join(" "),
         s: ((row.ms ?? 0) / 1000).toFixed(1),
       })),
-    )}\n\n${markdown(variants.map((variant, i) => summarize(variant.name, results[i]!)))}\n`,
+    )}\n\n${markdown(variants.map((variant, i) => summarize(variant.name, results[i]!)))}\n\n${markdown(variants.flatMap((variant, i) => byKind(variant.name, results[i]!)))}\n`,
   );
   for (const limit of limits) console.log(`Limit erreicht: ${limit}`);
   if (args.out)
@@ -266,6 +326,8 @@ try {
     variants[0]!.model,
     "text",
     "Welchen Wert erreicht Ragas bei Faithfulness auf WikiEval?",
+    [],
+    LONG_SOURCES,
   );
   check(
     "Dokument gelöscht, keine Zitate mehr daraus",

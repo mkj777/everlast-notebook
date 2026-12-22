@@ -49,6 +49,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Lösung:** Ein Konto bekommt höchstens die Hälfte. Fehlt der Platz, muss die Datei neu hochgeladen werden, und von ihr bleibt nichts liegen.
 - **Beleg:** `tests/integration/passages.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
 
+### Previews verbrauchten das Limit für die echte App
+
+- **Problem:** Nach dem Merge von PR #67 ging die neue Version nicht live. Vercel lehnte das Deployment ab, für 24 Stunden.
+- **Ursache:** Der Gratis-Tarif erlaubt 100 Deployments am Tag. Jeder Push jedes Agenten baute eine Preview, und mit mehreren Agenten gleichzeitig war das Limit am Abend erreicht. Die Previews selbst brauchte niemand (siehe „Previews zeigen einen Serverfehler, mit Absicht“).
+- **Lösung:** Das Projekt ist in ein vorhandenes Team mit Pro-Tarif umgezogen, samt Domain und Variablen und ohne Ausfall. Damit ging die neue Version zwölf Minuten nach dem Merge live. Dazu baut nur noch `main` bei Vercel. Ob ein Branch baut, prüft die CI, die läuft ohnehin bei jedem Push.
+- **Beleg:** `vercel.json`, [Limits von Vercel](https://vercel.com/docs/limits)
+
 ### Die Handy-Tests waren grün, die App in Safari aber nicht
 
 - **Problem:** Beim Drehen des Handys rutschte die zitierte Stelle in Safari aus dem Bild. In Chrome blieb sie stehen, und nur dort laufen die Tests der CI.
@@ -142,7 +149,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 - **Problem:** Jede Vorschau eines Pull Requests auf Vercel antwortete mit „Internal Server Error“.
 - **Ursache:** Previews bekommen keine Umgebungsvariablen. Sonst hätte jeder Branch Zugang zur echten Datenbank.
-- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten.
+- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten. Seit dem Abend des 22.12. gibt es keine Previews mehr, siehe oben.
 - **Beleg:** Abschnitt „Deployment“ im [README](../README.md#deployment)
 
 ### ⭐ Ein Halbsatz im Prompt kostete die Zitate

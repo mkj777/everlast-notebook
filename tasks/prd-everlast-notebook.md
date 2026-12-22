@@ -14,7 +14,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 | Architektur | Domain-Driven Design: Fachbereiche mit einer Fachschicht ohne Framework-Imports, Ports zu Supabase und Gemini |
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
-| Hosting | Vercel (Hobby) |
+| Hosting | Vercel (seit dem 22.12.2026 Pro, vorher Hobby) |
 | KI | Google Gemini API mit `gemini-3.5-flash-lite`, seit dem 22.12.2026 mit Abrechnung (Tier 1), siehe `docs/decisions/002-llm-provider.md` |
 | Suche in den Quellen | Eigene Suche mit pgvector in Supabase und Embeddings von Gemini, bis 30 Dateien pro Notebook (US-024). Bis zum 22.12.2026 war es Gemini File Search (US-010). Siehe `docs/decisions/001-retrieval.md` |
 
@@ -388,7 +388,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Einzige Ausnahme ist die Gemini API, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Seit dem 22.12.2026 läuft die App in einem vorhandenen Vercel-Team mit Pro-Tarif, weil das Tageslimit für Deployments erreicht war. Sie kommt weiter mit den Grenzen von Hobby aus. Die zweite Ausnahme ist die Gemini API, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
 - Mehr als 30 Dateien pro Notebook. Eine eigene Suche gehört seit dem 22.12.2026 dazu (US-024), eine zusätzliche Suche nach Stichwörtern nicht: Sie fand in der Messung nichts, was die Suche nach Bedeutung nicht auch fand
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt

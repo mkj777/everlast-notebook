@@ -1,5 +1,5 @@
 # Abhängigkeiten
-/node_modules
+node_modules/
 
 # Next.js
 /.next/

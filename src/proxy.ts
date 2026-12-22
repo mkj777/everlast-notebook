@@ -1,0 +1,53 @@
+import { NextResponse, type NextRequest } from "next/server";
+import type { SetAllCookies } from "@supabase/ssr";
+import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
+
+const LOGIN = "/login";
+
+/**
+ * Erneuert die Session und lässt ohne sie nur die Login-Seite durch. Eine neue Seite oder API-Route ist
+ * damit geschützt, ohne dass jemand daran denken muss.
+ */
+export async function proxy(request: NextRequest) {
+  const changed: Parameters<SetAllCookies>[0] = [];
+  const auth = new SupabaseAuth({
+    getAll: () => request.cookies.getAll(),
+    setAll: (items) => {
+      // In den Request für die Seite dahinter, in die Antwort für den Browser.
+      for (const { name, value } of items) request.cookies.set(name, value);
+      changed.push(...items);
+    },
+  });
+
+  const signedIn = (await auth.currentUser()) !== null;
+  const response = respond(request, signedIn);
+  for (const { name, value, options } of changed)
+    response.cookies.set(name, value, options);
+  // Weder CDN noch Browser heben etwas auf. Sonst zeigt der Zurück-Button nach dem Logout die alte Seite.
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+function respond(request: NextRequest, signedIn: boolean) {
+  const { pathname } = request.nextUrl;
+  if (!signedIn && pathname !== LOGIN) {
+    return pathname === "/api" || pathname.startsWith("/api/")
+      ? NextResponse.json({ error: "unauthorized" }, { status: 401 })
+      : redirectTo(LOGIN, request);
+  }
+  if (signedIn && pathname === LOGIN && request.method === "GET") {
+    return redirectTo("/", request);
+  }
+  return NextResponse.next({ request });
+}
+
+/** 303, damit der Browser aus einem POST ein GET macht und keine Formulardaten weiterschickt. */
+function redirectTo(path: string, request: NextRequest) {
+  return NextResponse.redirect(new URL(path, request.url), 303);
+}
+
+export const config = {
+  // Nur die gebauten Dateien sind frei. Keine Ausnahme nach Dateiendung: Sonst wäre auch
+  // /api/quellen/bericht.png frei.
+  matcher: "/((?!_next/static/).*)",
+};

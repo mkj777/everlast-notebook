@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { signIn, test } from "./test";
 
 test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   const fehler: string[] = [];
@@ -7,7 +8,7 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
     if (message.type() === "error") fehler.push(message.text());
   });
 
-  await page.goto("/");
+  await signIn(page);
 
   await expect(
     page.getByRole("heading", { level: 1, name: "everlast-notebook" }),
@@ -17,6 +18,7 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   expect(fehler).toEqual([]);
 });
 
-test("Musterseite gibt es nur in der Entwicklung", async ({ request }) => {
-  expect((await request.get("/dev/tokens")).status()).toBe(404);
+test("Musterseite gibt es nur in der Entwicklung", async ({ page }) => {
+  await signIn(page);
+  expect((await page.request.get("/dev/tokens")).status()).toBe(404);
 });

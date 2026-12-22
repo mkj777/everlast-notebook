@@ -19,5 +19,6 @@ Fachbereiche liegen unter `src/modules/<fachbereich>/`. `scripts/check.sh` prüf
 ## Gut zu wissen
 
 - Alle Worktrees teilen sich eine lokale Supabase (gleiche `project_id`, gleiche Ports). Meldet `supabase migration up` „Remote migration versions not found“, stammt eine Migration aus einem anderen Branch. `pnpm exec supabase db reset` baut die Datenbank aus dem aktuellen Branch neu auf und löscht dabei alle lokalen Daten.
+- Änderungen an `supabase/config.jsonc` (zum Beispiel die abgeschaltete Registrierung) gelten erst nach `pnpm exec supabase stop` und `pnpm exec supabase start`. Die lokalen Daten bleiben dabei erhalten.
 - Die Doku zur installierten Next.js-Version liegt unter `node_modules/next/dist/docs/`.
 - TypeScript bleibt auf 6.0, bis `typescript-eslint` Version 7 unterstützt.

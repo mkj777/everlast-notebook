@@ -95,7 +95,9 @@ for (const [width, height] of [
     // Ein Klick käme an, nichts liegt darüber.
     await tiles.last().click({ trial: true });
     expect(await profile(page).boundingBox()).toEqual(topRight);
+    // Hinzufügen scrollt nicht mit.
     await expect(add).toHaveCount(1);
+    await expect(add).toBeInViewport({ ratio: 1 });
     await add.click({ trial: true });
 
     // Auch im Chat weiß man, wo man ist und wie man zurückkommt.

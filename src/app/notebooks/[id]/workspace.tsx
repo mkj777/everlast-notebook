@@ -13,6 +13,7 @@ import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
 import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
+import { AddFiles } from "@/components/add-files";
 import { AppHeader } from "@/components/app-header";
 import { Button, IconButton } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
@@ -23,6 +24,7 @@ import { useAboveKeyboard } from "@/components/use-above-keyboard";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
 import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
+import { MAX_FILES } from "@/modules/sources/domain/limits";
 import type { Source } from "@/modules/sources/domain/source";
 import { ChatPanel } from "./chat-panel";
 import { DocumentPanel, type OpenCitation } from "./document-panel";
@@ -117,14 +119,19 @@ export function Workspace({
 
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  // „Datei hinzufügen“ steht mit Text in der Kopfzeile, auf dem Handy als Symbol, ohne Dateien groß im Bereich.
+  // „Datei hinzufügen“ steht bei den Dateien. Sind die gerade nicht zu sehen, steht es in der Kopfzeile: mit
+  // Text, auf dem Handy als Symbol.
+  const filesAdd = useRef<HTMLButtonElement>(null);
   const wideAdd = useRef<HTMLButtonElement>(null);
   const narrowAdd = useRef<HTMLButtonElement>(null);
-  const emptyAdd = useRef<HTMLButtonElement>(null);
   const visibleAdd = () =>
-    [wideAdd, narrowAdd, emptyAdd]
+    [filesAdd, wideAdd, narrowAdd]
       .map(({ current }) => current)
       .find((button) => button?.checkVisibility()) ?? null;
+  // Was der Server abgelehnt hat, belegt dort keinen Platz.
+  const full =
+    files.filter(({ id, state }) => state.status !== "failed" || !isLocal(id))
+      .length >= MAX_FILES;
   const removal = useRemoval(remove);
 
   const askToRemove = (file: FileEntry) => {
@@ -168,9 +175,15 @@ export function Workspace({
           className={`${shown === "document" ? "max-tablet:hidden" : ""} ${editingTitle ? "" : "tiny:hidden"}`}
           actions={
             <>
-              {files.length > 0 && (
+              {files.length > 0 && !full && (
                 <>
-                  <div className="max-tablet:hidden">
+                  <div
+                    className={
+                      shown === "document"
+                        ? "max-tablet:hidden desktop:hidden"
+                        : "hidden"
+                    }
+                  >
                     <Button
                       ref={wideAdd}
                       icon={<Plus />}
@@ -180,7 +193,13 @@ export function Workspace({
                       Datei
                     </Button>
                   </div>
-                  <div className={editingTitle ? "hidden" : "tablet:hidden"}>
+                  <div
+                    className={
+                      shown === "chat" && !editingTitle
+                        ? "tablet:hidden"
+                        : "hidden"
+                    }
+                  >
                     <IconButton
                       ref={narrowAdd}
                       label={ADD}
@@ -262,14 +281,16 @@ export function Workspace({
             <TabArea
               value="files"
               label="Dateien"
-              className={`min-h-0 flex-col rounded-panel ${visible("files")} ${shown === "document" ? "" : "tablet:flex"} desktop:flex ${dragging ? "outline-2 outline-accent" : ""}`}
+              className={`min-h-0 flex-col rounded-panel ${visible("files")} ${shown === "document" ? "" : "tablet:flex"} desktop:flex ${dragging && !full ? "outline-2 outline-accent" : ""}`}
             >
               <FilesPanel
                 files={files}
                 openId={open?.id}
-                add={
+                full={full}
+                add={<AddFiles ref={filesAdd} onClick={pickFiles} />}
+                firstAdd={
                   <Button
-                    ref={emptyAdd}
+                    ref={filesAdd}
                     variant="primary"
                     icon={<Plus />}
                     aria-label={ADD}

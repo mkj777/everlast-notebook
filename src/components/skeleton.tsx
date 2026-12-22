@@ -80,7 +80,7 @@ export function TitleSkeleton() {
   );
 }
 
-/** Kacheln wie `FileTile`, direkt auf dem Grund. */
+/** Kacheln wie `FileTile`, direkt auf dem Grund, darunter der Platz von `AddFiles`. */
 export function FilesSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading
@@ -106,6 +106,15 @@ export function FilesSkeleton({ count = 4 }: { count?: number }) {
           </div>
         </div>
       ))}
+      <div className="col-span-2 rounded-control border border-dashed border-line py-3">
+        <div className="mx-auto w-1/2">
+          <Line size="label" width="100%" step={count} />
+          {/* Wie in `AddFiles`: Auf Touchgeräten fehlt die zweite Zeile. */}
+          <div className="pointer-coarse:hidden">
+            <Line size="caption" width="100%" step={count + 1} />
+          </div>
+        </div>
+      </div>
     </Loading>
   );
 }

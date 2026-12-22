@@ -52,9 +52,14 @@ export function Scene({ loading = false }: { loading?: boolean }) {
         className={area === "document" ? "max-tablet:hidden" : ""}
         actions={
           <>
-            <div className="max-tablet:hidden">
+            <div
+              className={
+                area === "document"
+                  ? "max-tablet:hidden desktop:hidden"
+                  : "hidden"
+              }
+            >
               <Button
-                ref={addButton}
                 icon={<Plus />}
                 aria-label="Datei hinzufügen"
                 onClick={workspace.add}
@@ -62,7 +67,7 @@ export function Scene({ loading = false }: { loading?: boolean }) {
                 Datei
               </Button>
             </div>
-            <div className="tablet:hidden">
+            <div className={area === "chat" ? "tablet:hidden" : "hidden"}>
               <IconButton
                 label="Datei hinzufügen"
                 variant="standard"
@@ -100,11 +105,12 @@ export function Scene({ loading = false }: { loading?: boolean }) {
         <TabArea
           value="files"
           label="Dateien"
-          className={`min-h-0 flex-col ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
+          className={`min-h-0 flex-col gap-2 ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
         >
           <Files
             loading={loading}
             workspace={workspace}
+            addButton={addButton}
             onRemove={askToRemove}
             onOpen={(id) => {
               workspace.openFile(id);

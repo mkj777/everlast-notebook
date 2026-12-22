@@ -74,7 +74,10 @@ it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert
         { type: "user_input", content: [{ text: "Wie lange?" }] },
         { type: "model_output", content: [{ text: "Kurz." }] },
         { type: "user_input", content: [{ text: "Mindestlohn?" }] },
-        { type: "model_output", content: [{ text: "KEINE_PASSENDE_STELLE" }] },
+        {
+          type: "model_output",
+          content: [{ text: "Diese Frage habe ich nicht beantwortet." }],
+        },
         { type: "user_input", content: [{ text: "Und dort?" }] },
       ],
     },

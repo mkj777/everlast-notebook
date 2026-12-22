@@ -1,12 +1,14 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import {
   NO_MATCH as NOT_FOUND,
+  NO_MATCH_BEFORE,
   SYSTEM_PROMPT,
 } from "../../src/modules/conversation/infrastructure/answer-prompt.ts";
 import { loadApiKey } from "./key.ts";
 
 export type Mode = "text" | "json";
-export type Turn = { role: "user" | "model"; text: string };
+/** `null`: Die Frage davor blieb ohne Antwort. */
+export type Turn = { role: "user" | "model"; text: string | null };
 export type Citation = { sourceId: string; page: number | null; text: string };
 export type Answer = {
   found: boolean;
@@ -37,8 +39,6 @@ const SCHEMA = {
 export const limits = new Set<string>();
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const imported = new Set<string>();
 
 /** Lädt ein PDF in den Store und wartet, bis es durchsuchbar ist. */
 export async function importPdf(
@@ -73,12 +73,11 @@ export async function importPdf(
   }
   if (op.error)
     throw new Error(`Import von ${sourceId}: ${JSON.stringify(op.error)}`);
-  imported.add(sourceId);
   return { document: op.response!.documentName!, ms: Date.now() - start };
 }
 
-/** Reicht auch für einen Schlüssel ohne Abrechnung mit 15 Anfragen pro Minute und Modell. Sonst misst man Wartezeiten. */
-const GAP_MS = 4_200;
+/** Mit Abrechnung sind 4.000 Anfragen pro Minute erlaubt (ADR 002). Der Abstand verhindert nur einen Stoß. */
+const GAP_MS = 250;
 const nextSlot = new Map<string, number>();
 async function pace(model: string) {
   const slot = Math.max(Date.now(), nextSlot.get(model) ?? 0);
@@ -116,7 +115,9 @@ export async function ask(
   model: string,
   mode: Mode,
   question: string,
-  history: Turn[] = [],
+  history: Turn[],
+  sourceIds: string[],
+  prompt = SYSTEM[mode],
 ): Promise<Answer> {
   await pace(model);
   const start = Date.now();
@@ -125,14 +126,16 @@ export async function ask(
       {
         model,
         store: false,
-        system_instruction: SYSTEM[mode],
+        system_instruction: prompt,
         input: [...history, { role: "user" as const, text: question }].map(
           (turn) => ({
             type:
               turn.role === "user"
                 ? ("user_input" as const)
                 : ("model_output" as const),
-            content: [{ type: "text" as const, text: turn.text }],
+            content: [
+              { type: "text" as const, text: turn.text ?? NO_MATCH_BEFORE },
+            ],
           }),
         ),
         tools: [
@@ -140,7 +143,7 @@ export async function ask(
             type: "file_search",
             file_search_store_names: [store],
             // Wie in der App, die damit nur in bereiten Quellen sucht.
-            metadata_filter: [...imported]
+            metadata_filter: sourceIds
               .map((id) => `source_id="${id}"`)
               .join(" OR "),
           },

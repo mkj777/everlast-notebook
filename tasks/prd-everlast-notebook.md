@@ -334,7 +334,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Akzeptanzkriterien:**
 - [x] Nach dem Hochladen erscheint von selbst ein kurzer Überblick im Chat, in der Sprache der Datei. Der Ladezustand hat feste Maße, nichts springt
 - [x] Fragen geht, sobald die Datei bereit ist, auch wenn der Überblick noch lädt. Scheitert er, funktioniert alles andere weiter
-- [x] Ein Notebook ohne eigenen Namen heißt nach seiner ersten Datei, auch in der Übersicht und ohne Neuladen. Spätere Dateien ändern den Titel nicht, ein selbst vergebener Name bleibt immer. Scheitert der Titel, bleibt „Unbenanntes Notebook“
+- [x] Ein Notebook ohne eigenen Namen heißt nach seiner ersten Datei, auch in der Übersicht, ohne Neuladen und wenn mehrere auf einmal kommen. Spätere Dateien ändern den Titel nicht, ein selbst vergebener Name bleibt immer. Scheitert der Titel, bleibt „Unbenanntes Notebook“
 - [x] Kommt eine Datei dazu oder fällt eine weg, stimmen Überblick und Wissen der KI ab der nächsten Frage, auch mitten im Verlauf
 - [x] Mit mehreren Dateien bleibt der Überblick kurz, und die KI kann sagen, welche Dateien es gibt und worum es darin geht
 - [x] Dateien von früher bekommen ihre Zusammenfassung, sobald jemand das Notebook öffnet

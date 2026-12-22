@@ -123,6 +123,40 @@ test("wer vorher zurückgeht, sieht den Titel in der Übersicht erscheinen", asy
   await expect(row).toContainText("Mietvertrag Seeblick", { timeout: 10_000 });
 });
 
+test("mehrere auf einmal: Der Titel kommt von der ersten Datei, nicht von der schnellsten", async ({
+  page,
+  user,
+}) => {
+  await createUnnamed(page);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles([
+      pdf("vertrag", "Mietvertrag", "langsam"),
+      pdf("ordnung", "Hausordnung"),
+      pdf("kaputt", "Protokoll", "unlesbar"),
+    ]);
+  await expect(overview(page).getByRole("listitem")).toHaveCount(3, {
+    timeout: 15_000,
+  });
+  await expect(loading(page)).toHaveCount(0, { timeout: 15_000 });
+  // Welche die erste ist, entscheidet der Server beim Anlegen.
+  const { data } = await admin
+    .from("sources")
+    .select("filename")
+    .eq("user_id", user.id)
+    .order("created_at")
+    .order("id")
+    .limit(1)
+    .single()
+    .throwOnError();
+  const expected = {
+    "vertrag.pdf": "Mietvertrag",
+    "ordnung.pdf": "Hausordnung",
+    "kaputt.pdf": UNNAMED,
+  }[data.filename as string]!;
+  await expect(title(page)).toHaveText(expected);
+});
+
 test("scheitert die Zusammenfassung, geht alles andere weiter", async ({
   page,
   user,

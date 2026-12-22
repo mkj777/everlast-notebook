@@ -64,8 +64,11 @@ test("fragen, Antwort mit Zitaten lesen, neu laden", async ({
 
   const answer = exchange(page, "langsam zurückgeben?");
   const check = async () => {
-    await expect(answer).toContainText("höchstens 14 Tage.Zitat 1");
-    await expect(answer).toContainText("der volle Preis.Zitat 2");
+    await expect(answer).toContainText("höchstens 14 Tage.1");
+    await expect(answer).toContainText("der volle Preis.2");
+    await expect(
+      answer.getByRole("button", { name: "Zitat 1, Mietvertrag" }),
+    ).toBeVisible();
     const references = answer
       .getByRole("list", { name: "Belege" })
       .getByRole("listitem");
@@ -74,8 +77,6 @@ test("fragen, Antwort mit Zitaten lesen, neu laden", async ({
       "Die Rückgabe ist innerhalb von 14 Tagen möglich.",
     );
     await expect(references.first()).toContainText("Mietvertrag, Seite 1");
-    // Bis zum Viewer (#9) sieht nichts so aus, als ließe es sich öffnen.
-    await expect(answer.getByRole("button")).toHaveCount(0);
   };
   await check();
   await expect(send).toBeEnabled();
@@ -236,6 +237,8 @@ test("Antwort und Ausschnitt sind nur Text, eine entfernte Datei bleibt lesbar",
   await expect(log(page).getByText("<img src=x")).toHaveCount(3);
   await expect(log(page).locator("img, a")).toHaveCount(0);
   await expect(log(page).getByRole("listitem")).toContainText("Datei entfernt");
+  // Was sich nicht öffnen lässt, ist kein Button.
+  await expect(log(page).getByRole("button")).toHaveCount(0);
 });
 
 test("auf dem Handy: der Verlauf ist gleich da, nichts läuft über", async ({

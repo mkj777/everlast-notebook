@@ -6,6 +6,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Zurück im Notebook stürzte die Seite ab
+
+- **Problem:** Notebook mit offenem PDF verlassen, in der Übersicht wieder anklicken: „Die Seite ließ sich nicht laden“. Nach dem Neuladen ging es. Aufgefallen ist es beim Ausprobieren der fertigen App, in den Logs des Servers stand kein Fehler.
+- **Ursache:** Mit `cacheComponents` wirft Next.js eine verlassene Seite nicht weg, sondern versteckt sie. Der Stand bleibt, aber alle Effekte räumen auf, und dabei schließt sich das PDF. Beim Zurückkommen las die Ansicht aus dem geschlossenen PDF.
+- **Lösung:** Die Dokument-Ansicht beginnt nach jedem Ausflug neu, lädt das PDF noch einmal und springt wieder zum offenen Zitat.
+- **Warum es kein Test fand:** Öffnen, Schließen und Neuladen waren getestet, das Weggehen mit offenem Dokument nicht.
+- **Beleg:** `tests/e2e/document.spec.ts`, [PR #80](https://github.com/mkj777/everlast-notebook/pull/80)
+
 ### ⭐ Das richtige Zitat, aber die falsche Zeile
 
 - **Problem:** Bei einer Rechnung nannte die Antwort einen Tippfehler in Position 5 und die Zahlungsfrist. Beide Zitate trugen die 1 und markierten nur die Überschrift „Rechnung Nr.“.

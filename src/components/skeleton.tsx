@@ -77,7 +77,7 @@ export function TitleSkeleton() {
   );
 }
 
-/** Kacheln wie `FileTile`, direkt auf dem Grund. */
+/** Kacheln wie `FileTile`, direkt auf dem Grund, darunter der Platz von `AddFiles`. */
 export function FilesSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading
@@ -103,6 +103,7 @@ export function FilesSkeleton({ count = 4 }: { count?: number }) {
           </div>
         </div>
       ))}
+      <div className="col-span-2 h-16 rounded-control border border-dashed border-line" />
     </Loading>
   );
 }

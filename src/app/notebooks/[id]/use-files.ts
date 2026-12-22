@@ -97,7 +97,11 @@ export function useFiles(notebookId: string, initial: Source[]) {
       uploads.current.delete(entry.id);
       uploads.current.set(source.id, controller);
       setLocal((all) => all.filter(({ id }) => id !== entry.id));
-      change((all) => [...all, announcedSource]);
+      // Eine Abfrage kann die neue Quelle schon gebracht haben.
+      change((all) => [
+        ...all.filter(({ id }) => id !== announcedSource.id),
+        announcedSource,
+      ]);
 
       sending.current.add(source.id);
       await sendFile(uploadUrl, file, controller.signal);
@@ -163,7 +167,11 @@ export function useFiles(notebookId: string, initial: Source[]) {
     async retry(id: string) {
       // Kommt der Aufruf nicht an, zeigt die nächste Abfrage wieder den Fehler.
       setState(id, { status: "processing" });
-      await startProcessing(id).catch(() => {});
+      await startProcessing(id).then(
+        // Eine Abfrage kann dazwischen noch den alten Fehler gebracht haben.
+        () => setState(id, { status: "processing" }),
+        () => {},
+      );
     },
   };
 }

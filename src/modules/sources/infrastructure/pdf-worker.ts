@@ -20,6 +20,10 @@ async function read() {
     verbosity: 0,
     disableFontFace: true,
     useSystemFonts: false,
+    // Ohne diese Tabellen liefern viele japanische, chinesische und koreanische PDFs keinen Text.
+    // Ein Pfad ab dem Projekt, den `next.config.ts` mit ins Server-Bundle nimmt.
+    cMapUrl: `${process.cwd()}/node_modules/pdfjs-dist/cmaps/`,
+    cMapPacked: true,
   }).promise;
   const pageCount = pdf.numPages;
   if (pageCount > maxPages) return { pageCount, hasText: false };

@@ -19,7 +19,9 @@ it.each([
   ["spaete-bombe.pdf", { error: "too_complex" }],
   ["textflut.pdf", { error: "too_complex" }],
 ])("%s ergibt %o", { timeout: 20_000 }, async (name, expected) => {
-  await expect(checkPdf(await upload(name), reader)).resolves.toEqual(expected);
+  await expect(checkPdf(await upload(name), reader)).resolves.toMatchObject(
+    expected,
+  );
 });
 
 /** Eine Seite in einer japanischen Schrift, deren Zeichen erst die CMap `UniJIS-UCS2-H` übersetzt. */
@@ -41,7 +43,7 @@ it(
   "liest Text, für den es eine CMap braucht",
   { timeout: 20_000 },
   async () => {
-    await expect(checkPdf(japanesePdf(), reader)).resolves.toEqual({
+    await expect(checkPdf(japanesePdf(), reader)).resolves.toMatchObject({
       pageCount: 1,
     });
   },
@@ -61,7 +63,16 @@ it.each([
   ["ragas.pdf", 8],
 ])("ein echtes PDF: %s", async (name, pageCount) => {
   const pdf = await openAsBlob(`tests/fixtures/retrieval/${name}`);
-  await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount });
+  await expect(checkPdf(pdf, reader)).resolves.toMatchObject({ pageCount });
+});
+
+it("liefert den Text aller Seiten mit Zeilen, für die Zusammenfassung", async () => {
+  const pdf = await openAsBlob("tests/fixtures/retrieval/testaufgabe.pdf");
+  const { text } = (await checkPdf(pdf, reader)) as { text: string };
+  expect(text.split("\n").length).toBeGreaterThan(20);
+  expect(text).toContain("NotebookLM");
+  // Steht auf der letzten Seite.
+  expect(text).toContain("Loom");
 });
 
 it("zählt den Text aller Seiten zusammen", async () => {
@@ -69,7 +80,7 @@ it("zählt den Text aller Seiten zusammen", async () => {
   const read = (maxChars: number) =>
     reader.read(pdf, { ...PDF_LIMITS, maxPages: 301, maxChars });
   await expect(read(20_000)).resolves.toEqual({ error: "too_complex" });
-  await expect(read(30_000)).resolves.toEqual({
+  await expect(read(30_000)).resolves.toMatchObject({
     pageCount: 301,
     hasText: true,
   });
@@ -79,7 +90,7 @@ it("eine kaputte Seite macht die übrigen nicht unlesbar", async () => {
   const good = await (await upload("spaete-bombe.pdf")).text();
   // Seite 2 verweist jetzt auf einen Inhalt, den es nicht gibt.
   const pdf = new Blob([good.replace("/Contents 6 0 R", "/Contents (x) R")]);
-  await expect(reader.read(pdf, PDF_LIMITS)).resolves.toEqual({
+  await expect(reader.read(pdf, PDF_LIMITS)).resolves.toMatchObject({
     pageCount: 2,
     hasText: true,
   });
@@ -107,7 +118,7 @@ it("liest höchstens zwei Dateien zugleich, auch nach einem Abbruch", async () =
     ...Array.from({ length: 5 }, () => reader.read(pdf, PDF_LIMITS)),
   ]);
   process.off("worker", count);
-  expect(results.slice(1)).toEqual(
+  expect(results.slice(1)).toMatchObject(
     Array(5).fill({ pageCount: 1, hasText: true }),
   );
   expect(most).toBe(2);

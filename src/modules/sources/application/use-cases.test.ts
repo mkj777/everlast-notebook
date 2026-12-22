@@ -5,14 +5,24 @@ import { SearchIndexError } from "@/modules/retrieval/application/search-index";
 import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-index";
 import { abortUpload } from "./abort-upload";
 import { listSources } from "./list-sources";
-import type { OwnSources, SourceRecords, StoredSource } from "./ports";
+import type { StoredSummary } from "../domain/summary";
+import { FakeSummaryModel } from "../infrastructure/fake-summary-model";
+import type {
+  OwnSources,
+  OwnSummaries,
+  SourceRecords,
+  StoredSource,
+  SummaryRecords,
+} from "./ports";
 import { openFile } from "./open-file";
 import { processSource, startProcessing } from "./process-source";
 import { removeNotebookContents, removeSource } from "./remove-sources";
 import { requestUpload } from "./request-upload";
+import { catchUpSummary, startSummary } from "./summarize-source";
 
 const MINE = "mein-notebook";
 const FOREIGN = "fremdes-notebook";
+const TEXT = "Mietvertrag\nDie Kaution beträgt drei Monatsmieten.";
 
 /** Datenbank und Storage im Arbeitsspeicher. */
 function world() {
@@ -90,10 +100,57 @@ function world() {
     },
   });
   const reader = {
-    read: vi.fn().mockResolvedValue({ pageCount: 3, hasText: true }),
+    read: vi
+      .fn()
+      .mockResolvedValue({ pageCount: 3, hasText: true, text: TEXT }),
   };
-  const deps = { own, records, files, index, reader };
-  return { ...deps, deps, rows, blobs, stores, search, addSource };
+
+  const known = new Map<string, StoredSummary>();
+  const summaries: OwnSummaries = { list: async () => known };
+  const summaryRecords: SummaryRecords = {
+    start: async (id, abandonedBefore) => {
+      const before = known.get(id);
+      if (before?.state.status === "ready") return false;
+      if (before && before.startedAt >= abandonedBefore[before.state.status])
+        return false;
+      known.set(id, { startedAt: new Date(), state: { status: "running" } });
+      return true;
+    },
+    finish: async (id, summary) => {
+      if (!rows.has(id)) return;
+      known.set(id, {
+        startedAt: new Date(),
+        state: summary ? { status: "ready", ...summary } : { status: "failed" },
+      });
+    },
+  };
+  const summaryModel = new FakeSummaryModel();
+  const titles: string[] = [];
+  const names = {
+    nameOnce: async (_id: string, title: string) => void titles.push(title),
+  };
+  const deps = {
+    own,
+    records,
+    files,
+    index,
+    reader,
+    summaries,
+    summaryRecords,
+    summaryModel,
+    names,
+  };
+  return {
+    ...deps,
+    deps,
+    rows,
+    blobs,
+    stores,
+    search,
+    addSource,
+    known,
+    titles,
+  };
 }
 
 let w: ReturnType<typeof world>;
@@ -252,7 +309,7 @@ describe("Verarbeiten", () => {
     const { id } = w.addSource({}, pdf);
     w.reader.read.mockImplementation(async () => {
       await removeSource(id, w.deps);
-      return { pageCount: 3, hasText: true };
+      return { pageCount: 3, hasText: true, text: TEXT };
     });
     await run(id);
     expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
@@ -296,6 +353,121 @@ describe("Abbrechen", () => {
       { status: "uploading" },
       { status: "ready" },
     ]);
+  });
+});
+
+describe("Zusammenfassen", () => {
+  const summaryOf = async (id: string) =>
+    (await listSources(MINE, w.deps)).find((source) => source.id === id)
+      ?.summary;
+  const minutesAgo = (minutes: number) =>
+    new Date(Date.now() - minutes * 60_000);
+  const READY = { state: { status: "ready" }, document: "d" } as const;
+
+  async function catchUp(id: string) {
+    const source = await startSummary(id, w.deps);
+    if (source) await catchUpSummary(source, w.deps);
+    return source !== null;
+  }
+
+  it("gehört zur Verarbeitung und schlägt den Titel vor", async () => {
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(await summaryOf(id)).toMatchObject({
+      status: "ready",
+      topic: "Alles zu „Mietvertrag“",
+    });
+    expect(w.titles).toEqual(["Mietvertrag"]);
+  });
+
+  it("die Datei ist bereit, auch wenn die Zusammenfassung noch läuft", async () => {
+    let finish = () => {};
+    vi.spyOn(w.summaryModel, "summarize").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ title: "T", topic: "t", text: "x" });
+        }),
+    );
+    const { id } = w.addSource({}, pdf);
+    const running = run(id);
+    await vi.waitFor(() => expect(stateOf(id)).toEqual({ status: "ready" }));
+    expect(await summaryOf(id)).toEqual({ status: "running" });
+    finish();
+    await running;
+    expect(await summaryOf(id)).toMatchObject({ status: "ready" });
+  });
+
+  it.each([
+    [
+      "das Modell scheitert",
+      () => vi.spyOn(w.summaryModel, "summarize").mockRejectedValue("Nein"),
+    ],
+    [
+      "die Antwort ist leer",
+      () =>
+        vi
+          .spyOn(w.summaryModel, "summarize")
+          .mockResolvedValue({ title: "", topic: " ", text: "" }),
+    ],
+    [
+      "die Tabelle fehlt",
+      () => vi.spyOn(w.summaryRecords, "start").mockRejectedValue("Nein"),
+    ],
+    [
+      "das Speichern scheitert",
+      () => vi.spyOn(w.summaryRecords, "finish").mockRejectedValue("Nein"),
+    ],
+  ])("%s: Die Datei wird trotzdem bereit", async (_case, breakIt) => {
+    breakIt();
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(stateOf(id)).toEqual({ status: "ready" });
+    expect((await summaryOf(id))?.status).not.toBe("ready");
+  });
+
+  it("scheitert der Titel, bleibt die Zusammenfassung", async () => {
+    vi.spyOn(w.names, "nameOnce").mockRejectedValue(new Error("Spalte fehlt"));
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(await summaryOf(id)).toMatchObject({ status: "ready" });
+  });
+
+  it("holt sie für eine Datei von früher nach, genau einmal", async () => {
+    const { id } = w.addSource(READY, pdf);
+    expect(await summaryOf(id)).toEqual({ status: "due" });
+    expect(await Promise.all([catchUp(id), catchUp(id)])).toEqual([
+      true,
+      false,
+    ]);
+    expect(await summaryOf(id)).toMatchObject({ status: "ready" });
+    expect(await catchUp(id)).toBe(false);
+  });
+
+  it("nach einem Fehler oder Absturz erst später wieder", async () => {
+    const { id } = w.addSource(READY, pdf);
+    const after = async (status: "failed" | "running", minutes: number) => {
+      w.known.set(id, { startedAt: minutesAgo(minutes), state: { status } });
+      return (await summaryOf(id))?.status;
+    };
+    expect(await after("failed", 9)).toBe("none");
+    expect(await catchUp(id)).toBe(false);
+    expect(await after("running", 1)).toBe("running");
+    expect(await catchUp(id)).toBe(false);
+    expect(await after("running", 3)).toBe("due");
+    expect(await after("failed", 11)).toBe("due");
+    expect(await catchUp(id)).toBe(true);
+  });
+
+  it("fasst nur eigene, bereite Dateien zusammen, und eine fehlende gilt als gescheitert", async () => {
+    const foreign = w.addSource({ ...READY, notebookId: FOREIGN }, pdf);
+    const waiting = w.addSource({}, pdf);
+    for (const id of [foreign.id, waiting.id, "erfunden"])
+      expect(await catchUp(id)).toBe(false);
+    expect(w.known.size).toBe(0);
+
+    const lost = w.addSource(READY);
+    await catchUp(lost.id);
+    expect(await summaryOf(lost.id)).toEqual({ status: "none" });
   });
 });
 

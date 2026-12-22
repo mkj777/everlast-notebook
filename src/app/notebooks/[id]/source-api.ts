@@ -87,6 +87,11 @@ export async function startProcessing(sourceId: string) {
   if (!response.ok) throw new Error(`Server antwortet ${response.status}`);
 }
 
+/** Holt eine fehlende Zusammenfassung nach. Ob es klappt, zeigt danach die Liste der Quellen. */
+export async function requestSummary(sourceId: string) {
+  await call(`/api/sources/${sourceId}/summary`, { method: "POST" });
+}
+
 /** Geht auch noch, während die Seite schließt. */
 export const reportAborted = (sourceId: string) =>
   navigator.sendBeacon(`/api/sources/${sourceId}/abort`);

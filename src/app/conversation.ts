@@ -1,5 +1,6 @@
 import { SupabaseNotebookStores } from "@/modules/retrieval/infrastructure/supabase-notebook-stores";
 import { SupabaseOwnSources } from "@/modules/sources/infrastructure/supabase-sources";
+import { SupabaseOwnSummaries } from "@/modules/sources/infrastructure/supabase-summaries";
 import type { AnswerModel } from "@/modules/conversation/application/ports";
 import { FakeAnswerModel } from "@/modules/conversation/infrastructure/fake-answer-model";
 import { GeminiAnswerModel } from "@/modules/conversation/infrastructure/gemini-answer-model";
@@ -42,6 +43,7 @@ export async function getConversationDeps() {
   return {
     own: new SupabaseOwnConversation(session),
     sources: new SupabaseOwnSources(session),
+    summaries: new SupabaseOwnSummaries(session),
     stores: new SupabaseNotebookStores(admin),
     records: new SupabaseQuestionRecords(admin, limits),
     model,

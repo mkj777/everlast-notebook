@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
 import { Plus } from "@/components/icons";
 import type { NotebookSummary } from "@/modules/notebooks/domain/notebook";
+import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
 import { createNotebookAction } from "./actions";
 import { NotebookMenu } from "./notebook-menu";
 import { TitleField } from "./title-field";
@@ -20,7 +21,30 @@ const DATE = new Intl.DateTimeFormat("de-DE", {
   timeZone: "Europe/Berlin",
 });
 
+const TITLE_POLL_MS = 3_000;
+/** So lange nach der letzten Datei kann der automatische Titel noch kommen. */
+const TITLE_MS = 60_000;
+
+/** Wer gleich nach dem Hochladen zurückgeht, sieht den automatischen Titel hier erscheinen. */
+function useNewTitles(notebooks: NotebookSummary[]) {
+  const router = useRouter();
+  const unnamed = notebooks.filter(({ title }) => title === DEFAULT_TITLE);
+  const changedAt = Math.max(
+    0,
+    ...unnamed.map((notebook) => notebook.changedAt.getTime()),
+  );
+  useEffect(() => {
+    if (Date.now() - changedAt > TITLE_MS) return;
+    const timer = setInterval(() => {
+      if (Date.now() - changedAt > TITLE_MS) clearInterval(timer);
+      else router.refresh();
+    }, TITLE_POLL_MS);
+    return () => clearInterval(timer);
+  }, [changedAt, router]);
+}
+
 export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
+  useNewTitles(notebooks);
   const [creating, startCreating] = useTransition();
   const [createFailed, setCreateFailed] = useState(false);
   /** Schon gelöscht, aber noch in der Liste vom Server. */

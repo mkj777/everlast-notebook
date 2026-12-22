@@ -1,7 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 import { AnswerModelError, type AnswerModel } from "../application/ports";
-import type { Turn } from "../domain/context";
-import { NO_MATCH, NO_MATCH_BEFORE, SYSTEM_PROMPT } from "./answer-prompt";
+import {
+  NO_MATCH,
+  NO_MATCH_BEFORE,
+  overviewTurn,
+  SYSTEM_PROMPT,
+} from "./answer-prompt";
 
 const MODEL = "gemini-3.5-flash-lite";
 /** Einzelne Anfragen hingen bei der Messung (ADR 002). Der Rest der 60 s der Route gehört der Datenbank. */
@@ -11,6 +15,8 @@ const RETRY_AFTER_MS = 2_000;
 const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
 const UNAVAILABLE = 503;
+
+type Input = Parameters<AnswerModel["answer"]>[0];
 
 /** Gemini mit File Search. Was dabei zu beachten ist, steht in docs/decisions/001-retrieval.md. */
 export class GeminiAnswerModel implements AnswerModel {
@@ -26,7 +32,7 @@ export class GeminiAnswerModel implements AnswerModel {
     this.ai = new GoogleGenAI({ apiKey });
   }
 
-  async answer(input: { store: string; sourceIds: string[]; turns: Turn[] }) {
+  async answer(input: Input) {
     // Gilt für beide Versuche zusammen.
     const signal = AbortSignal.timeout(this.timing.answerMs);
     // Das SDK kann das Signal bei einer Garbage Collection verlieren, dann hinge die Anfrage weiter.
@@ -42,10 +48,7 @@ export class GeminiAnswerModel implements AnswerModel {
     }
   }
 
-  private async withSecondTry(
-    input: { store: string; sourceIds: string[]; turns: Turn[] },
-    signal: AbortSignal,
-  ) {
+  private async withSecondTry(input: Input, signal: AbortSignal) {
     const first = await this.request(input, signal).catch((error) => {
       // „High demand“ ist meist nach Sekunden vorbei.
       if (error?.status !== UNAVAILABLE) throw error;
@@ -62,11 +65,7 @@ export class GeminiAnswerModel implements AnswerModel {
   }
 
   private async request(
-    {
-      store,
-      sourceIds,
-      turns,
-    }: { store: string; sourceIds: string[]; turns: Turn[] },
+    { store, sourceIds, overview, turns }: Input,
     signal: AbortSignal,
   ) {
     const { steps } = await this.ai.interactions.create(
@@ -77,7 +76,10 @@ export class GeminiAnswerModel implements AnswerModel {
         // Eine Frage ist eine Anfrage, so rechnet auch das Limit.
         automatic_continuation: false,
         system_instruction: SYSTEM_PROMPT,
-        input: turns.map(({ role, text }) => ({
+        input: [
+          { role: "user" as const, text: overviewTurn(overview) },
+          ...turns,
+        ].map(({ role, text }) => ({
           type:
             role === "user"
               ? ("user_input" as const)

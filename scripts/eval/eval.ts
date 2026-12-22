@@ -2,10 +2,10 @@
  * Misst Gemini File Search gegen die echte API: Import, Zitate mit Seite, „keine passende Stelle“, Löschen.
  *
  *   npm run eval -- [--variants gemini-3.5-flash-lite:text,gemini-helium:json] [--only id,id] [--chunk 200] [--out datei.json]
- *                  [--sets questions,judgement] [--runs 3] [--prompt datei.txt]
+ *                  [--sets questions,judgement] [--runs 3] [--prompt datei.txt] [--no-overview]
  *
- * Kostet je Variante und Lauf einen Modellaufruf pro Frage (16 in `questions`, 29 in `judgement`), plus einen
- * für die Löschprüfung. `--prompt` misst einen anderen Prompt als den der App.
+ * Kostet je Variante und Lauf einen Modellaufruf pro Frage (16 in `questions`, 29 in `judgement`, 12 in
+ * `overview`), dazu fünf für die Zusammenfassungen und einen für die Löschprüfung. `--prompt` misst einen anderen Prompt als den der App.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,11 +15,13 @@ import {
   ask,
   importPdf,
   limits,
+  summarizePdf,
   type Answer,
   type Mode,
   type Turn,
 } from "./gemini.ts";
-import { locate, readPages } from "./pages.ts";
+import { overviewOf } from "../../src/modules/conversation/domain/overview.ts";
+import { locate, readPdf } from "./pages.ts";
 
 type Question = {
   id: string;
@@ -59,9 +61,10 @@ const { values: args } = parseArgs({
     out: { type: "string" },
     chunk: { type: "string" },
     concurrency: { type: "string", default: "8" },
-    sets: { type: "string", default: "questions,judgement" },
+    sets: { type: "string", default: "questions,judgement,overview" },
     runs: { type: "string", default: "1" },
     prompt: { type: "string" },
+    "no-overview": { type: "boolean", default: false },
   },
 });
 const FIXTURES = join(import.meta.dirname, "../../tests/fixtures/retrieval");
@@ -90,10 +93,10 @@ const questions = (
 )
   .flat()
   .filter((question) => !only || only.includes(question.id));
-const pages = Object.fromEntries(
+const pdfs = Object.fromEntries(
   await Promise.all(
     SOURCES.map(
-      async (id) => [id, await readPages(join(FIXTURES, `${id}.pdf`))] as const,
+      async (id) => [id, await readPdf(join(FIXTURES, `${id}.pdf`))] as const,
     ),
   ),
 );
@@ -123,6 +126,7 @@ async function evaluate(
       question.question,
       question.history ?? [],
       question.files ?? LONG_SOURCES,
+      overview(question.files ?? LONG_SOURCES),
       prompt || undefined,
     );
     const { expected } = question;
@@ -132,7 +136,7 @@ async function evaluate(
         (expected.pages?.includes(c.page ?? 0) ?? true),
     );
     const places = answer.citations.map((c) =>
-      locate(c.text, c.page ?? 0, pages[c.sourceId] ?? []),
+      locate(c.text, c.page ?? 0, pdfs[c.sourceId]?.pages ?? []),
     );
     const nextRight = answer.citations.some(
       (c, i) =>
@@ -267,6 +271,30 @@ const markdown = (rows: Record<string, unknown>[]) => {
     .join("\n");
 };
 
+/** Wie in der App: Jede Datei wird einmal zusammengefasst, und jede Frage bekommt den Überblick mit. */
+const summaries = args["no-overview"]
+  ? {}
+  : Object.fromEntries(
+      await Promise.all(
+        SOURCES.map(
+          async (id) => [id, await summarizePdf(pdfs[id]!.text)] as const,
+        ),
+      ),
+    );
+for (const [id, { title, summary, tokens, ms }] of Object.entries(summaries))
+  console.log(
+    `${id} (${tokens} Tokens, ${(ms / 1000).toFixed(1)} s) „${title}“, ${summary.topic}: ${summary.text}`,
+  );
+const overview = (files: string[]) =>
+  args["no-overview"]
+    ? ""
+    : overviewOf(
+        files.map((id) => ({
+          filename: `${id}.pdf`,
+          summary: summaries[id]?.summary,
+        })),
+      );
+
 const store = (
   await ai.fileSearchStores.create({ config: { displayName: "everlast-eval" } })
 ).name!;
@@ -315,7 +343,7 @@ try {
   if (args.out)
     await writeFile(
       args.out,
-      `${JSON.stringify({ date: new Date().toISOString(), imports: imports.map(({ id, ms }) => ({ id, ms })), rows }, null, 2)}\n`,
+      `${JSON.stringify({ date: new Date().toISOString(), imports: imports.map(({ id, ms }) => ({ id, ms })), summaries, rows }, null, 2)}\n`,
     );
 
   // Löschen: Nach dem Entfernen eines Dokuments darf es keine Zitate mehr liefern.
@@ -331,6 +359,7 @@ try {
     "Welchen Wert erreicht Ragas bei Faithfulness auf WikiEval?",
     [],
     LONG_SOURCES,
+    "",
   );
   check(
     "Dokument gelöscht, keine Zitate mehr daraus",

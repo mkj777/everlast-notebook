@@ -23,6 +23,7 @@ import type {
 import { MAX_QUESTION_LENGTH } from "@/modules/conversation/domain/question";
 import type { OpenCitation } from "./document-panel";
 import { displayName, isBusy, type FileEntry } from "./file-entry";
+import { hasOverview, Overview } from "./overview";
 import {
   isPending,
   useChat,
@@ -50,6 +51,7 @@ export function ChatPanel({
   );
   const clearing = useClearing(clear);
   const ready = files.filter(({ state }) => state.status === "ready");
+  const overview = hasOverview(files);
   const scroller = useRef<HTMLDivElement>(null);
 
   // Eine neue Frage und ihre Antwort rücken ins Bild. Eine lange Antwort beginnt oben mit ihrer Frage.
@@ -64,11 +66,13 @@ export function ChatPanel({
 
   return (
     <>
-      {entries.length > 0 && (
+      {(entries.length > 0 || overview) && (
         <div className="flex min-h-[3.75rem] items-center justify-end px-3">
-          <IconButton label="Verlauf leeren" onClick={clearing.ask}>
-            <Trash />
-          </IconButton>
+          {entries.length > 0 && (
+            <IconButton label="Verlauf leeren" onClick={clearing.ask}>
+              <Trash />
+            </IconButton>
+          )}
         </div>
       )}
       <div
@@ -78,7 +82,8 @@ export function ChatPanel({
         tabIndex={0}
         className="relative flex flex-1 flex-col overflow-y-auto px-4 pt-2 pb-6 -outline-offset-2 tablet:px-8 tablet:pb-8"
       >
-        {entries.length === 0 ? (
+        {overview && <Overview files={files} />}
+        {entries.length === 0 && !overview && (
           <EmptyState
             icon={<Mark tone="quiet" className="size-16" />}
             title={
@@ -87,8 +92,11 @@ export function ChatPanel({
                 : "Hier stellst du deine Fragen"
             }
           />
-        ) : (
-          <div className="mx-auto grid w-full max-w-reading grid-cols-1 gap-10">
+        )}
+        {entries.length > 0 && (
+          <div
+            className={`mx-auto grid w-full max-w-reading grid-cols-1 gap-10 ${overview ? "mt-10" : ""}`}
+          >
             {entries.map((entry) => (
               <article key={entry.key} className="grid grid-cols-1 gap-4">
                 <Question>{entry.question}</Question>

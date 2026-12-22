@@ -2,12 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PDF_LIMITS } from "@/modules/sources/domain/limits";
 import { hasPdfSignature } from "@/modules/sources/domain/pdf-signature";
 import type { Source } from "@/modules/sources/domain/source";
-import { isBusy, type FileEntry, type FileProblem } from "./file-entry";
+import {
+  isBusy,
+  isSummarizing,
+  type FileEntry,
+  type FileProblem,
+} from "./file-entry";
 import {
   announce,
   deleteSource,
   fetchSources,
   reportAborted,
+  requestSummary,
   sendFile,
   startProcessing,
 } from "./source-api";
@@ -37,7 +43,36 @@ export function useFiles(notebookId: string, initial: Source[]) {
       all.map((source) => (source.id === id ? { ...source, state } : source)),
     );
 
-  const polling = sources.some(isBusy);
+  /** Quellen, für die dieser Tab eine Zusammenfassung angefordert hat, und ob die Anfrage durch ist. */
+  const requested = useRef(new Map<string, "sent" | "answered">());
+  useEffect(() => {
+    // Eine nach der anderen, die älteste zuerst: Von ihr bekommt ein Notebook ohne Namen seinen Titel.
+    if (sources.some(({ summary }) => summary.status === "running")) return;
+    const due = sources.find(
+      ({ id, state, summary }) =>
+        state.status === "ready" &&
+        summary.status === "due" &&
+        !requested.current.has(id),
+    );
+    if (!due) return;
+    requested.current.set(due.id, "sent");
+    void requestSummary(due.id)
+      .catch((error: unknown) =>
+        console.error("Zusammenfassung nicht angefordert", error),
+      )
+      .then(() => {
+        requested.current.set(due.id, "answered");
+        change((all) =>
+          all.map((source) =>
+            source.id === due.id
+              ? { ...source, summary: { status: "running" } }
+              : source,
+          ),
+        );
+      });
+  }, [sources, change]);
+
+  const polling = sources.some((file) => isBusy(file) || isSummarizing(file));
   useEffect(() => {
     if (!polling) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -46,7 +81,16 @@ export function useFiles(notebookId: string, initial: Source[]) {
       const seen = revision.current;
       const latest = await fetchSources(notebookId).catch(() => null);
       if (stopped) return;
-      if (latest && seen === revision.current) setSources(latest);
+      if (latest && seen === revision.current)
+        setSources(
+          latest.map((source) =>
+            // Der Server hat nicht angefangen. Bis zum nächsten Laden der Seite bleibt es dabei.
+            source.summary.status === "due" &&
+            requested.current.get(source.id) === "answered"
+              ? { ...source, summary: { status: "none" } }
+              : source,
+          ),
+        );
       timer = setTimeout(poll, POLL_MS);
     };
     timer = setTimeout(poll, POLL_MS);
@@ -158,6 +202,7 @@ export function useFiles(notebookId: string, initial: Source[]) {
           filename: file.name,
           pageCount: null,
           state: { status: "uploading" },
+          summary: { status: "none" },
         };
         uploads.current.set(entry.id, new AbortController());
         return { entry, file };

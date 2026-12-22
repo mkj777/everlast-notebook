@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   // pdf.js liest die CMaps erst zur Laufzeit, das erkennt der Build nicht von selbst.
   outputFileTracingIncludes: {
     "/api/sources/\\[id\\]/process": ["./node_modules/pdfjs-dist/cmaps/*"],
+    "/api/sources/\\[id\\]/summary": ["./node_modules/pdfjs-dist/cmaps/*"],
   },
   turbopack: {
     rules: {

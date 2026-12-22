@@ -1,4 +1,5 @@
 import type { SourceError, SourceState } from "../domain/source";
+import type { StoredSummary, Summary } from "../domain/summary";
 
 /** Eine Quelle mit allem, was der Server zum Verarbeiten und Löschen braucht. */
 export type StoredSource = {
@@ -53,6 +54,31 @@ export interface SourceRecords {
   remove(sourceId: string): Promise<void>;
 }
 
+/** Zusammenfassungen mit den Rechten des angemeldeten Nutzers, nach der ID ihrer Quelle. */
+export interface OwnSummaries {
+  list(notebookId: string): Promise<Map<string, StoredSummary>>;
+}
+
+/** Mit den Rechten des Servers. */
+export interface SummaryRecords {
+  /**
+   * Von gleichzeitigen Aufrufen gewinnt einer. `false`, wenn es schon eine Zusammenfassung gibt, jemand
+   * daran arbeitet, der letzte Fehler noch frisch ist oder die Quelle fehlt.
+   */
+  start(
+    sourceId: string,
+    abandonedBefore: { running: Date; failed: Date },
+  ): Promise<boolean>;
+  /** `null`: gescheitert. Gibt es die Quelle nicht mehr, passiert nichts. */
+  finish(sourceId: string, summary: Summary | null): Promise<void>;
+}
+
+/** Fasst einen Text zusammen. Wirft, wenn es nicht klappt. */
+export interface SummaryModel {
+  /** `title` ist ein Vorschlag für den Titel des Notebooks. Nichts davon ist geprüft. */
+  summarize(text: string): Promise<Summary & { title: string }>;
+}
+
 /** Die hochgeladenen Dateien. */
 export interface SourceFiles {
   createUploadUrl(path: string): Promise<string>;
@@ -69,7 +95,8 @@ export interface PdfReader {
     pdf: Blob,
     limits: { maxPages: number; maxChars: number },
   ): Promise<
-    | { pageCount: number; hasText: boolean }
+    /** `text` ist der Text aller Seiten. */
+    | { pageCount: number; hasText: boolean; text: string }
     | { error: "damaged" | "password_protected" | "too_complex" }
   >;
 }

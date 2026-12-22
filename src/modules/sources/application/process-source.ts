@@ -12,6 +12,7 @@ import type {
   SourceRecords,
   StoredSource,
 } from "./ports";
+import { summarizeNew, type SummaryDeps } from "./summarize-source";
 
 const IMPORT_ERRORS: Record<SearchIndexFailure, SourceError> = {
   limit: "import_limit",
@@ -37,21 +38,41 @@ export async function startProcessing(
   return waiting && (await records.startProcessing(source)) ? source : null;
 }
 
-/** Prüft die Datei und macht sie durchsuchbar. Wirft nicht: Das Ergebnis steht im Status der Quelle. */
+type Deps = {
+  records: SourceRecords;
+  files: SourceFiles;
+  reader: PdfReader;
+  index: NotebookIndex;
+};
+
+/**
+ * Prüft die Datei, macht sie durchsuchbar und fasst sie nebenbei zusammen. Wirft nicht: Das Ergebnis steht
+ * im Status der Quelle. Bereit ist sie, sobald der Import fertig ist, auch wenn die Zusammenfassung noch
+ * läuft oder scheitert.
+ */
 export async function processSource(
   source: StoredSource,
-  deps: {
-    records: SourceRecords;
-    files: SourceFiles;
-    reader: PdfReader;
-    index: NotebookIndex;
-  },
+  deps: Deps & SummaryDeps,
+): Promise<void> {
+  let summary: Promise<void> | undefined;
+  await makeReady(source, deps, (text) => {
+    summary = summarizeNew(source, text, deps);
+  });
+  await summary;
+}
+
+async function makeReady(
+  source: StoredSource,
+  deps: Deps,
+  onText: (text: string) => void,
 ): Promise<void> {
   const { records, files, index } = deps;
-  const outcome = await checkAndImport(source, deps).catch((error: unknown) => {
-    console.error(`Quelle ${source.id}: Verarbeitung abgebrochen`, error);
-    return { error: "interrupted" as const };
-  });
+  const outcome = await checkAndImport(source, deps, onText).catch(
+    (error: unknown) => {
+      console.error(`Quelle ${source.id}: Verarbeitung abgebrochen`, error);
+      return { error: "interrupted" as const };
+    },
+  );
   try {
     const failed = "error" in outcome;
     if (failed && !canRetry(outcome.error)) await files.remove([source.path]);
@@ -74,17 +95,15 @@ export async function processSource(
 
 async function checkAndImport(
   source: StoredSource,
-  {
-    files,
-    reader,
-    index,
-  }: { files: SourceFiles; reader: PdfReader; index: NotebookIndex },
+  { files, reader, index }: Deps,
+  onText: (text: string) => void,
 ): Promise<{ pageCount: number; document: string } | { error: SourceError }> {
   const pdf = await files.read(source.path);
   if (!pdf) return { error: "upload_aborted" };
 
   const checked = await checkPdf(pdf, reader);
   if ("error" in checked) return checked;
+  onText(checked.text);
 
   try {
     const document = await index.add({
@@ -92,7 +111,7 @@ async function checkAndImport(
       sourceId: source.id,
       pdf,
     });
-    return { ...checked, document };
+    return { pageCount: checked.pageCount, document };
   } catch (error) {
     if (!(error instanceof SearchIndexError)) throw error;
     console.error(`Quelle ${source.id}: Import fehlgeschlagen`, error);

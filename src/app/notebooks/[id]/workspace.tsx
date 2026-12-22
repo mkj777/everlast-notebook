@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
@@ -11,6 +17,7 @@ import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
+import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
 import type { Source } from "@/modules/sources/domain/source";
 import { ChatPanel } from "./chat-panel";
 import { DocumentPanel, type OpenCitation } from "./document-panel";
@@ -60,6 +67,18 @@ export function Workspace({
   const shown = area === "document" && !open ? "files" : area;
 
   const router = useRouter();
+  // Mit einer Zusammenfassung kommt vielleicht auch der Titel. `refresh` erneuert auch die Übersicht, zu der
+  // „Zurück“ führt.
+  const summarized = files.filter(
+    ({ summary }) => summary.status === "ready",
+  ).length;
+  const seenSummaries = useRef(summarized);
+  const unnamed = notebook.title === DEFAULT_TITLE;
+  useEffect(() => {
+    if (summarized > seenSummaries.current && unnamed) router.refresh();
+    seenSummaries.current = summarized;
+  }, [summarized, unnamed, router]);
+
   const menuButton = useRef<HTMLButtonElement>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const notebookRemoval = useNotebookRemoval(() => {

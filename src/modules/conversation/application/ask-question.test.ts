@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   OwnSources,
+  OwnSummaries,
   StoredSource,
 } from "@/modules/sources/application/ports";
 import { currentAnswer, type Answer, type Exchange } from "../domain/exchange";
@@ -32,6 +33,7 @@ const source = (
 });
 
 let stored: StoredSource[];
+let summaries: OwnSummaries;
 let saved: Answer[];
 let earlier: Exchange[];
 let model: AnswerModel;
@@ -39,6 +41,7 @@ let start: ReturnType<typeof vi.fn<QuestionRecords["start"]>>;
 
 beforeEach(() => {
   stored = [source("bereit"), source("in-arbeit", "processing")];
+  summaries = { list: async () => new Map() };
   saved = [];
   earlier = [];
   model = new FakeAnswerModel();
@@ -56,6 +59,7 @@ const deps = () => ({
     ownsNotebook: async (id) => id === MINE,
     list: async (id) => (id === MINE ? stored : []),
   } as OwnSources,
+  summaries,
   stores: { find: async () => "stores/mein", claim: async () => null },
   records: {
     start,
@@ -140,6 +144,49 @@ describe("Folgefragen", () => {
   });
 });
 
+describe("Überblick", () => {
+  const about = (text: string) => ({
+    startedAt: new Date(),
+    state: { status: "ready" as const, text, topic: "Thema" },
+  });
+  /** Was das Modell bei jeder Frage über die Dateien erfährt. */
+  async function overviews(...before: (() => void)[]) {
+    const search = vi.spyOn(model, "answer");
+    for (const change of before) {
+      change();
+      const started = await ask("Warum?");
+      if (typeof started === "string") throw new Error(started);
+      await answerQuestion(started, deps());
+    }
+    return search.mock.calls.map(([{ overview }]) => overview);
+  }
+
+  it("stimmt ab der nächsten Frage, wenn eine Datei dazukommt oder wegfällt", async () => {
+    const known = new Map([
+      ["bereit", about("Ein Mietvertrag.")],
+      ["in-arbeit", about("Eine Hausordnung.")],
+    ]);
+    summaries = { list: async () => known };
+    expect(
+      await overviews(
+        () => {},
+        () => (stored = [source("bereit"), source("in-arbeit")]),
+        () => (stored = [source("in-arbeit")]),
+      ),
+    ).toEqual([
+      "- bereit.pdf: Ein Mietvertrag.",
+      "- bereit.pdf: Ein Mietvertrag.\n- in-arbeit.pdf: Eine Hausordnung.",
+      "- in-arbeit.pdf: Eine Hausordnung.",
+    ]);
+  });
+
+  it("fehlt er, zum Beispiel vor der Migration, gibt es trotzdem eine Antwort", async () => {
+    summaries = { list: () => Promise.reject(new Error("Tabelle fehlt")) };
+    expect(await overviews(() => {})).toEqual(["- bereit.pdf"]);
+    expect(saved).toMatchObject([{ kind: "answer" }]);
+  });
+});
+
 describe("Antworten", () => {
   it("sucht nur in bereiten Quellen und speichert die Antwort mit ihren Zitaten", async () => {
     const search = vi.spyOn(model, "answer");
@@ -147,6 +194,7 @@ describe("Antworten", () => {
     expect(search).toHaveBeenCalledWith({
       store: "stores/mein",
       sourceIds: ["bereit"],
+      overview: "- bereit.pdf",
       turns: [{ role: "user", text: "Wie lange kann ich etwas zurückgeben?" }],
     });
     expect(answer).toMatchObject({

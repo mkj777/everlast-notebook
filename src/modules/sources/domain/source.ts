@@ -1,3 +1,5 @@
+import type { SummaryState } from "./summary";
+
 /** Warum eine Quelle fehlgeschlagen ist. Steht so in der Datenbank. */
 export type SourceError =
   | "not_pdf"
@@ -37,6 +39,7 @@ export type Source = {
   filename: string;
   pageCount: number | null;
   state: SourceState;
+  summary: SummaryState;
 };
 
 /** Nach dieser Zeit ohne Datei gilt ein Upload als abgebrochen. 20 MB brauchen so nur 0,2 Mbit/s. */

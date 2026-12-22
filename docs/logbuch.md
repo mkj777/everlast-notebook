@@ -13,6 +13,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Lösung:** Der Proxy kennt die Session schon und wählt die Seite aus. Die Adresse bleibt `/`, die Startseite ist unverändert, und die Landingpage steckt in keiner Antwort an Angemeldete.
 - **Beleg:** Aufgefallen ist es einem alten Test (`tests/e2e/overview.spec.ts`), neu ist `tests/e2e/landing.spec.ts`
 
+### Jede Ansicht für sich war richtig, zusammen passten sie nicht
+
+- **Problem:** Das Profil saß auf der Startseite oben rechts, im Notebook unten links und fehlte auf dem Handy im Chat. Dort sah man auch weder den Namen des Notebooks noch den Weg zurück. Ein Papierkorb stand für drei verschiedene Dinge.
+- **Ursache:** Jede Ansicht entstand in einem eigenen Issue und hielt sich an das Design-System. Das regelte aber nur Einzelteile. Was in jeder Ansicht am selben Platz steht, stand nirgends.
+- **Lösung:** Ein gemeinsamer Rahmen: links, wo man ist und wie man zurückkommt, rechts Hinzufügen und Profil. Dazu eine Tabelle, welches Icon wofür steht. Vor dem Umbau lag ein Vorschlag mit Bildern jeder Ansicht vor, entschieden wurde Punkt für Punkt.
+- **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
+- **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
+
 ### Die Handy-Tests waren grün, die App in Safari aber nicht
 
 - **Problem:** Beim Drehen des Handys rutschte die zitierte Stelle in Safari aus dem Bild. In Chrome blieb sie stehen, und nur dort laufen die Tests der CI.

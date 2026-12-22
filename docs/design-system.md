@@ -1,16 +1,16 @@
 # Design-System
 
-Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren, darunter stehen das Zeichen, jede Animation zum Abspielen und jede Basis-Komponente in ihren Zuständen.
+Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren, darunter stehen das Zeichen, jede Animation zum Abspielen, jedes Icon und jede Basis-Komponente in ihren Zuständen.
 
 ## Idee
 
-Drei Bereiche nebeneinander: Dateien, Chat, Dokument. Der Aufbau ist vertraut, damit niemand ihn lernen muss. Drei Dinge machen ihn aus:
+Jede Ansicht hat denselben [Rahmen](#rahmen): oben links steht, wo man ist und wie man zurückkommt, oben rechts, was man hinzufügen kann, und das Profil. Darunter liegt nur die Arbeit. Im Notebook sind das Dateien, Chat und Dokument nebeneinander. Der Aufbau ist vertraut, damit niemand ihn lernen muss. Drei Dinge machen ihn aus:
 
-- **Dateien liegen da wie Dateien.** Kacheln mit großem Icon statt einer Liste. Man sieht, was in die Antworten einfließt.
+- **Dateien liegen da wie Dateien.** Kacheln mit großem Icon direkt auf dem Grund, statt einer Liste in einem Kasten. Man sieht, was in die Antworten einfließt.
 - **Belege stehen unter jeder Antwort.** Man prüft sie, ohne das Dokument zu öffnen.
 - **Grün führt zur Quelle.** Marke, Beleg und markierte Stelle tragen dieselbe Farbe und dieselbe Ziffer.
 
-Alles andere tritt zurück: warmes Schwarz, eine Schrift, keine Kulisse. Zwei frühere Fassungen sind verworfen: eine helle, weil die App dunkel und warm sein soll, und eine mit Holz und Papierfächern, weil sie zu speziell und zu umständlich war.
+Alles andere tritt zurück: warmes Schwarz, eine Schrift, keine Kulisse. Drei Fassungen sind verworfen: eine helle, weil die App dunkel und warm sein soll, eine mit Holz und Papierfächern, weil sie zu speziell und zu umständlich war, und braunere Flächen in der Farbe von dunklem Holz. Die gehörten zum Vorschlag für [#53](https://github.com/mkj777/everlast-notebook/issues/53), aber Max gefallen die ruhigeren Töne besser (22.12.2026).
 
 ## Regeln
 
@@ -21,9 +21,9 @@ Sie stammen aus einem Vergleich von elf Seiten am 21.12.2026 (Henge, Vipp, Buste
 | Farbe sitzt auf kleinen Flächen: roter Punkt bei Leica, rote Knöpfe bei Teenage Engineering | Kräftiges Grün gibt es nur an Zitaten, an der Hauptaktion, im Zeichen und als Rahmen um das, was offen ist oder den Fokus hat. Der Knopf zum Senden wird erst grün, wenn etwas im Feld steht |
 | Vier bis 63 Wörter pro Bildschirmhöhe bei Teenage Engineering, Vipp, Henge und Linear | Jedes Wort braucht einen Grund, siehe [Text](#text) |
 | Linear: Struktur spürt man, man sieht sie nicht | Bereiche trennen sich durch Helligkeit und 8 px Abstand, nicht durch Linien |
-| Linear richtet Beschriftungen, Symbole und Buttons streng aneinander aus | Kopfzeilen sind 60 px hoch, Kacheln und Papier beginnen auf derselben Höhe |
+| Linear richtet Beschriftungen, Symbole und Buttons streng aneinander aus | Kopfzeilen sind 60 px hoch, Kacheln und Bereiche beginnen auf derselben Höhe. Der Pfeil zurück sitzt in jeder Ansicht am selben Fleck |
 | Höhe heißt im Dunklen heller, nicht mehr Schatten (Hallmark, interface-design) | `canvas`, `surface`, `surface-raised`, `surface-hover`. Schatten hat nur, was über der Seite schwebt |
-| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Buttons sind beschriftet, Symbole allein stehen nur für Schließen, Entfernen, Senden, Blättern, das Menü „Optionen“ und das Profil |
+| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Wann ein Symbol ohne Text auskommt, regeln die [Icons](#icons) |
 
 Daran erkennt man einen Verstoß:
 
@@ -32,7 +32,60 @@ Daran erkennt man einen Verstoß:
 - eine dritte Fläche in einer Kachel
 - Versalien, eine kleine Zeile über einer Überschrift, ein farbiger Strich am linken Rand
 - ein Bedienelement, das man erst durch Ausprobieren findet
+- eine Ansicht ohne den gemeinsamen Rahmen, oder ein Kasten um etwas, das selbst schon eine Kachel ist
+- ein Icon mit zwei Bedeutungen, oder zwei Icons für dieselbe
 - ein drehender Kreis, Punkte oder ein Lichtstreifen als Ladeanzeige
+
+## Rahmen
+
+`AppHeader` aus `src/components/app-header.tsx` steht über jeder Ansicht, auch wenn sie lädt, leer ist, nicht gefunden wird oder scheitert. Er liegt direkt auf dem Grund.
+
+| Platz | Was dort steht |
+| --- | --- |
+| Links außen | Der Weg zurück: Zeichen und „Notebooks“, auf dem Handy ein Pfeil. In der Übersicht nur das Zeichen, dort geht es nicht weiter hoch |
+| Daneben | Wo man ist: die Überschrift der Seite. Im Notebook sein Titel, dahinter das Menü mit allem, was das ganze Notebook betrifft: „Umbenennen“, „Verlauf leeren“, „Löschen“ |
+| Rechts | Hinzufügen: „Notebook“ oder „Datei“. Gibt es noch nichts, steht der Button groß in der Mitte und hier nicht |
+| Rechts außen | Das [Profil](#profil). Ohne Anmeldung stattdessen „Anmelden“ |
+
+- **Ein Titel, eine Zeile:** Lange Titel werden gekürzt. Ganz steht er im Feld zum Umbenennen und in der Übersicht.
+- **Dokument:** Es hat einen eigenen Kopf mit Name, Seite und Blättern. Auf dem Handy füllt es den Bildschirm. Dort ersetzt dieser Kopf den Rahmen, und der Pfeil links führt zurück. Hinzufügen und Profil fehlen so lange. Ab `tablet` bleibt der Rahmen stehen, und ein Kreuz rechts schließt den Bereich.
+- **Login:** Hat keinen Rahmen. Man ist noch nirgends, und das große Zeichen steht schon da.
+- **Status und Fehler** stehen dort, wo sie entstehen, nie im Rahmen. Nur eine ungültige Eingabe beim Umbenennen steht unter ihrem Feld.
+- **Eine neue Ansicht** setzt `AppHeader` ein, gibt ihm ihre Überschrift und höchstens eine Aktion.
+
+## Icons
+
+Alle Icons kommen aus [Lucide](https://lucide.dev/icons/) und stehen in `src/components/icons.tsx`. Selbst gezeichnet sind nur das [Zeichen](#zeichen) und das Blatt mit farbigem Band auf den [Dateikacheln](#dateien). Ein Icon steht immer für dieselbe Handlung. Ein Test gleicht diese Tabelle mit dem Code ab.
+
+| Icon | Handlung oder Zustand | Allein oder mit Text |
+| --- | --- | --- |
+| `Plus` | Hinzufügen | Mit einem Wort: „Notebook“, „Datei“. Im Notebook auf dem Handy allein |
+| `ArrowLeft` | Zurück | Allein |
+| `X` | Schließen | Allein |
+| `ArrowUp` | Frage senden | Allein |
+| `ChevronUp` | Vorige Stelle | Allein, daneben „Stelle 1 von 3“ |
+| `ChevronDown` | Nächste Stelle | Allein, daneben „Stelle 1 von 3“ |
+| `Ellipsis` | Menü „Optionen“ | Allein |
+| `UserRound` | Profil | Allein |
+| `Pencil` | Umbenennen | Mit Text |
+| `Eraser` | Verlauf leeren | Mit Text |
+| `LogOut` | Abmelden | Mit Text |
+| `Trash2` | Löschen, Entfernen | Auf der Dateikachel allein, sonst mit Text |
+| `RotateCw` | Erneut versuchen | Mit Text |
+| `Files` | Tab „Dateien“ auf dem Handy | Mit Text |
+| `MessageCircle` | Chat: Tab auf dem Handy, letzte Frage | Mit Text |
+| `FileText` | Zahl der Dateien | Mit Zahl |
+| `TextQuote` | Vom Zitat zur Stelle, auf der Landingpage | Mit Text |
+| `TriangleAlert` | Fehler | Mit Text |
+| `SearchX` | Keine Treffer | Mit Text |
+
+- **Allein** steht ein Icon, wenn es jeder kennt und ein Fehlklick nichts kostet, weil er sich zurücknehmen lässt oder die App nachfragt. Es hat immer einen Namen (`aria-label`) und einen Tooltip. Beides liefern `IconButton` und `IconLink`.
+- **Mit Text** steht es in Menüs, bei Fehlern und bei der Hauptaktion einer leeren Ansicht.
+- **Nur Text** haben Buttons in Dialogen, „Anmelden“ und Links zu einer anderen Seite, zum Beispiel „Alle Notebooks“.
+- **Kurze Wörter:** Zeigt der Button nur „Datei“, nennt sein `aria-label` die ganze Handlung: „Datei hinzufügen“.
+- **Größe:** 20 px (`size-icon`), neben `text-caption` 16 px. Die Strichstärke bleibt die von Lucide.
+- **Farbe:** wie die Schrift daneben. Allein in `ink-muted`, auf einer eigenen Fläche in `ink`.
+- **Neben umbrechendem Text** hält `IconText` das Icon an der ersten Zeile.
 
 ## Zeichen
 
@@ -80,7 +133,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 
 | Was lädt | Anzeige |
 | --- | --- |
-| Ein Bereich, dessen Aufbau feststeht | Skeleton aus `skeleton.tsx`: Notebooks, Dateien, Chatverlauf, Überblick, Dokument |
+| Ein Bereich, dessen Aufbau feststeht | Skeleton aus `skeleton.tsx`: Notebooks, Titel, Dateien, Chatverlauf, Überblick, Dokument |
 | Die Antwort auf eine Frage | `Waiting` mit Zeichen und Text |
 | Eine Aktion | Zeichen im Button, der Name bleibt stehen |
 | Eine Datei wird verarbeitet | Ihr Icon atmet, der Status steht darunter |
@@ -88,7 +141,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 - **Maße:** Ein Skeleton hat die Abstände, Zeilenhöhen und Radien des echten Inhalts. Der Balken ist so hoch wie die Buchstaben, die Zeile so hoch wie die Zeile. Ändert sich eine Komponente, ändert sich ihr Skeleton mit.
 - **Kurz laden zeigt nichts:** Die Umrisse blenden erst nach 120 ms ein.
 - **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild. Das gilt auch beim Scrollen: Eine Seite wird erst hell, wenn sie gezeichnet ist.
-- **Kopfzeilen bleiben stehen.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt.
+- **Der Rahmen steht sofort.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt. Öffnet man ein Notebook, sind Weg zurück und Profil gleich da, nur der Titel kommt nach.
 
 ## Landingpage
 
@@ -118,23 +171,21 @@ Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an d
 
 Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover mit der E-Mail-Adresse und „Abmelden“, mehr steht dort nicht.
 
-| Seite | Platz |
-| --- | --- |
-| Startseite, „Dieses Notebook gibt es nicht“ | Oben rechts |
-| Notebook | Unten links in der Seitenleiste mit den Dateien. Er bleibt stehen, wenn die Kacheln scrollen |
-
-- **Wo die Seitenleiste nicht zu sehen ist,** fehlt auch der Button: auf dem Handy im Tab „Chat“, und unter 1200 px, solange ein Dokument offen ist. Chat und Dokument behalten so ihren ganzen Platz.
+- **Platz:** in jeder Ansicht oben rechts im [Rahmen](#rahmen). Das ersetzt die Entscheidung aus [#42](https://github.com/mkj777/everlast-notebook/issues/42): Im Notebook saß er unten links in der Seitenleiste und fehlte damit auf dem Handy im Chat. Eine Ausnahme bleibt: das offene Dokument auf dem Handy.
 - **Fokus:** Beim Öffnen geht er auf das Popover, damit ein Screenreader zuerst die Adresse nennt und ein zweites Enter niemanden abmeldet. Tab führt zu „Abmelden“, Escape zurück zum Button.
 - **Lange Adressen** brechen um.
+- **Nach einem Serverfehler** steht statt der Adresse „Angemeldet“. Abmelden geht trotzdem.
 
 ## Flächen
 
 | Fläche | Token | Wo |
 | --- | --- | --- |
-| Grund | `canvas` | Hinter den Bereichen, sichtbar in den Abständen |
-| Bereich | `surface rounded-panel` | Dateien, Chat, Dokument, Dialog, Login |
+| Grund | `canvas` | Hinter allem. Kopfzeile, Notebooks und Dateien liegen direkt darauf |
+| Bereich | `surface rounded-panel` | Chat, Dokument, Dialog, Login, Notebook ohne Dateien |
 | Element | `surface-raised rounded-control` | Kachel, Feld, Standardbutton. Unter der Maus `surface-hover` |
 | Papier | `paper rounded-paper` | Seite des geöffneten Dokuments. Was darauf steht, steht so in der Datei |
+
+**Kacheln auf dem Grund** heben sich deutlicher ab als früher im Bereich: `surface-raised` hat zu `canvas` einen Kontrast von 1,19, zu `surface` waren es 1,11. Schrift und Symbole darin behalten ihre geprüften Paare.
 
 **Weiße PDF-Seiten** wirken in einer dunklen App grell. Der Viewer legt sie deshalb mit `mix-blend-multiply` auf `bg-paper`. Weiß wird dadurch wärmer und etwas dunkler, Schrift bleibt schwarz.
 
@@ -142,61 +193,65 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 
 | Breite | Aufteilung |
 | --- | --- |
-| ab 375 px | Ein Bereich zur Zeit, oben die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, das Kreuz führt dorthin zurück, wo man herkam: „Zurück zum Chat“ oder „Zurück zu den Dateien“. Die Zurück-Geste des Handys tut dasselbe |
+| ab 375 px | Ein Bereich zur Zeit, unter der Kopfzeile die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, der Pfeil führt dorthin zurück, wo man herkam: „Zurück zum Chat“ oder „Zurück zu den Dateien“. Die Zurück-Geste des Handys tut dasselbe |
 | `tablet`, ab 768 px | Zwei gleich breite Bereiche. Der Chat bleibt stehen, daneben liegen Dateien oder Dokument |
 | `desktop`, ab 1200 px | Dateien (`rail`), Chat und Dokument. Ist keines offen, bekommt der Chat den Platz, sein Text bleibt in der Lesespalte (`reading`) |
 
 ```text
-375 px              768 px, Dokument zu     1200 px, Dokument offen
-┌────────┬────────┐ ┌──────────┬──────────┐ ┌────────┬──────────┬──────────┐
-│Dateien │  Chat  │ │ Titel  + │    Frage │ │ Titel +│    Frage │ Name ˄˅ ×│
-├────────┴────────┤ │ ┌──┐┌──┐ │ Antwort 1│ │┌──┐┌──┐│ Antwort 1│ ┌──────┐ │
-│           Frage │ │ └──┘└──┘ │ ┌──────┐ │ │└──┘└──┘│ ┌──────┐ │ │      │ │
-│ Antwort 1       │ │ ┌──┐┌──┐ │ │Beleg │ │ │┌──┐┌──┐│ │Beleg │ │ 1 ▓▓▓▓ │ │
-│ [1 Beleg      ] │ │ └──┘└──┘ │ └──────┘ │ │└──┘└──┘│ └──────┘ │ │      │ │
-│ [ Feld       ↑] │ │          │ [Feld  ↑]│ │        │ [Feld  ↑]│ │      │ │
-└─────────────────┘ └──────────┴──────────┘ └────────┴──────────┴─┴──────┴─┘
+375 px               768 px, Dokument zu          1200 px, Dokument offen
+← Titel …      +  ○  N Notebooks/Titel… +Datei ○  N Notebooks / Titel …         +Datei  ○
+┌─────────────────┐  ┌────┐┌────┐ ┌────────────┐  ┌────┐┌────┐┌────────────┐┌───────────┐
+│ Dateien │  Chat │  │    ││    │ │      Frage │  │    ││    ││      Frage ││ Name  ˄˅ ×│
+└─────────────────┘  └────┘└────┘ │ Antwort 1  │  └────┘└────┘│ Antwort 1  ││ ┌───────┐ │
+┌─────────────────┐  ┌────┐┌────┐ │ [1 Beleg ] │  ┌────┐┌────┐│ [1 Beleg ] ││ │       │ │
+│           Frage │  │    ││    │ │            │  │    ││    ││            ││ │       │ │
+│ Antwort 1       │  └────┘└────┘ │            │  └────┘└────┘│            ││1│ ▓▓▓▓  │ │
+│ [1 Beleg      ] │               │            │              │            ││ │       │ │
+│                 │               │            │              │            ││ │       │ │
+│                 │               │            │              │            ││ └───────┘ │
+│ [Feld        ↑] │               │ [Feld   ↑] │              │ [Feld   ↑] ││           │
+└─────────────────┘               └────────────┘              └────────────┘└───────────┘
 ```
 
 - Jeder Bereich scrollt für sich, das Eingabefeld bleibt unten. Höhen rechnen mit `dvh`, das gleicht die Leisten des Browsers aus.
 - **Tastatur:** Das Eingabefeld bleibt darüber. Auf Android verkleinert sie `dvh` (`interactiveWidget` in `layout.tsx`), auf iOS passt `use-above-keyboard.ts` die Höhe an. Nach dem Senden geht sie auf Touchgeräten zu, damit die Antwort Platz hat.
-- **Wenig Höhe:** Im Notebook unter 480 px (`short:`) scrollt ein Bereich als Ganzes statt nur die Kacheln. Unter 240 px (`tiny:`) fallen Tabs und Kopf des Chats weg, damit das Eingabefeld passt.
+- **Wenig Höhe:** Im Notebook unter 480 px (`short:`) scrollen Chat und Dokument als Ganzes. Unter 240 px (`tiny:`) fallen Kopfzeile und Tabs weg, damit das Eingabefeld passt. Nur beim Umbenennen bleibt die Kopfzeile, denn dort steht dann das Feld.
 - **Rand der Seite:** `p-safe`, also 8 px oder so viel, wie Kerbe und Home-Leiste brauchen.
 - Kein waagerechtes Scrollen. Rasterspalten sind `minmax(0, 1fr)` (`grid-cols-1`), lange Dateinamen brechen in der Kachel um und werden in der Kopfzeile gekürzt.
 - Abstände zwischen Geschwistern kommen aus `gap` am Elternelement. Je weiter zwei Dinge auseinandergehören, desto größer: 8 px zwischen Belegen, 16 px zwischen Frage und Antwort, 40 px zur nächsten Frage.
 
 ## Notebooks
 
-- **Liste:** Eine Zeile pro Notebook in der Lesespalte, die zuletzt geänderten zuerst: Titel, darunter Zahl der Dateien und Datum. Die ganze Zeile öffnet das Notebook. „Neues Notebook“ steht neben der Überschrift, im Leerzustand darunter.
-- **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Liste und im Notebook.
+- **Liste:** Eine Zeile pro Notebook in der Lesespalte, die zuletzt geänderten zuerst: Titel, darunter Zahl der Dateien und Datum. Die ganze Zeile öffnet das Notebook. Die Zahl der Dateien steht als Icon mit Zahl.
+- **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Liste und im Notebook. Dort steht dazwischen „Verlauf leeren“, sobald es etwas zu leeren gibt.
 - **Umbenennen:** Das Feld ersetzt den Titel an seiner Stelle. Enter oder Verlassen speichert, Escape bricht ab. Im Notebook öffnet es auch ein Klick auf den Titel. Bei einem Fehler bleibt es offen, die Meldung steht darunter.
 - **Name von selbst:** „Unbenanntes Notebook“ heißt nach der ersten Datei, sobald sie zusammengefasst ist. Der Titel wechselt ohne Hinweis. Ein selbst vergebener Name bleibt immer.
 - **Löschen:** Der Dialog nennt Titel und Zahl der Dateien. Klappt es nicht, bleibt er offen und das Notebook erhalten.
 
 ## Dateien
 
-- **Kachel:** Icon, Name, darunter Format und Umfang. Zwei nebeneinander. Die ganze Kachel öffnet die Datei.
+- **Kachel:** Icon, Name, darunter der Umfang. Das Format steht schon auf dem Icon, ein Screenreader hört es trotzdem. Zwei nebeneinander, direkt auf dem Grund. Die ganze Kachel öffnet die Datei.
 - **Icon:** Ein Blatt mit farbigem Band, darauf `PDF`, `DOCX`, `MD` oder `TXT`. Die Farben sind die gewohnten: PDF rot, Word blau, die anderen neutral.
-- **Hinzufügen:** Steht beschriftet neben dem Titel des Notebooks und bleibt auch bei vielen Dateien sichtbar. Dateien lassen sich auf die ganze Seite ziehen, der Bereich bekommt dabei einen Rahmen in `accent`.
+- **Hinzufügen:** Steht im [Rahmen](#rahmen) oben rechts und bleibt auch bei vielen Dateien sichtbar. Dateien lassen sich auf die ganze Seite ziehen, um die Kacheln erscheint dabei ein Rahmen in `accent`.
 - **Entfernen:** Papierkorb in der Ecke der Kachel, bei Maus und Fokus. Auf Touchgeräten und bei einer fehlgeschlagenen Datei ist er immer da. Vor dem Löschen fragt die App nach.
 - **Formate:** Hochladen lassen sich vorerst nur PDFs. Word, Markdown und Text sind gestaltet und kommen mit [#32](https://github.com/mkj777/everlast-notebook/issues/32). Bis dahin zeigt der Leerzustand nur das PDF-Icon.
 
 | Datei | Aussehen |
 | --- | --- |
-| Bereit | Format und Umfang in `ink-muted` |
+| Bereit | Umfang in `ink-muted` |
 | Offen | Rahmen in `accent`, `aria-current` |
 | Lädt hoch oder wird verarbeitet | Icon atmet (`animate-busy`), Status als Text |
-| Fehlgeschlagen | Grund in `danger`. Geöffnet erklärt der Bereich, was los ist und was hilft |
+| Fehlgeschlagen | Warnzeichen und Grund in `danger`. Geöffnet erklärt der Bereich, was los ist und was hilft |
 
 ## Chat
 
 - **Frage** rechts in einer Sprechblase (`accent-soft`), **Antwort** links ohne Kasten. So bleibt lange Schrift ruhig.
 - **Antwort ist nur Text.** Absätze und Listen bleiben, Markdown, HTML, Links und Bilder gibt es nicht. Sie könnten aus einer fremden Datei stammen.
 - **Belege** unter der Antwort, einer pro Stelle: Ziffer, Auszug in einer Zeile, darunter Datei und Seite. Der Auszug ist der Satz, der die Aussage stützt. Eine Seite gibt es nur beim PDF.
-- **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Rechts steht, wie viele Dateien bereit sind, bei einer zu langen Frage die Zahl der Zeichen. Solange eine Antwort läuft, kann man schreiben, aber nicht senden.
+- **Eingabefeld:** Wächst mit dem Text. Enter sendet, Umschalt und Enter macht eine neue Zeile. Bei einer zu langen Frage steht rechts die Zahl der Zeichen. Solange eine Antwort läuft, kann man schreiben, aber nicht senden.
 - **Überblick:** Steht über dem Verlauf in der Lesespalte, ohne Kasten, Überschrift oder Button. Eine Datei bekommt zwei bis drei Sätze. Ab zwei Dateien steht pro Datei der Name und darunter ihr Thema in `ink-muted`, nach fünf „und 3 weitere Dateien“. Er scrollt mit dem Verlauf weg.
 - **Leer:** Das Zeichen in `quiet` und „Was möchtest du wissen?“. Nur ohne Überblick, also ohne Datei oder wenn die Zusammenfassung nicht geklappt hat. Einen Fehler zeigt die App dann nicht, denn fragen kann man trotzdem.
-- **Verlauf leeren:** Papierkorb oben rechts im Chat, sobald es etwas zu leeren gibt. Vorher fragt die App nach. Geht auch, während eine Antwort läuft: Sie verfällt, und man kann gleich neu fragen.
+- **Verlauf leeren:** Steht im Menü neben dem Titel. Vorher fragt die App nach. Geht auch, während eine Antwort läuft: Sie verfällt, und man kann gleich neu fragen.
 - **Scrollen:** Eine neue Frage und ihre Antwort rücken ins Bild. Ist die Antwort länger als der Bereich, beginnt er oben mit der Frage.
 
 ## Zitate
@@ -224,8 +279,8 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 
 | Rolle | Klasse |
 | --- | --- |
-| Login, Liste der Notebooks | `text-display`, einmal pro Seite |
-| Titel des Notebooks, eines Dialogs, einer Meldung | `text-title` |
+| Login | `text-display`, einmal pro Seite |
+| Überschrift in der Kopfzeile, Titel eines Notebooks, eines Dialogs, einer Meldung | `text-title` |
 | Frage, Antwort, Text im Feld | `text-body`, ist Standard |
 | Dateiname, Button, Tab, Menü | `text-label font-medium` |
 | Beleg, Erklärung | `text-label` |
@@ -233,18 +288,19 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 
 ## Text
 
-- **Weglassen, was man sieht.** Kein „Dateien“ über den Kacheln, kein „.pdf“ am Namen, kein „Bereit“ an einer bereiten Datei.
+- **Weglassen, was man sieht.** Kein „Dateien“ über den Kacheln, kein „.pdf“ am Namen, kein „PDF“ unter dem Icon, kein „2 Dateien“ im Eingabefeld, kein „Bereit“ an einer bereiten Datei.
 - **Nennen, was man nicht sieht:** Fehler mit Grund und nächstem Schritt, und was beim Löschen verloren geht.
-- Buttons nennen die Handlung. Symbole ohne Text haben immer ein `aria-label`. Texte duzen.
+- Buttons nennen die Handlung, Hinzufügen reicht das Wort neben dem Plus. Texte duzen.
 
 ## Zustände
 
 | Zustand | Aussehen |
 | --- | --- |
-| Leer | Datei-Icons, ein Satz, die Hauptaktion „Hinzufügen“ in `accent`. Die ganze Seite nimmt Dateien an |
+| Leer | Datei-Icons, ein Satz, die Hauptaktion „Datei“ oder „Notebook“ in `accent`. Die ganze Seite nimmt Dateien an |
 | Lädt | Das Zeichen sucht, daneben „Sucht in 3 Dateien“, an der Stelle der Antwort. `role="status"`. Alles Weitere unter [Laden](#laden) |
-| Fehler | Text in `danger`: was los ist und was hilft. Bei Vorübergehendem darunter „Erneut versuchen“. Steht dort, wo er auftrat. `role="alert"` |
-| Keine Treffer | „Dazu steht nichts in deinen Dateien.“ und was man tun kann, in `ink-muted`. Es ist kein Fehler und deshalb nicht rot |
+| Fehler | `TriangleAlert` und Text in `danger`: was los ist und was hilft. Bei Vorübergehendem darunter „Erneut versuchen“. Steht dort, wo er auftrat. `role="alert"` |
+| Keine Treffer | `SearchX` und „Dazu steht nichts in deinen Dateien.“ und was man tun kann, in `ink-muted`. Es ist kein Fehler und deshalb nicht rot |
+| Seite nicht gefunden oder nicht geladen | `MessagePage`: Rahmen, das Zeichen in `apart`, was los ist, ein Schritt weiter. Der Grund aus dem Server steht nur im Log |
 
 Ein gesperrtes Element sagt, warum. Beispiel: Ohne bereite Datei steht im Eingabefeld „Füge zuerst eine Datei hinzu“.
 
@@ -273,12 +329,13 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 
 | Komponente | Grundlage in Base UI | Varianten und Zustände |
 | --- | --- | --- |
+| Kopfzeile | eigenes Markup | `AppHeader`, siehe [Rahmen](#rahmen) |
 | Button | `Button` | Hauptaktion (`accent`), Standard (`surface-raised`), auf Flächen ohne Kontrast mit Rahmen (`line-strong`), Löschen (`danger`), nur Symbol. Lädt: Breite und Name bleiben, davor das Zeichen |
 | Textfeld, Textarea | `Field`, `Input` | `surface-raised rounded-control` mit Rahmen `line-strong`, mit Fokus `accent`, bei Fehler `danger` mit Text darunter. Label darüber. Nur das Eingabefeld im Chat hat stattdessen ein `aria-label` |
 | Dialog | `Dialog` | `max-w-dialog bg-surface p-8 rounded-panel shadow-popup z-dialog`, Hintergrund `overlay` |
 | Bestätigungsdialog | `AlertDialog` | Nennt, was verloren geht. Fokus zuerst auf „Abbrechen“ |
-| Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt, davor je ein Icon aus `lucide-react` |
-| Tabs | `Tabs` | In einer Leiste auf `surface`, gewählt: `ink` auf `surface-raised`, sonst `ink-muted` |
+| Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt, davor je ein Icon |
+| Tabs | `Tabs` | In einer Leiste auf `surface`, gewählt: `ink` auf `surface-raised`, sonst `ink-muted`. Je ein Icon vor dem Wort |
 | Popover, Tooltip | `Popover`, `Tooltip` | `bg-surface-raised rounded-control shadow-popup z-popup`. Tooltip nur für Symbole ohne Text. Der Auszug zu einem Zitat steht im Beleg und braucht kein Popover. Unter dem Inhalt eines Popovers kann ein Button stehen |
 | Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Steht unten über dem Eingabefeld. Fehler stehen am Ort des Geschehens, nicht im Toast |
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |

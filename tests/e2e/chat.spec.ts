@@ -252,6 +252,14 @@ test("Antwort und Ausschnitt sind nur Text, eine entfernte Datei bleibt lesbar",
   await expect(log(page).getByRole("button")).toHaveCount(0);
 });
 
+const options = (page: Page) =>
+  page.getByRole("button", { name: "Optionen für Verträge" });
+
+async function openClearDialog(page: Page) {
+  await options(page).click();
+  await page.getByRole("menuitem", { name: "Verlauf leeren" }).click();
+}
+
 const clearDialog = (page: Page) =>
   page.getByRole("alertdialog", { name: "Verlauf leeren?" });
 
@@ -259,10 +267,19 @@ test("nachfragen, ohne das Thema zu wiederholen, und den Verlauf leeren", async 
   page,
   notebookId,
 }) => {
-  const open = page.getByRole("button", { name: "Verlauf leeren" });
+  /** Den Eintrag gibt es nur, wenn etwas zu leeren ist. */
+  const expectNothingToClear = async () => {
+    await options(page).click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Umbenennen",
+      "Löschen",
+    ]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  };
   await page.goto(`/notebooks/${notebookId}`);
   await expect(field(page)).toBeEnabled();
-  await expect(open).toHaveCount(0);
+  await expectNothingToClear();
   await ask(page, "Kann ich etwas zurückgeben?");
   await expect(exchange(page, "zurückgeben")).toContainText("14 Tage");
   await ask(page, "Und was steht dort zu den Kosten?");
@@ -270,17 +287,18 @@ test("nachfragen, ohne das Thema zu wiederholen, und den Verlauf leeren", async 
     "Die Rücksendung kostet 5 Euro.",
   );
 
-  await open.click();
+  await openClearDialog(page);
   await expect(clearDialog(page)).toContainText("Deine Dateien bleiben");
   await page.keyboard.press("Enter");
   // Der Fokus lag auf „Abbrechen“.
   await expect(clearDialog(page)).toHaveCount(0);
+  await expect(options(page)).toBeFocused();
   await expect(log(page).getByRole("article")).toHaveCount(2);
 
   // Ohne Verbindung bleibt alles, wie es war.
   const messages = "**/api/notebooks/*/messages";
   await page.route(messages, (route) => route.abort());
-  await open.click();
+  await openClearDialog(page);
   const confirm = clearDialog(page).getByRole("button", {
     name: "Verlauf leeren",
   });
@@ -291,8 +309,8 @@ test("nachfragen, ohne das Thema zu wiederholen, und den Verlauf leeren", async 
   await page.unroute(messages);
   await confirm.click();
   await expect(page.getByText("Was möchtest du wissen?")).toBeVisible();
-  await expect(log(page)).toBeFocused();
-  await expect(open).toHaveCount(0);
+  await expect(options(page)).toBeFocused();
+  await expectNothingToClear();
   expect(await stored(notebookId)).toEqual([]);
 
   // Auch das Modell weiß nichts mehr davon.
@@ -312,7 +330,7 @@ test("während einer Antwort leeren: Sie kommt nicht wieder, und man kann gleich
   );
   await ask(page, "Geht das auch langsam?");
   await expect.poll(() => stored(notebookId)).toHaveLength(1);
-  await page.getByRole("button", { name: "Verlauf leeren" }).click();
+  await openClearDialog(page);
   await clearDialog(page)
     .getByRole("button", { name: "Verlauf leeren" })
     .click();

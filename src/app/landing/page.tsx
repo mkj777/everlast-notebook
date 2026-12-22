@@ -1,8 +1,7 @@
-import { TextQuote } from "lucide-react";
 import type { StaticImageData } from "next/image";
 import { AppHeader } from "@/components/app-header";
 import { ButtonLink } from "@/components/button";
-import { FileText, MessageCircle } from "@/components/icons";
+import { FileText, MessageCircle, TextQuote } from "@/components/icons";
 import app from "./app.webp";
 
 const STEPS = [
@@ -43,7 +42,7 @@ export default function LandingPage() {
           <ol className="grid gap-4">
             {STEPS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-4">
-                <Icon aria-hidden className="size-icon shrink-0 text-accent" />
+                <Icon className="size-icon text-accent" />
                 {text}
               </li>
             ))}

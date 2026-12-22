@@ -14,6 +14,41 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
 - **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
 
+### Die Grenzen zählten nicht das, was sie begrenzen sollten
+
+- **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.
+- **Ursache:** Abschnitte wurden in Zeichen gemessen, gezählt wurde nur das Gezeichnete, und der Platz fiel erst beim Speichern auf.
+- **Lösung:** Abschnitte und Text zählen in Bytes, pro Seite gilt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist. Danach nachgeprüft: Bei 100 von 100 Fragen wählt die Suche weiter alle nötigen Seiten aus.
+- **Beleg:** `passages.test.ts`, `worker-pdf-reader.test.ts`, `ask-question.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
+### ⭐ Erst die fertige Suche, dann gezielt eine eigene
+
+- **Problem:** Bei Fragen über mehrere Dateien fehlten Belege, oder die App antwortete gar nicht. „Was haben die beiden gemeinsam?“ gelang nur manchmal.
+- **Ursache:** Gemini File Search liefert pro Frage nur wenige Abschnitte, meist aus zwei oder drei Dateien. Weder andere Einstellungen noch ein anderer Prompt änderten das.
+- **Warum nicht gleich selbst gebaut:** Für einzelne Dateien reichte die fertige Lösung, das war am ersten Tag gemessen. Sie steckte hinter einem Interface, und der Ausweg stand schon in der Entscheidung von damals.
+- **Erst messen, dann bauen:** Die Bedingungen standen vorher fest, zum Beispiel mindestens 90 % vollständig belegt bei jeder Größe bis 30 Dateien. Fragen zum Einstellen und zum Messen waren getrennt.
+
+  | | File Search | eigene Suche |
+  | --- | --- | --- |
+  | alle nötigen Dateien belegt | 40 von 45 | 47 von 47 |
+  | davon Handbuch mit 300 Seiten | 1 von 3 | 3 von 3 |
+  | davon 20 Dateien | 7 von 10 | 11 von 11 |
+  | Fehlendes und Themenfremdes abgelehnt | 9 von 9 | 9 von 9 |
+  | Kosten pro Frage | rund 0,2 Cent | 0,33 Cent |
+
+- **Lösung:** Jede Datei liegt in Abschnitten mit Vektoren in Postgres. Das Modell bekommt die passenden nummeriert und zitiert die Nummer. Datei und Seite kennt der Server, das Modell kann sie nicht erfinden.
+- **Was nicht besser wurde:** Bei 3 bis 10 Dateien war File Search schon genauso gut. Eine Frage kostet jetzt gut die Hälfte mehr. „Should I accept this offer?“ zum deutschen Angebot kommt weiter auf Deutsch.
+- **Verworfen, weil es nichts brachte:** eine zusätzliche Suche nach Stichwörtern, das neuere Embedding-Modell und mehr Text pro Frage.
+- **Nebenbei gelöst:** Der offene Rest beim Schutz vor teuren PDFs. Google bekommt nur noch Text, den wir vorher gezählt haben.
+- **Beleg:** [ADR 001](decisions/001-retrieval.md#eigene-suche-22122026-63), [#63](https://github.com/mkj777/everlast-notebook/issues/63), [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
+### Eine neue Grenze war selbst eine Lücke
+
+- **Problem:** Die Abschnitte für die Suche brauchen Platz, und bei 500 MB schaltet Supabase die Datenbank auf „nur lesen“. Die erste Fassung ließ deshalb 130.000 Abschnitte für alle zusammen zu.
+- **Beim Nachrechnen gefunden:** Ein einziges Konto hätte diese Grenze mit rund 40 sehr textreichen PDFs füllen und alle anderen am Hochladen hindern können. „Erneut versuchen“ hätte dann jedes Mal neue Vektoren bezahlt, ohne als Upload zu zählen. Und von einer Datei, die nicht mehr ganz hineinpasste, blieb der Anfang liegen.
+- **Lösung:** Ein Konto bekommt höchstens die Hälfte. Fehlt der Platz, muss die Datei neu hochgeladen werden, und von ihr bleibt nichts liegen.
+- **Beleg:** `tests/integration/passages.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
 ### Die Handy-Tests waren grün, die App in Safari aber nicht
 
 - **Problem:** Beim Drehen des Handys rutschte die zitierte Stelle in Safari aus dem Bild. In Chrome blieb sie stehen, und nur dort laufen die Tests der CI.
@@ -43,7 +78,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Anlauf 1, Audit 2:** Eine Grenze von 3 Millionen Zeichen pro Datei. Gezählt wurde nur Text im sichtbaren Bereich der Seite.
 - **Anlauf 2, Audit 3:** Eine Testdatei mit einer Million Zeichen, die meisten unterhalb des Seitenrands, kam weiter durch, und Google indexierte auch diesen Text. Seitdem zählt jedes Zeichen, das die Seite zeichnet.
 - **Anlauf 3, Review:** Die genauere Zählung lehnte Karten und Pläne ab, weil pdf.js dabei auch jede Linie sammelte. Ein kleiner Patch an pdf.js überspringt die Linien. Ohne ihn dauerte die Prüfung von 300 solchen Seiten 22 statt 3 Sekunden.
-- **Was bleibt:** Mit einer absichtlich kaputten Schrift lässt sich die Zählung noch umgehen. Das zu schließen hieße, auch echte PDFs mit kleinen Fehlern abzulehnen. Den Schaden soll deshalb ein Ausgabenlimit bei Google begrenzen.
+- **Was blieb:** Mit einer absichtlich kaputten Schrift ließ sich die Zählung noch umgehen. Das zu schließen hätte geheißen, auch echte PDFs mit kleinen Fehlern abzulehnen. Mit der eigenen Suche (#63) ist es erledigt, denn Google bekommt nur noch den gezählten Text.
 - **Beleg:** [Audit 2, Fund 1](security/audit-02-uploads.md), [PR #58](https://github.com/mkj777/everlast-notebook/pull/58), [PR #56](https://github.com/mkj777/everlast-notebook/pull/56)
 
 ### Zwei Agenten bauten gleichzeitig dieselbe Grenze
@@ -134,7 +169,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 ### Fertige Suche statt eigener RAG-Pipeline
 
 - **Frage:** PDFs selbst zerlegen, Embeddings berechnen und in Postgres suchen, oder Gemini File Search nutzen?
-- **Entscheidung:** File Search. Was es gut gibt, bauen wir nicht neu. Die Suche steckt hinter einem Interface und bleibt austauschbar. Vor dem Bauen wurde gemessen, ob sie reicht: drei PDFs, 16 Fragen.
+- **Entscheidung:** File Search. Was es gut gibt, bauen wir nicht neu. Die Suche steckt hinter einem Interface und bleibt austauschbar. Vor dem Bauen wurde gemessen, ob sie reicht: drei PDFs, 16 Fragen. Einen Tag später reichte sie für viele Dateien nicht mehr, siehe [oben](#-erst-die-fertige-suche-dann-gezielt-eine-eigene).
 - **Beleg:** [ADR 001](decisions/001-retrieval.md), [PR #24](https://github.com/mkj777/everlast-notebook/pull/24)
 
 ### KI-Anbieter: erst Mistral, dann Gemini

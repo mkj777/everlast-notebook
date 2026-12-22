@@ -1,1 +1,2 @@
-node_modules/
+# Vektoren und Zusammenfassungen der Testdateien, damit ein zweiter Lauf nichts kostet
+.cache.json

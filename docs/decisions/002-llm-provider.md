@@ -28,17 +28,17 @@ Die Vorgaben:
 | Anfragen pro Minute | 4.000 | 30 Fragen pro Nutzer, 100 für alle |
 | Tokens pro Minute | 4 Mio. | – |
 | Anfragen pro Tag | 150.000 | – |
-| Speicher | 10 GB in File Search (001) | 300 MB pro Nutzer, 800 MB für alle |
 
-- Die Anfragen und Tokens gelten für `gemini-3.5-flash-lite` und stehen nur in AI Studio hinter dem Login (Stand 22.12.2026). Unsere Grenzen liegen weit darunter.
+- Die Anfragen und Tokens gelten für `gemini-3.5-flash-lite` und stehen nur in AI Studio hinter dem Login (Stand 22.12.2026). Unsere Grenzen liegen weit darunter. Für die Embeddings gelten eigene Limits. 36 Dateien auf einmal, zwei davon mit 300 Seiten, liefen ohne Fehler durch.
 - Google begrenzt in Tier 1 zusätzlich die Ausgaben: 10 $ in zehn Minuten und 250 $ im Monat ([Doku](https://ai.google.dev/gemini-api/docs/rate-limits)).
 - Unsere Grenzen schützen jetzt vor Missbrauch und Kosten, nicht mehr das Kontingent.
 
 **Kosten** ([Preise](https://ai.google.dev/gemini-api/docs/pricing), Stand 22.12.2026):
-- **Antwort:** 0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe. Bei den gemessenen rund 2.500 Tokens sind das 0,1 bis 0,2 Cent, je nach Länge der Antwort. Eine Folgefrage bringt bis zu 15.000 Zeichen Verlauf mit (001), geschätzt 5.000 Tokens und damit höchstens 0,15 Cent mehr. Ein zweiter Versuch kostet noch einmal so viel.
-- **Hochladen:** 0,15 $ je Million Tokens für die Embeddings. Bei geschätzt 500 Tokens pro Seite kostet ein PDF mit 300 Seiten gut 2 Cent. Die App nimmt höchstens drei Millionen Zeichen pro PDF an, das sind rund 15 Cent. Speichern und Suchen sind kostenlos.
+- **Antwort (seit #63):** 0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe, das Nachdenken zählt als Ausgabe. Gemessen sind es im Mittel 0,33 Cent, von 0,14 Cent bei drei kurzen Dateien bis 0,42 Cent bei 30. Die teuerste Frage kostete 0,72 Cent. Mit File Search waren es rund 0,2 Cent.
+- **Höchstens pro Antwort:** 27.000 Zeichen Abschnitte, 6.000 Überblick, 15.000 Verlauf und 4.096 Tokens Ausgabe sind rund 1,5 Cent, mit zweitem Versuch 3 Cent. Text, der ungewöhnlich viele Tokens braucht, etwa lange Zahlenreihen, kommt auf bis zu 5 Cent.
+- **Hochladen:** 0,15 $ je Million Tokens für die Embeddings. Bei geschätzt 500 Tokens pro Seite kostet ein PDF mit 300 Seiten gut 2 Cent. Die App nimmt höchstens drei Millionen Zeichen pro PDF an, gezählt in Bytes, also eine Million bei Japanisch. Das sind rund 15 Cent. Vor jedem Abschnitt geht der Dateiname mit. Wer beides ausreizt, kommt auf rund 25 Cent, mit lauter Ziffern rechnerisch auf bis zu 60 Cent. Gespeichert und gesucht wird in Supabase, kostenlos.
 - **Zusammenfassen (#59):** ein Aufruf pro Datei mit höchstens rund 7.000 Tokens, also unter 0,3 Cent. Der Überblick macht jede Frage um rund 500 Tokens länger, das sind 0,015 Cent.
-- **Obergrenze:** 100 Fragen pro Minute kosten rechnerisch 6 bis 12 $ pro Stunde, mit vollem Verlauf bis etwa 20 $. Wer es darauf anlegt, kommt schon mit einem Konto auf rund 60 $ pro Stunde ([Audit 3](../security/audit-03-ai-and-deployment.md), Fund 5). Deshalb gehört ein Ausgabenlimit pro Monat dazu. Max stellt es in AI Studio ein. Laut Doku greift es mit bis zu zehn Minuten Verzögerung.
+- **Obergrenze:** 100 Fragen pro Minute kosten rechnerisch rund 20 $ pro Stunde. Wer es darauf anlegt, kommt schon mit einem Konto auf 60 $ pro Stunde, mehr lässt Google nicht zu ([Audit 3](../security/audit-03-ai-and-deployment.md), Fund 5). Deshalb gehört ein Ausgabenlimit pro Monat dazu. Max stellt es in AI Studio ein. Laut Doku greift es mit bis zu zehn Minuten Verzögerung.
 
 **Leeres Guthaben und erreichtes Ausgabenlimit:** Google nimmt keine Anfragen mehr an. Fragen und neue PDFs scheitern, alles Gespeicherte bleibt lesbar. Chat und Upload sagen dann, dass die KI gerade nicht verfügbar ist, und raten nicht zu einem Versuch in einer Minute.
 
@@ -64,16 +64,16 @@ Beide Fälle sind nur mit einem Test-Double geprüft. Ändert Google den Text be
 
 Der Tarif ist überholt, der Rest gilt.
 
-Wir nehmen die Google Gemini API im Gratis-Tarif mit dem Modell `gemini-3.5-flash-lite`. Embeddings erstellt File Search selbst (001). So bleibt es bei einem Anbieter mit einem Schlüssel. Das offizielle SDK ist `@google/genai`. Es steckt nur im Adapter der Infrastruktur.
+Wir nehmen die Google Gemini API im Gratis-Tarif mit dem Modell `gemini-3.5-flash-lite`. Embeddings erstellt File Search selbst (001), seit #63 kommen sie von `gemini-embedding-001`. So bleibt es bei einem Anbieter mit einem Schlüssel. Das offizielle SDK ist `@google/genai`. Es steckt nur im Adapter der Infrastruktur.
 
 Gegen Mistral spricht vor allem, dass unklar ist, ob die API im kostenlosen Modus überhaupt nutzbar ist, und das enge Limit von 1 Anfrage pro Sekunde.
 
 ## Folgen
 
-- **Zitate kommen von File Search und werden geprüft:** File Search liefert zu jeder Antwort Zitate mit Dokument und Seite. Der Server übernimmt nur Zitate auf Dokumente bereiter Quellen dieses Notebooks (PRD, FR-8).
+- **Zitate werden geprüft:** Das Modell nennt seit #63 die Nummer eines Abschnitts, Datei und Seite kennt der Server. Er übernimmt nur Zitate auf bereite Quellen dieses Notebooks (PRD, FR-8).
 - **Austauschbarkeit:** Der Anbieter steckt hinter einem eigenen Interface (Port im Fachbereich `conversation`). Ein Wechsel betrifft eine Implementierung und die Umgebungsvariablen (PRD, FR-17). Tests laufen mit einer Fake-Implementierung.
 - **Limits:** Die App fängt ein erschöpftes Kontingent (HTTP 429) mit einer verständlichen Meldung ab. Ein Rate Limit in der Datenbank begrenzt die Fragen (PRD, FR-16). Im Gratis-Tarif waren es 5 pro Minute und Nutzer und 12 für alle zusammen, die heutigen Werte stehen oben.
-- **Suche über Gemini File Search:** Die Suche läuft über das fertige RAG der Gemini API (001). Die Antwort kommt als normaler Text mit Zitaten, nicht als JSON. Mit JSON-Schema verliert `gemini-3.5-flash-lite` fast alle Zitate (1 von 13, siehe 001).
+- **Antwort als Text:** Sie kommt als normaler Text mit Nummern, nicht als JSON. Zusammen mit File Search, das bis #63 lief, verlor `gemini-3.5-flash-lite` mit JSON-Schema fast alle Zitate (1 von 13, siehe 001).
 
 ## Ergebnisse der Prüfung (#5, 21.12.2026)
 
@@ -106,5 +106,5 @@ In denselben Bedingungen steht unter „Use Restrictions“, dass man Nutzern im
 **Entscheidung von Max (21.12.2026):** Es bleibt beim Gratis-Tarif. Die App ist ein Testprojekt für eine Bewerbung und wird danach abgeschaltet. Die Einschränkung ist bekannt.
 
 Folgen:
-- Nach der Bewertung werden das Deployment abgeschaltet und alle File-Search-Stores gelöscht. Sie haben kein Ablaufdatum.
+- Nach der Bewertung werden das Deployment abgeschaltet und alle File-Search-Stores gelöscht, falls noch welche da sind (001). Sie haben kein Ablaufdatum.
 - Würde die App weiterbetrieben, bräuchte sie vorher ein Abrechnungskonto. Am Code ändert das nichts. Eine Antwort mit rund 2.500 Tokens kostet mit `gemini-3.5-flash-lite` etwa 0,1 Cent (0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe).

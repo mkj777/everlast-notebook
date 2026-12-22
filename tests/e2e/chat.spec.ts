@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { expect, type APIRequestContext } from "@playwright/test";
+import { addPdf } from "./document-setup";
 import {
   addReadySource,
   admin,
   createNotebook,
+  fixture,
   test as base,
   type Page,
 } from "./notebook";
@@ -97,6 +99,36 @@ test("fragen, Antwort mit Zitaten lesen, neu laden", async ({
       ],
     },
   ]);
+});
+
+test("eine Datei von vor der eigenen Suche wird beim Öffnen durchsuchbar, spätestens mit der Frage", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  const id = await addPdf(user.id, notebookId, fixture("gut.pdf"), {
+    name: "alt",
+    pages: 1,
+  });
+  const passages = () => admin.from("passages");
+  const forget = () => passages().delete().eq("source_id", id).throwOnError();
+  const texts = async () =>
+    (
+      await passages().select("content").eq("source_id", id).throwOnError()
+    ).data.map(({ content }) => content);
+
+  await forget();
+  await page.goto(`/notebooks/${notebookId}`);
+  await expect(field(page)).toBeEnabled();
+  await expect.poll(texts, { timeout: 15_000 }).toHaveLength(1);
+  const [text] = await texts();
+  // Der Text aus dem PDF, nicht der aus dem Test.
+  expect(text).not.toContain("Rückgabe");
+
+  await forget();
+  await ask(page, "Was steht da?");
+  await expect(exchange(page, "Was steht da?")).toContainText("14 Tage");
+  expect(await texts()).toEqual([text]);
 });
 
 test("steht nichts dazu in den Dateien, sagt die App das, und es bleibt gespeichert", async ({

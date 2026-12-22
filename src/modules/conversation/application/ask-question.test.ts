@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { RetrievalError } from "@/modules/retrieval/application/ports";
+import { FakeEmbedder } from "@/modules/retrieval/infrastructure/fake-embedder";
+import { MemoryPassages } from "@/modules/retrieval/infrastructure/memory-passages";
 import type {
   OwnSources,
   OwnSummaries,
+  PdfReader,
+  SourceFiles,
   StoredSource,
 } from "@/modules/sources/application/ports";
 import { currentAnswer, type Answer, type Exchange } from "../domain/exchange";
@@ -29,7 +34,7 @@ const source = (
   createdAt: new Date(),
   processingStartedAt: new Date(),
   path: id,
-  document: id,
+  document: null,
 });
 
 let stored: StoredSource[];
@@ -37,6 +42,10 @@ let summaries: OwnSummaries;
 let saved: Answer[];
 let earlier: Exchange[];
 let model: AnswerModel;
+let embedder: FakeEmbedder;
+let passages: MemoryPassages;
+/** Der Text jeder Seite, nach dem Pfad der Datei. */
+let pdfs: Map<string, string[]>;
 let start: ReturnType<typeof vi.fn<QuestionRecords["start"]>>;
 
 beforeEach(() => {
@@ -45,6 +54,12 @@ beforeEach(() => {
   saved = [];
   earlier = [];
   model = new FakeAnswerModel();
+  embedder = new FakeEmbedder();
+  passages = new MemoryPassages();
+  pdfs = new Map([
+    ["bereit", ["Rückgabe innerhalb von 14 Tagen.", "Rücksendung: 5 Euro."]],
+    ["in-arbeit", ["Hausordnung."]],
+  ]);
   start = vi.fn<QuestionRecords["start"]>(async (input) => ({
     id: 10,
     userId: input.userId,
@@ -58,9 +73,21 @@ const deps = () => ({
   sources: {
     ownsNotebook: async (id) => id === MINE,
     list: async (id) => (id === MINE ? stored : []),
+    find: async (id) => stored.find((source) => source.id === id) ?? null,
   } as OwnSources,
   summaries,
-  stores: { find: async () => "stores/mein", claim: async () => null },
+  files: {
+    read: async (path) => (pdfs.has(path) ? new Blob(["%PDF-", path]) : null),
+  } as SourceFiles,
+  reader: {
+    read: async (pdf) => {
+      const pages = pdfs.get((await pdf.text()).slice("%PDF-".length))!;
+      return { pageCount: pages.length, hasText: true, pages };
+    },
+  } as PdfReader,
+  embedder,
+  passages,
+  passageRecords: passages,
   records: {
     start,
     finish: async (_question, answer) => void saved.push(answer),
@@ -192,8 +219,14 @@ describe("Antworten", () => {
     const search = vi.spyOn(model, "answer");
     const answer = await answerTo("Wie lange kann ich etwas zurückgeben?");
     expect(search).toHaveBeenCalledWith({
-      store: "stores/mein",
-      sourceIds: ["bereit"],
+      passages: [
+        { page: 1, text: "Rückgabe innerhalb von 14 Tagen." },
+        { page: 2, text: "Rücksendung: 5 Euro." },
+      ].map((passage) => ({
+        ...passage,
+        sourceId: "bereit",
+        filename: "bereit.pdf",
+      })),
       overview: "- bereit.pdf",
       turns: [{ role: "user", text: "Wie lange kann ich etwas zurückgeben?" }],
     });
@@ -227,6 +260,55 @@ describe("Antworten", () => {
       },
     };
     expect(await answerTo("Warum?")).toEqual({ kind: "no_match" });
+  });
+
+  it("eine Datei von früher wird bei der ersten Frage durchsuchbar, bei der zweiten nicht noch einmal gelesen", async () => {
+    const embed = vi.spyOn(embedder, "embedPassages");
+    expect(await answerTo("Warum?")).toMatchObject({ kind: "answer" });
+    expect([...passages.files.keys()]).toEqual(["bereit"]);
+    saved = [];
+    pdfs.clear();
+    expect(await answerTo("Warum?")).toMatchObject({ kind: "answer" });
+    expect(embed).toHaveBeenCalledTimes(1);
+  });
+
+  it("ohne Platz für die Abschnitte werden für eine Datei von früher keine Vektoren bezahlt", async () => {
+    passages.capacity = 0;
+    const embed = vi.spyOn(embedder, "embedPassages");
+    expect(await answerTo("Warum?")).toEqual({
+      kind: "error",
+      error: "failed",
+    });
+    expect(embed).not.toHaveBeenCalled();
+  });
+
+  it("vor der Migration gibt es trotzdem eine Antwort", async () => {
+    const missing = () => Promise.reject(new Error("Tabelle fehlt"));
+    vi.spyOn(passages, "indexed").mockImplementation(missing);
+    vi.spyOn(passages, "hasRoom").mockImplementation(missing);
+    vi.spyOn(passages, "save").mockImplementation(missing);
+    expect(await answerTo("Warum?")).toMatchObject({ kind: "answer" });
+  });
+
+  it("lässt sich eine von mehreren Dateien nicht lesen, antwortet die App aus den anderen", async () => {
+    stored = [source("bereit"), source("weg")];
+    expect(await answerTo("Warum?")).toMatchObject({ kind: "answer" });
+    stored = [source("weg")];
+    saved = [];
+    expect(await answerTo("Warum?")).toEqual({
+      kind: "error",
+      error: "failed",
+    });
+  });
+
+  it.each([
+    ["limit", "limit"],
+    ["unavailable", "unavailable"],
+    ["timeout", "timeout"],
+    ["failed", "failed"],
+  ] as const)("die Suche scheitert mit %s", async (failure, error) => {
+    embedder.error = new RetrievalError(failure);
+    expect(await answerTo("Warum?")).toEqual({ kind: "error", error });
   });
 
   it.each([

@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Page } from "@playwright/test";
+import { embedFile } from "@/modules/retrieval/application/find-passages";
+import { FakeEmbedder } from "@/modules/retrieval/infrastructure/fake-embedder";
+import { SupabasePassageRecords } from "@/modules/retrieval/infrastructure/supabase-passages";
 import { submitLogin, test as base } from "./test";
 
 export const admin = createClient(
@@ -36,11 +39,6 @@ export async function addReadySource(
   notebookId: string,
   filename = "Mietvertrag.pdf",
 ) {
-  await admin
-    .from("notebooks")
-    .update({ file_search_store: `fileSearchStores/${notebookId}` })
-    .eq("id", notebookId)
-    .throwOnError();
   const { data } = await admin
     .from("sources")
     .insert({
@@ -50,11 +48,16 @@ export async function addReadySource(
       size_bytes: 1,
       page_count: 4,
       status: "ready",
-      file_search_document: "documents/test",
     })
     .select()
     .single()
     .throwOnError();
+  const passages = await embedFile(
+    { filename },
+    ["Die Rückgabe ist innerhalb von 14 Tagen möglich."],
+    new FakeEmbedder(),
+  );
+  await new SupabasePassageRecords(admin).save(data.id, passages);
   return data.id as string;
 }
 

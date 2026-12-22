@@ -42,3 +42,15 @@ export function contextOf(
     .slice(-CONTEXT_EXCHANGES)
     .flat();
 }
+
+/**
+ * Womit gesucht wird: die Frage, dazu dieselbe Frage mit der davor. „Und Tom?“ allein findet nichts, und eine
+ * Frage zu einem neuen Thema soll nicht am alten hängen. Deshalb zählen beide.
+ */
+export function searchTextsOf(turns: Turn[]): string[] {
+  const questions = turns.flatMap(({ role, text }) =>
+    role === "user" && text ? [text] : [],
+  );
+  const [before, question] = questions.slice(-2);
+  return question ? [question, `${before}\n${question}`] : [before ?? ""];
+}

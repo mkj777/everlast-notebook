@@ -1,3 +1,4 @@
+import type { Passage } from "@/modules/retrieval/application/ports";
 import type { FoundCitation } from "../domain/citations";
 import type { Turn } from "../domain/context";
 import type { Answer, AnswerError, Exchange } from "../domain/exchange";
@@ -47,13 +48,15 @@ export class AnswerModelError extends Error {
   }
 }
 
-/** Sucht in einem Store und formuliert die Antwort. Wirft bei Fehlern `AnswerModelError`. */
+/** Ein Abschnitt, auf den sich eine Antwort stützen darf. */
+export type Evidence = Passage & { sourceId: string; filename: string };
+
+/** Formuliert die Antwort. Wirft bei Fehlern `AnswerModelError`. */
 export interface AnswerModel {
-  /** `null`, wenn in den Quellen nichts dazu steht. */
+  /** `null`, wenn in den Abschnitten nichts dazu steht. */
   answer(input: {
-    store: string;
-    /** Nur in diesen Quellen suchen. */
-    sourceIds: string[];
+    /** Nur sie kann das Modell zitieren. Abschnitte einer Datei stehen hintereinander. */
+    passages: Evidence[];
     /** Worum es in den Dateien geht, aus `overviewOf`. Nur zur Orientierung, nie ein Beleg. */
     overview: string;
     /** Der Verlauf aus `contextOf`, die Frage zuletzt. */

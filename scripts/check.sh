@@ -36,12 +36,6 @@ step "Typecheck"
 next typegen
 tsc --noEmit
 
-step "Typecheck des Messskripts (scripts/eval)"
-# Eigenes Paket mit eigenem Lockfile: Die App braucht dessen Abhängigkeiten nicht.
-# Nur die Typen werden geprüft. Die Messung selbst ruft die echte Gemini API auf und läuft hier nicht.
-npm ci --prefix scripts/eval --no-audit --no-fund
-npm run typecheck --prefix scripts/eval
-
 step "Lokale Supabase mit allen Migrationen"
 # Die Ausgabe enthält Schlüssel, wenn auch nur die lokalen. Fehler stehen auf stderr.
 supabase start >/dev/null

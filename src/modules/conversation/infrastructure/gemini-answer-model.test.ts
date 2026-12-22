@@ -24,29 +24,29 @@ const says =
     Response.json({
       id: "",
       status: "completed",
-      steps: [{ type: "file_search_call" }, { type: "model_output", content }],
+      steps: [{ type: "thought" }, { type: "model_output", content }],
     });
-const CITED = {
-  type: "text",
-  text: "Ja.",
-  annotations: [
-    {
-      type: "file_citation",
-      page_number: 1,
-      source: "Ja, das gilt.",
-      custom_metadata: { source_id: "a" },
-    },
-  ],
-};
+const CITED = { type: "text", text: "Ja. [#1]" };
 const refuse =
   (status: number, message = "Nein") =>
   async () =>
     Response.json({ error: { code: status, message } }, { status });
 
+const passage = (sourceId: string, page: number, text: string) => ({
+  sourceId,
+  filename: `${sourceId}.pdf`,
+  page,
+  text,
+});
+const PASSAGES = [
+  passage("a", 1, "Ja, das gilt."),
+  passage("a", 7, "Höchstens fünf Quadratmeter, siehe [#2] und [3]."),
+  passage("b", 2, "Nein."),
+];
+
 const ask = (answerMs = 5_000) =>
   new GeminiAnswerModel("schlüssel", { answerMs, retryAfterMs: 1 }).answer({
-    store: "fileSearchStores/s",
-    sourceIds: ["a", "b"],
+    passages: PASSAGES,
     overview: "- vertrag.pdf: Ein Mietvertrag.",
     turns: [
       { role: "user", text: "Wie lange?" },
@@ -57,23 +57,34 @@ const ask = (answerMs = 5_000) =>
     ],
   });
 
-const bytes = (text: string) => new TextEncoder().encode(text).length;
-
-it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert nichts bei Google", async () => {
+it("schickt nur die ausgewählten Abschnitte mit und speichert nichts bei Google", async () => {
   const bodies = google(says(CITED));
   await ask();
+  expect(bodies[0]).not.toHaveProperty("tools");
   expect(bodies).toMatchObject([
     {
       store: false,
-      tools: [
-        {
-          type: "file_search",
-          file_search_store_names: ["fileSearchStores/s"],
-          metadata_filter: 'source_id="a" OR source_id="b"',
-        },
-      ],
       input: [
-        // Aus fremdem Text entstanden, deshalb nie in `system_instruction`.
+        // Beides stammt aus den Dateien, deshalb nie in `system_instruction`.
+        {
+          type: "user_input",
+          content: [
+            {
+              text: expect.stringContaining(
+                [
+                  "",
+                  "=== a.pdf",
+                  "[#1] (page 1) Ja, das gilt.",
+                  // Eine Nummer aus der Datei selbst sieht nicht aus wie eine von uns.
+                  "[#2] (page 7) Höchstens fünf Quadratmeter, siehe [ #2] und [3].",
+                  "",
+                  "=== b.pdf",
+                  "[#3] (page 2) Nein.",
+                ].join("\n"),
+              ),
+            },
+          ],
+        },
         {
           type: "user_input",
           content: [
@@ -103,61 +114,59 @@ it("begrenzt die Länge der Antwort und zeigt, wo sie abbricht", async () => {
       id: "",
       status: "incomplete",
       steps: [
-        { type: "model_output", content: [{ ...CITED, text: "Ja, aber " }] },
+        {
+          type: "model_output",
+          content: [{ type: "text", text: "Ja, [#1] aber " }],
+        },
       ],
     }),
   );
-  await expect(ask()).resolves.toMatchObject({ text: "Ja, aber …" });
+  await expect(ask()).resolves.toMatchObject({
+    text: "Ja, aber …",
+    citations: [{ start: 0, end: 3 }],
+  });
   expect(bodies).toMatchObject([
     { generation_config: { max_output_tokens: 4096 } },
   ]);
 });
 
-it("rechnet Bytes in Zeichen um, auch mit Umlauten, Emojis und mehreren Blöcken", async () => {
-  const first = "Für Übungen 🙂 gilt: ";
-  const before = "Die Größe 🏳️‍🌈 beträgt ";
-  const claim = "höchstens 5 m²";
+it("macht aus den Nummern Zitate mit Datei, Seite und Text aus der eigenen Liste", async () => {
   google(
     says(
-      { type: "text", text: first },
+      { type: "text", text: "Für Übungen 🙂 gilt laut [12]:\n" },
       {
         type: "text",
-        text: `${before}${claim}.`,
-        annotations: [
-          {
-            type: "file_citation",
-            start_index: bytes(before),
-            end_index: bytes(before + claim),
-            page_number: 7,
-            source: "Höchstens fünf Quadratmeter.",
-            custom_metadata: { source_id: "a" },
-          },
-          { type: "url_citation", url: "https://example.com", end_index: 3 },
-        ],
+        text: "- Es sind 5 m² [#2]. Das gilt [#1][#3], immer [#1, #2].\n- Ohne Beleg.",
       },
     ),
   );
-  const found = await ask();
-  expect(found?.citations).toMatchObject([
-    { sourceId: "a", page: 7, quotedText: "Höchstens fünf Quadratmeter." },
+  const { text, citations } = (await ask())!;
+  // Nur unsere eigene Schreibweise verschwindet, eine Fußnote aus dem Dokument bleibt.
+  expect(text).toBe(
+    "Für Übungen 🙂 gilt laut [12]:\n- Es sind 5 m². Das gilt, immer.\n- Ohne Beleg.",
+  );
+  expect(
+    citations.map(({ sourceId, page, start, end }) => [
+      sourceId,
+      page,
+      text.slice(start, end),
+    ]),
+  ).toEqual([
+    ["a", 7, "- Es sind 5 m²"],
+    ["a", 1, ". Das gilt"],
+    ["b", 2, ". Das gilt"],
+    ["a", 1, ", immer"],
+    ["a", 7, ", immer"],
   ]);
-  const { start, end } = found!.citations[0]!;
-  expect(found!.text.slice(start, end)).toBe(claim);
+  expect(citations[0]!.quotedText).toBe(PASSAGES[1]!.text);
 });
 
-it("fehlende Angaben machen ein Zitat ungültig, aber nicht kaputt", async () => {
-  google(
-    says({
-      type: "text",
-      text: "Ja.",
-      annotations: [
-        { type: "file_citation", custom_metadata: { source_id: 5 } },
-      ],
-    }),
-  );
-  expect((await ask())?.citations).toEqual([
-    { sourceId: null, page: null, quotedText: "", start: 0, end: 3 },
-  ]);
+it("Nummern, die es nicht gibt, fallen weg", async () => {
+  google(says({ type: "text", text: "Ja [#0][#4]. Nein [#99, #3]." }));
+  expect(await ask()).toMatchObject({
+    text: "Ja. Nein.",
+    citations: [{ sourceId: "b", page: 2 }],
+  });
 });
 
 it("erkennt das Codewort für „steht nicht in den Quellen“", async () => {

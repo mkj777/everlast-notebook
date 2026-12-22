@@ -26,27 +26,52 @@ beforeEach(async () => {
     options,
   );
   await client.auth.signInWithPassword(account);
+  notebookId = await createNotebook();
+});
+
+async function createNotebook(): Promise<string> {
   const { data } = await client
     .from("notebooks")
     .insert({ title: "Grenzen" })
     .select()
     .single()
     .throwOnError();
-  notebookId = data.id;
-});
+  return data.id;
+}
 
 afterEach(async () => {
   await admin.auth.admin.deleteUser(userId);
 });
 
-const add = (sizes: number[]) =>
+const add = (sizes: number[], notebook = notebookId) =>
   client.from("sources").insert(
     sizes.map((size_bytes) => ({
-      notebook_id: notebookId,
+      notebook_id: notebook,
       filename: "bericht.pdf",
       size_bytes,
     })),
   );
+
+it("ein Notebook fasst 30 Dateien, auch mit gleichzeitigen Uploads nicht mehr", async () => {
+  expect((await add(Array(28).fill(1))).error).toBeNull();
+  const results = await Promise.all(Array.from({ length: 5 }, () => add([1])));
+  expect(results.flatMap(({ error }) => error?.message ?? [])).toEqual(
+    Array(3).fill("notebook_full"),
+  );
+
+  // Eine entfernte Datei macht Platz, ein anderes Notebook hat seinen eigenen.
+  const { data } = await admin
+    .from("sources")
+    .select("id")
+    .eq("notebook_id", notebookId)
+    .limit(1)
+    .single()
+    .throwOnError();
+  await admin.from("sources").delete().eq("id", data.id).throwOnError();
+  expect((await add([1])).error).toBeNull();
+  const other = await createNotebook();
+  expect((await add([1], other)).error).toBeNull();
+});
 
 it("ein Nutzer darf 300 MB belegen, auch mit gleichzeitigen Uploads nicht mehr", async () => {
   const results = await Promise.all(
@@ -57,15 +82,12 @@ it("ein Nutzer darf 300 MB belegen, auch mit gleichzeitigen Uploads nicht mehr",
 });
 
 it("Löschen schafft Platz, setzt aber die 100 Uploads pro Stunde nicht zurück", async () => {
-  expect(
-    (await add(Array.from({ length: 99 }, () => 3 * MB))).error,
-  ).toBeNull();
+  for (const count of [30, 30, 30, 9])
+    expect(
+      (await add(Array(count).fill(3 * MB), await createNotebook())).error,
+    ).toBeNull();
   expect((await add([4 * MB])).error?.message).toBe("user_storage_full");
-  await admin
-    .from("sources")
-    .delete()
-    .eq("notebook_id", notebookId)
-    .throwOnError();
+  await admin.from("sources").delete().eq("user_id", userId).throwOnError();
 
   expect((await add([4 * MB])).error).toBeNull();
   expect((await add([1])).error?.message).toBe("too_many_uploads");

@@ -12,8 +12,6 @@ export interface OwnNotebooks {
 
 /** Mit den Rechten des Servers, denn Nutzer dürfen Notebooks nicht selbst löschen. */
 export interface NotebookRecords {
-  /** Gibt zurück, was in diesem Moment noch zum Notebook gehörte. */
-  remove(
-    notebookId: string,
-  ): Promise<{ paths: string[]; store: string | null }>;
+  /** Gibt die Pfade der Dateien zurück, die in diesem Moment noch zum Notebook gehörten. */
+  remove(notebookId: string): Promise<string[]>;
 }

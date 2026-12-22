@@ -26,6 +26,7 @@ const STATUS = {
   notebook_not_found: 404,
   too_large: 413,
   too_many_uploads: 429,
+  notebook_full: 409,
   user_storage_full: 409,
   app_storage_full: 409,
 };

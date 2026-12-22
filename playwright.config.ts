@@ -29,7 +29,7 @@ export default defineConfig({
     // Getestet wird der fertige Build, den scripts/check.sh vorher erzeugt.
     command: "pnpm start --port 3100",
     url,
-    // Ohne Schlüssel und Kosten: Der Suchindex liegt im Arbeitsspeicher.
+    // Ohne Schlüssel und Kosten: Vektoren und Antworten sind Beispiele.
     env: { SEARCH_INDEX: "fake" },
   },
 });

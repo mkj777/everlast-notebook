@@ -9,16 +9,15 @@ const admin = createClient(
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
 
-it("Löschen gibt zurück, welche Dateien und welcher Store noch dazugehörten", async () => {
+it("Löschen gibt zurück, welche Dateien noch dazugehörten", async () => {
   const created = await admin.auth.admin.createUser({
     email: `${randomUUID()}@example.com`,
     email_confirm: true,
   });
   const user_id = created.data.user!.id;
-  const store = `fileSearchStores/${randomUUID()}`;
   const { data: notebook } = await admin
     .from("notebooks")
-    .insert({ user_id, title: "Weg", file_search_store: store })
+    .insert({ user_id, title: "Weg" })
     .select("id")
     .single()
     .throwOnError();
@@ -35,10 +34,7 @@ it("Löschen gibt zurück, welche Dateien und welcher Store noch dazugehörten",
     .throwOnError();
 
   const records = new SupabaseNotebookRecords(admin);
-  expect(await records.remove(notebook.id)).toEqual({
-    paths: [source.storage_path],
-    store,
-  });
-  expect(await records.remove(notebook.id)).toEqual({ paths: [], store: null });
+  expect(await records.remove(notebook.id)).toEqual([source.storage_path]);
+  expect(await records.remove(notebook.id)).toEqual([]);
   await admin.auth.admin.deleteUser(user_id);
 });

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp } from "@/app/client-ip";
 import { getAuth } from "@/app/session";
 import { login } from "@/modules/identity/application/login";
 import { supabaseLoginAttempts } from "@/modules/identity/infrastructure/supabase-login-attempts";
@@ -20,12 +21,9 @@ export async function loginAction(
 ): Promise<LoginState> {
   const email = String(form.get("email") ?? "");
   const password = String(form.get("password") ?? "");
-  // Vercel überschreibt den Header mit der echten IP. Ein anderer Host muss das auch tun.
-  const forwardedFor = (await headers()).get("x-forwarded-for") ?? "";
-  const clientIp = forwardedFor.split(",", 1)[0]!.trim();
 
   const result = await login(
-    { email, password, clientIp },
+    { email, password, clientIp: clientIp(await headers()) },
     { auth: await getAuth(), attempts: supabaseLoginAttempts },
   );
   if (result !== "ok") return { message: MESSAGES[result], email };

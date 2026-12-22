@@ -53,7 +53,15 @@ pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx
 
 Der Befehl übernimmt die Versionen aus den Dateinamen und braucht einmal `pnpm exec supabase login`. Bis zum Merge läuft noch der alte Code. Eine Migration muss deshalb auch zu ihm passen: erst ergänzen, Altes erst in einem späteren PR entfernen. Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
 
+**Limits beim Login:** In Supabase muss unter Authentication > Rate Limits „Enable IP address forwarding“ an sein. Sonst zählt Supabase alle Nutzer als eine IP, und ein Einzelner kann allen den Login sperren ([Audit 1](docs/security/audit-01-auth.md), Fund 1).
+
 **Kein Pausieren:** Supabase pausiert Gratis-Projekte nach sieben Tagen mit wenig Aktivität. Ein Zeitplan in `vercel.json` fragt deshalb alle vier Stunden die Datenbank ab. Die Funktion dahinter hat auf Vercel keine öffentliche URL.
+
+## Sicherheit
+
+Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht nennt die Funde mit Schwere und Status, und auch, was in Ordnung war:
+
+- [Audit 1: Login, Sessions und Zugriffsschutz](docs/security/audit-01-auth.md)
 
 ## Prüfen
 

@@ -7,6 +7,11 @@ const MODEL = "gemini-3.5-flash-lite";
 /** Gemessen sind ein bis drei Sekunden. Einzelne Anfragen hängen (ADR 002), dann hilft eine neue. */
 const REQUEST_MS = 20_000;
 const RETRIES = 2;
+/**
+ * Für alle Versuche zusammen. Die Route, die nachholt, endet nach 60 s, und davor liest sie das PDF
+ * (bis zu 20 s). Sonst bliebe die Zusammenfassung auf „running“ stehen.
+ */
+const SUMMARY_MS = 30_000;
 /** Gebraucht werden rund 200. Der Rest ist Platz zum Nachdenken. */
 const MAX_OUTPUT_TOKENS = 2048;
 
@@ -22,12 +27,21 @@ export class GeminiSummaryModel implements SummaryModel {
 
   constructor(
     apiKey: string,
-    private readonly requestMs = REQUEST_MS,
+    private readonly timing = { requestMs: REQUEST_MS, summaryMs: SUMMARY_MS },
   ) {
     this.ai = new GoogleGenAI({ apiKey });
   }
 
   async summarize(text: string) {
+    const signal = AbortSignal.timeout(this.timing.summaryMs);
+    // Das SDK kann das Signal bei einer Garbage Collection verlieren, dann hinge die Anfrage weiter.
+    const expired = new Promise<never>((_resolve, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason)),
+    );
+    return Promise.race([this.request(text, signal), expired]);
+  }
+
+  private async request(text: string, signal: AbortSignal) {
     const { steps } = await this.ai.interactions.create(
       {
         model: MODEL,
@@ -46,7 +60,7 @@ export class GeminiSummaryModel implements SummaryModel {
           max_output_tokens: MAX_OUTPUT_TOKENS,
         },
       },
-      { timeout: this.requestMs, maxRetries: RETRIES },
+      { signal, timeout: this.timing.requestMs, maxRetries: RETRIES },
     );
     const json = steps
       .flatMap((step) =>

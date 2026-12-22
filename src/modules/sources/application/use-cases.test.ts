@@ -380,6 +380,21 @@ describe("Zusammenfassen", () => {
     expect(w.titles).toEqual(["Mietvertrag"]);
   });
 
+  it("den Titel gibt nur die erste Datei, auch wenn eine spätere früher fertig ist", async () => {
+    const first = w.addSource({}, pdf);
+    const second = w.addSource({}, pdf);
+    await run(second.id);
+    expect(w.titles).toEqual([]);
+    await run(first.id);
+    expect(w.titles).toEqual(["Mietvertrag"]);
+  });
+
+  it("eine gescheiterte Datei zählt nicht als erste", async () => {
+    w.addSource({ state: { status: "failed", error: "damaged" } });
+    await run(w.addSource({}, pdf).id);
+    expect(w.titles).toEqual(["Mietvertrag"]);
+  });
+
   it("die Datei ist bereit, auch wenn die Zusammenfassung noch läuft", async () => {
     let finish = () => {};
     vi.spyOn(w.summaryModel, "summarize").mockImplementation(

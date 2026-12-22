@@ -65,3 +65,19 @@ it.each([
   google(answer);
   await expect(summarize()).rejects.toThrow();
 });
+
+it("hängt Google, endet auch das Wiederholen nach der Gesamtfrist", async () => {
+  vi.stubGlobal(
+    "fetch",
+    (input: Request | string, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const { signal } = new Request(input, init);
+        signal.addEventListener("abort", () => reject(signal.reason));
+      }),
+  );
+  const model = new GeminiSummaryModel("schlüssel", {
+    requestMs: 60_000,
+    summaryMs: 100,
+  });
+  await expect(model.summarize("Text")).rejects.toThrow();
+});

@@ -2,6 +2,7 @@ import {
   suggestTitle,
   type NotebookNames,
 } from "@/modules/notebooks/application/suggest-title";
+import { currentState } from "../domain/source";
 import { excerptOf, parseSummary, summaryCutoffs } from "../domain/summary";
 import { checkPdf } from "./check-pdf";
 import type {
@@ -14,6 +15,7 @@ import type {
 } from "./ports";
 
 export type SummaryDeps = {
+  own: OwnSources;
   summaryRecords: SummaryRecords;
   summaryModel: SummaryModel;
   names: NotebookNames;
@@ -65,11 +67,27 @@ export async function summarizeNew(
 const claim = (source: StoredSource, records: SummaryRecords) =>
   records.start(source.id, summaryCutoffs(new Date()));
 
-/** Fasst zusammen und schlägt dem Notebook einen Titel vor. */
+/** Den Titel gibt nur die erste Datei: die älteste im Notebook, die nicht gescheitert ist. */
+async function isFirst({ id, notebookId }: StoredSource, own: OwnSources) {
+  try {
+    const now = new Date();
+    // `list` liefert die ältesten zuerst.
+    const sources = await own.list(notebookId);
+    const first = sources.find(
+      (source) => currentState(source, now).status !== "failed",
+    );
+    return first?.id === id;
+  } catch (error) {
+    console.error(`Quelle ${id}: kein Titel`, error);
+    return false;
+  }
+}
+
+/** Fasst zusammen. Die erste Datei schlägt dem Notebook auch einen Titel vor. */
 async function summarize(
   source: StoredSource,
   readText: () => Promise<string>,
-  { summaryRecords, summaryModel, names }: SummaryDeps,
+  { own, summaryRecords, summaryModel, names }: SummaryDeps,
 ) {
   const found = await readText()
     .then((text) => summaryModel.summarize(excerptOf(text)))
@@ -78,7 +96,8 @@ async function summarize(
       return null;
     });
   // Zuerst der Titel: Sieht der Browser die Zusammenfassung, lädt er ihn gleich mit.
-  if (found) await suggestTitle(source.notebookId, found.title, names);
+  if (found && (await isFirst(source, own)))
+    await suggestTitle(source.notebookId, found.title, names);
   try {
     await summaryRecords.finish(source.id, found && parseSummary(found));
   } catch (error) {

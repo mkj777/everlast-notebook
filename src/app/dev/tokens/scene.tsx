@@ -14,7 +14,7 @@ type Area = "files" | "chat" | "document";
 const PANEL = "min-h-0 flex-col overflow-hidden rounded-panel bg-surface";
 
 /** Die App-Ansicht, zusammengesetzt aus src/components. Der Rest ist ein Muster, keine Komponente. */
-export function Scene() {
+export function Scene({ loading = false }: { loading?: boolean }) {
   const workspace = useWorkspace();
   const [area, setArea] = useState<Area>("chat");
   const { file } = workspace;
@@ -56,6 +56,7 @@ export function Scene() {
           className={`${PANEL} ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
         >
           <Files
+            loading={loading}
             workspace={workspace}
             addButton={addButton}
             onRemove={askToRemove}
@@ -71,6 +72,7 @@ export function Scene() {
           className={`${PANEL} ${visible.chat} tablet:flex`}
         >
           <Chat
+            loading={loading}
             workspace={workspace}
             onCite={(number) => {
               workspace.openCitation(number);
@@ -84,6 +86,7 @@ export function Scene() {
             className={`${PANEL} ${visible.document} desktop:flex`}
           >
             <Document
+              loading={loading}
               file={file}
               workspace={workspace}
               onRemove={() => askToRemove(file)}

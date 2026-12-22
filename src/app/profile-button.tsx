@@ -1,6 +1,5 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -10,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "@/components/button";
+import { LogOut, UserRound } from "@/components/icons";
 import { FAREWELL } from "@/components/intro-script";
 import { Popover } from "@/components/popover";
 import { Strands } from "@/components/strands";
@@ -20,14 +20,7 @@ import { Strands } from "@/components/strands";
  * Inhalte gleich beim Klick aus dem Bild. Formular und Vorhang liegen außerhalb des Popovers:
  * Es darf sich dabei schließen.
  */
-export function ProfileButton({
-  email,
-  align,
-}: {
-  email: ReactNode;
-  /** An welcher Kante des Buttons das Popover beginnt. */
-  align: "start" | "end";
-}) {
+export function ProfileButton({ email }: { email: ReactNode }) {
   const [leaving, setLeaving] = useState(false);
   const form = useId();
 
@@ -53,10 +46,10 @@ export function ProfileButton({
   return (
     <>
       <Popover
-        align={align}
+        align="end"
         trigger={
           <IconButton label="Profil" variant="standard">
-            <UserRound aria-hidden className="size-icon" />
+            <UserRound />
           </IconButton>
         }
         title={email}
@@ -65,7 +58,7 @@ export function ProfileButton({
             type="submit"
             form={form}
             variant="outline"
-            icon={<LogOut aria-hidden className="size-icon" />}
+            icon={<LogOut />}
             busy={leaving}
           >
             Abmelden

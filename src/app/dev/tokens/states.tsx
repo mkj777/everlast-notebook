@@ -28,7 +28,7 @@ export function States() {
           title="Füge deine erste Datei hinzu"
           action={
             <Button variant="primary" icon={<Plus />}>
-              Hinzufügen
+              Datei
             </Button>
           }
         >

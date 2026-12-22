@@ -79,25 +79,23 @@ export function Button({
 /** Führt zu einer anderen Seite und sieht aus wie ein `Button`. */
 export function ButtonLink({
   variant = "standard",
-  icon,
   className = "",
   children,
   ...props
-}: Omit<ComponentProps<typeof Link>, "children"> & {
-  children: ReactNode;
-  variant?: "standard" | "quiet";
-  icon?: ReactNode;
-}) {
+}: LinkProps & { variant?: "primary" | "standard" }) {
   return (
     <Link
       {...props}
-      className={`${BASE} ${variant === "quiet" ? ICON_VARIANTS.quiet : VARIANTS.standard} flex items-center justify-center gap-2 ${icon ? "pr-4 pl-3" : "px-4"} ${className}`}
+      className={`${BASE} ${VARIANTS[variant]} flex items-center justify-center px-4 ${className}`}
     >
-      {icon}
       {children}
     </Link>
   );
 }
+
+type LinkProps = Omit<ComponentProps<typeof Link>, "children"> & {
+  children: ReactNode;
+};
 
 const ICON_VARIANTS = {
   /** Ohne Fläche, bis die Maus darüber ist. */
@@ -122,7 +120,7 @@ type IconButtonProps = Omit<
   inToast?: boolean;
 };
 
-/** Nur für Schließen, Entfernen, Senden, Blättern, das Menü „Optionen“ und das Profil. Alles andere ist beschriftet. */
+/** Ein Symbol ohne Text. Welche das dürfen, steht in docs/design-system.md#icons. */
 export function IconButton({
   label,
   variant = "quiet",
@@ -141,5 +139,36 @@ export function IconButton({
         {children}
       </BaseButton>
     </Tooltip>
+  );
+}
+
+/** Ein Symbol, das zu einer anderen Seite führt. */
+export function IconLink({
+  label,
+  children,
+  ...props
+}: Omit<LinkProps, "className" | "aria-label"> & { label: string }) {
+  return (
+    <Tooltip label={label}>
+      <Link
+        {...props}
+        aria-label={label}
+        className={`${BASE} ${ICON_VARIANTS.quiet} grid size-target shrink-0 place-items-center`}
+      >
+        {children}
+      </Link>
+    </Tooltip>
+  );
+}
+
+/** Text, der zurückführt, ohne Fläche, bis die Maus darüber ist. */
+export function QuietLink({ className = "", children, ...props }: LinkProps) {
+  return (
+    <Link
+      {...props}
+      className={`${BASE} ${ICON_VARIANTS.quiet} flex shrink-0 items-center ${className}`}
+    >
+      {children}
+    </Link>
   );
 }

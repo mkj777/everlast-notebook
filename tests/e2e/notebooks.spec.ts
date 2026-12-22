@@ -87,7 +87,7 @@ test("die Liste zeigt nur eigene Notebooks, die zuletzt geänderten zuerst", asy
 
   await addSource(first, user.id);
   await page.reload();
-  await expect(titles).toHaveText([/^Älter1 Datei, geändert am /, /^Neuer/]);
+  await expect(titles).toHaveText([/^Älter1 Datei\s?geändert am /, /^Neuer/]);
   await admin.auth.admin.deleteUser(stranger.data.user!.id);
 });
 
@@ -178,7 +178,7 @@ test("löschen entfernt Dateien und Notebook, der alte Link führt ins Leere", a
   const url = `/notebooks/${notebookId}`;
   await page.goto(url);
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Hinzufügen" }).click();
+  await page.getByRole("button", { name: "Datei hinzufügen" }).click();
   await (await chooser).setFiles(fixture("gut.pdf"));
   await expect(page.getByText("PDF, 1 Seite").first()).toBeVisible();
   const files = () =>

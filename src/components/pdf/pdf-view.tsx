@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { Button } from "@/components/button";
+import { RotateCw } from "@/components/icons";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
 import { DocumentSkeleton } from "@/components/skeleton";
@@ -365,7 +366,7 @@ function Problem({
           icon={icon}
           title="Die Datei ließ sich nicht öffnen"
           action={
-            <Button variant="outline" onClick={onRetry}>
+            <Button variant="outline" icon={<RotateCw />} onClick={onRetry}>
               Erneut versuchen
             </Button>
           }

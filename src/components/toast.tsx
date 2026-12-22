@@ -2,7 +2,7 @@
 
 import { Toast } from "@base-ui/react/toast";
 import { IconButton } from "./button";
-import { Close } from "./icons";
+import { X } from "./icons";
 
 const manager = Toast.createToastManager();
 
@@ -41,7 +41,7 @@ function Toasts() {
         <Toast.Close
           render={
             <IconButton label="Meldung schließen" variant="bare" inToast>
-              <Close />
+              <X />
             </IconButton>
           }
         />

@@ -6,6 +6,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Jede Ansicht für sich war richtig, zusammen passten sie nicht
+
+- **Problem:** Das Profil saß auf der Startseite oben rechts, im Notebook unten links und fehlte auf dem Handy im Chat. Dort sah man auch weder den Namen des Notebooks noch den Weg zurück. Ein Papierkorb stand für drei verschiedene Dinge.
+- **Ursache:** Jede Ansicht entstand in einem eigenen Issue und hielt sich an das Design-System. Das regelte aber nur Einzelteile. Was in jeder Ansicht am selben Platz steht, stand nirgends.
+- **Lösung:** Ein gemeinsamer Rahmen: links, wo man ist und wie man zurückkommt, rechts Hinzufügen und Profil. Dazu eine Tabelle, welches Icon wofür steht. Vor dem Umbau lag ein Vorschlag mit Bildern jeder Ansicht vor, entschieden wurde Punkt für Punkt.
+- **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
+- **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
+
 ### Die Grenzen zählten nicht das, was sie begrenzen sollten
 
 - **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.

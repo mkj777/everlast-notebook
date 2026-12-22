@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, IconButton } from "@/components/button";
+import { Button, ButtonLink, IconButton } from "@/components/button";
 import {
   ConfirmDialog,
   Dialog,
@@ -10,7 +10,18 @@ import {
 } from "@/components/dialog";
 import { TextArea, TextField } from "@/components/field";
 import { FileTile } from "@/components/file-tile";
-import { ArrowUp, Close, Plus } from "@/components/icons";
+import { AppHeader } from "@/components/app-header";
+import {
+  ArrowUp,
+  Files,
+  LogOut,
+  MessageCircle,
+  Pencil,
+  Plus,
+  RotateCw,
+  Trash2,
+  X,
+} from "@/components/icons";
 import { Menu, MenuItem } from "@/components/menu";
 import { Popover } from "@/components/popover";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/tabs";
@@ -21,17 +32,47 @@ import { Group } from "./specimens";
 export function Components() {
   return (
     <>
+      {/* Mit Notebook, Menü und Profil steht die Kopfzeile oben in der App-Ansicht. */}
+      <Group title="Kopfzeile">
+        <div className="grid grid-cols-1 gap-2">
+          <AppHeader
+            home
+            landing={false}
+            actions={
+              <Button variant="primary" icon={<Plus />}>
+                Notebook
+              </Button>
+            }
+          >
+            <p className="truncate text-title">Notebooks</p>
+          </AppHeader>
+          <AppHeader
+            home
+            landing={false}
+            actions={
+              <ButtonLink href="/login" variant="primary">
+                Anmelden
+              </ButtonLink>
+            }
+          >
+            <p className="truncate text-label font-medium">everlast-notebook</p>
+          </AppHeader>
+        </div>
+      </Group>
+
       <Group title="Buttons">
         <Panel>
           <Row>
             <Button variant="primary" icon={<Plus />}>
-              Hinzufügen
+              Datei
             </Button>
             <Button>Umbenennen</Button>
-            <Button variant="outline">Erneut versuchen</Button>
+            <Button variant="outline" icon={<RotateCw />}>
+              Erneut versuchen
+            </Button>
             <Button variant="danger">Löschen</Button>
             <IconButton label="Schließen">
-              <Close />
+              <X />
             </IconButton>
             <IconButton label="Frage senden" variant="primary">
               <ArrowUp />
@@ -39,10 +80,10 @@ export function Components() {
           </Row>
           <Row>
             <Button variant="primary" icon={<Plus />} disabled>
-              Hinzufügen
+              Datei
             </Button>
             <Button disabled>Umbenennen</Button>
-            <Button variant="outline" disabled>
+            <Button variant="outline" icon={<RotateCw />} disabled>
               Erneut versuchen
             </Button>
             <Button variant="danger" disabled>
@@ -54,10 +95,10 @@ export function Components() {
           </Row>
           <Row>
             <Button variant="primary" icon={<Plus />} busy>
-              Hinzufügen
+              Datei
             </Button>
             <Button busy>Speichern</Button>
-            <Button variant="outline" busy>
+            <Button variant="outline" icon={<RotateCw />} busy>
               Erneut versuchen
             </Button>
             <Button variant="danger" busy>
@@ -104,13 +145,20 @@ export function Components() {
         <Panel>
           <Row>
             <Menu trigger={<Button>Mehr</Button>}>
-              <MenuItem onClick={() => showToast("Umbenannt")}>
+              <MenuItem
+                icon={<Pencil />}
+                onClick={() => showToast("Umbenannt")}
+              >
                 Umbenennen
               </MenuItem>
-              <MenuItem disabled onClick={() => {}}>
-                Teilen
+              <MenuItem icon={<LogOut />} disabled onClick={() => {}}>
+                Abmelden
               </MenuItem>
-              <MenuItem danger onClick={() => showToast("Notebook gelöscht")}>
+              <MenuItem
+                danger
+                icon={<Trash2 />}
+                onClick={() => showToast("Notebook gelöscht")}
+              >
                 Löschen
               </MenuItem>
             </Menu>
@@ -130,8 +178,12 @@ export function Components() {
       <Group title="Tabs">
         <Tabs defaultValue="files" className="grid grid-cols-1 gap-2">
           <TabList label="Beispiel">
-            <Tab value="files">Dateien</Tab>
-            <Tab value="chat">Chat</Tab>
+            <Tab value="files" icon={<Files />}>
+              Dateien
+            </Tab>
+            <Tab value="chat" icon={<MessageCircle />}>
+              Chat
+            </Tab>
           </TabList>
           <TabPanel value="files" className="rounded-panel bg-surface p-6">
             Drei Dateien
@@ -143,9 +195,7 @@ export function Components() {
       </Group>
 
       <Group title="Dateikacheln">
-        <Panel>
-          <Tiles />
-        </Panel>
+        <Tiles />
       </Group>
     </>
   );
@@ -234,13 +284,13 @@ function DeleteDialog({ fails = false }: { fails?: boolean }) {
 }
 
 const TILES = [
-  { name: "Arbeitszeitgesetz", info: "PDF, 14 Seiten" },
-  { name: "Geöffnet", info: "PDF, 3 Seiten" },
+  { name: "Arbeitszeitgesetz", info: "14 Seiten" },
+  { name: "Geöffnet", info: "3 Seiten" },
   { name: "Gleitzeit", info: "Wird hochgeladen", state: "busy" },
   { name: "Aushang", info: "Kein lesbarer Text", state: "failed" },
   {
     name: "Betriebsvereinbarung_Arbeitszeiterfassung_Endfassung_2026",
-    info: "PDF, 128 Seiten",
+    info: "128 Seiten",
   },
 ] as const;
 

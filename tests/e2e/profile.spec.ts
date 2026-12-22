@@ -51,27 +51,41 @@ for (const [width, height] of [
   [800, 1000],
   [1440, 900],
 ] as const) {
-  test(`bei ${width} px: oben rechts, im Notebook unten links in der Seitenleiste`, async ({
+  test(`bei ${width} px: die Kopfzeile steht überall gleich, das Profil oben rechts`, async ({
     page,
     user,
     notebookId,
   }) => {
     await page.setViewportSize({ width, height });
-    const topRight = { x: width - 60, y: 16, width: 44, height: 44 };
-    const bottomLeft = { x: 20, y: height - 64, width: 44, height: 44 };
+    const phone = width < 768;
+    const topRight = {
+      x: width - (phone ? 56 : 60),
+      y: 16,
+      width: 44,
+      height: 44,
+    };
+    const back = page.getByRole("link", { name: "Zurück zu den Notebooks" });
+    const add = page.getByRole("button", { name: "Datei hinzufügen" });
 
     await page.goto("/");
     await expect(profile(page)).toBeVisible();
     expect(await profile(page).boundingBox()).toEqual(topRight);
-    await page.goto("/notebooks/gibt-es-nicht");
-    await expect(page.getByText("Dieses Notebook gibt es nicht")).toBeVisible();
-    expect(await profile(page).boundingBox()).toEqual(topRight);
+    await expect(back).toHaveCount(0);
+    for (const path of ["/notebooks/gibt-es-nicht", "/gibt-es-nicht"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        /^Dies.* gibt es nicht$/,
+      );
+      expect(await profile(page).boundingBox()).toEqual(topRight);
+      await back.click();
+      await expect(page).toHaveURL("/");
+    }
 
     await page.goto(`/notebooks/${notebookId}`);
     await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
-    expect(await profile(page).boundingBox()).toEqual(bottomLeft);
+    expect(await profile(page).boundingBox()).toEqual(topRight);
 
-    // Mehr Kacheln, als hineinpassen: Sie scrollen über dem Button, nicht darunter.
+    // Mehr Kacheln, als hineinpassen: Sie scrollen unter der Kopfzeile.
     for (let count = 0; count < 14; count++)
       await addReadySource(user.id, notebookId, `Vertrag ${count}.pdf`);
     await page.reload();
@@ -80,13 +94,25 @@ for (const [width, height] of [
     await tiles.last().scrollIntoViewIfNeeded();
     // Ein Klick käme an, nichts liegt darüber.
     await tiles.last().click({ trial: true });
-    expect(await profile(page).boundingBox()).toEqual(bottomLeft);
+    expect(await profile(page).boundingBox()).toEqual(topRight);
+    await expect(add).toHaveCount(1);
+    await add.click({ trial: true });
+
+    // Auch im Chat weiß man, wo man ist und wie man zurückkommt.
+    if (phone) await page.getByRole("tab", { name: "Chat" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Verträge" }),
+    ).toBeInViewport();
+    expect(await profile(page).boundingBox()).toEqual(topRight);
 
     const popup = await openProfile(page);
     await expect(popup).toBeInViewport({ ratio: 1 });
     await popup
       .getByRole("button", { name: "Abmelden" })
       .click({ trial: true });
+    await page.keyboard.press("Escape");
+    await back.click();
+    await expect(page).toHaveURL("/");
   });
 }
 

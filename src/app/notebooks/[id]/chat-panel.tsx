@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { IconButton } from "@/components/button";
+import { useEffect, useRef } from "react";
 import {
   AnswerProblem,
   Composer,
@@ -8,17 +7,13 @@ import {
   Question,
 } from "@/components/chat";
 import { CitedAnswer } from "@/components/cited-answer";
-import { ConfirmDialog } from "@/components/dialog";
 import { EmptyState } from "@/components/empty-state";
-import { Trash } from "@/components/icons";
 import { Mark } from "@/components/mark";
-import { showToast } from "@/components/toast";
 import { Waiting } from "@/components/waiting";
 import { splitAtCitations } from "@/modules/conversation/domain/citations";
 import type {
   Answer,
   AnswerError,
-  Exchange,
 } from "@/modules/conversation/domain/exchange";
 import { MAX_QUESTION_LENGTH } from "@/modules/conversation/domain/question";
 import type { OpenCitation } from "./document-panel";
@@ -26,30 +21,23 @@ import { displayName, isBusy, type FileEntry } from "./file-entry";
 import { hasOverview, Overview } from "./overview";
 import {
   isPending,
-  useChat,
+  type Chat,
   type ChatEntry,
   type ChatRefusal,
 } from "./use-chat";
 
 export function ChatPanel({
-  notebookId,
-  initialExchanges,
+  chat: { entries, busy, ask, retry },
   files,
   citation,
   onCitation,
 }: {
-  notebookId: string;
-  initialExchanges: Exchange[];
+  chat: Chat;
   files: FileEntry[];
   /** Das offene Zitat. */
   citation: OpenCitation | undefined;
   onCitation: (citation: OpenCitation) => void;
 }) {
-  const { entries, busy, ask, retry, clear } = useChat(
-    notebookId,
-    initialExchanges,
-  );
-  const clearing = useClearing(clear);
   const ready = files.filter(({ state }) => state.status === "ready");
   const overview = hasOverview(files);
   const scroller = useRef<HTMLDivElement>(null);
@@ -66,21 +54,12 @@ export function ChatPanel({
 
   return (
     <>
-      {(entries.length > 0 || overview) && (
-        <div className="flex min-h-[3.75rem] items-center justify-end px-3 tiny:hidden">
-          {entries.length > 0 && (
-            <IconButton label="Verlauf leeren" onClick={clearing.ask}>
-              <Trash />
-            </IconButton>
-          )}
-        </div>
-      )}
       <div
         ref={scroller}
         role="log"
         aria-label="Verlauf"
         tabIndex={0}
-        className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-2 pb-6 -outline-offset-2 tablet:px-8 tablet:pb-8"
+        className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-6 -outline-offset-2 tablet:px-8 tablet:pt-10 tablet:pb-8"
       >
         {overview && <Overview files={files} />}
         {entries.length === 0 && !overview && (
@@ -123,7 +102,6 @@ export function ChatPanel({
         )}
       </div>
       <Composer
-        ready={ready.length}
         locked={
           ready.length > 0
             ? undefined
@@ -135,57 +113,8 @@ export function ChatPanel({
         maxLength={MAX_QUESTION_LENGTH}
         onAsk={ask}
       />
-      <ConfirmDialog
-        {...clearing.dialog}
-        // Nach dem Leeren gibt es den Auslöser nicht mehr.
-        finalFocus={() => (clearing.done() ? scroller.current : true)}
-      />
     </>
   );
-}
-
-/** Fragt nach, leert den Verlauf und zeigt einen Fehler im Dialog. */
-function useClearing(clear: () => Promise<void>) {
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const done = useRef(false);
-
-  return {
-    done: () => done.current,
-    ask() {
-      done.current = false;
-      setError(undefined);
-      setOpen(true);
-    },
-    dialog: {
-      open,
-      onOpenChange: setOpen,
-      title: "Verlauf leeren?",
-      description:
-        "Alle Fragen und Antworten in diesem Notebook werden endgültig gelöscht. Deine Dateien bleiben.",
-      action: "Verlauf leeren",
-      busy,
-      error,
-      async onConfirm() {
-        setBusy(true);
-        setError(undefined);
-        try {
-          await clear();
-          done.current = true;
-          setOpen(false);
-          showToast("Verlauf geleert");
-        } catch (cause) {
-          console.error("Verlauf leeren gescheitert", cause);
-          setError(
-            "Das hat nicht geklappt, der Verlauf ist noch da. Versuch es erneut.",
-          );
-        } finally {
-          setBusy(false);
-        }
-      },
-    },
-  };
 }
 
 function Outcome({

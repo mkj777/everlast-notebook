@@ -36,8 +36,8 @@ Die Vorgaben:
 
 **Kosten** ([Preise](https://ai.google.dev/gemini-api/docs/pricing), Stand 22.12.2026):
 - **Antwort:** 0,30 $ je Million Tokens Eingabe, 2,50 $ Ausgabe. Bei den gemessenen rund 2.500 Tokens sind das 0,1 bis 0,2 Cent, je nach Länge der Antwort. Eine Folgefrage bringt bis zu 15.000 Zeichen Verlauf mit (001), geschätzt 5.000 Tokens und damit höchstens 0,15 Cent mehr. Ein zweiter Versuch kostet noch einmal so viel.
-- **Hochladen:** 0,15 $ je Million Tokens für die Embeddings. Bei geschätzt 500 Tokens pro Seite kostet ein PDF mit 300 Seiten gut 2 Cent. Speichern und Suchen sind kostenlos.
-- **Obergrenze:** 100 Fragen pro Minute kosten rechnerisch 6 bis 12 $ pro Stunde, mit vollem Verlauf bis etwa 20 $. Deshalb gehört ein Ausgabenlimit pro Monat dazu. Max stellt es in AI Studio ein. Laut Doku greift es mit bis zu zehn Minuten Verzögerung.
+- **Hochladen:** 0,15 $ je Million Tokens für die Embeddings. Bei geschätzt 500 Tokens pro Seite kostet ein PDF mit 300 Seiten gut 2 Cent. Die App nimmt höchstens drei Millionen Zeichen pro PDF an, das sind rund 15 Cent. Speichern und Suchen sind kostenlos.
+- **Obergrenze:** 100 Fragen pro Minute kosten rechnerisch 6 bis 12 $ pro Stunde, mit vollem Verlauf bis etwa 20 $. Wer es darauf anlegt, kommt schon mit einem Konto auf rund 60 $ pro Stunde ([Audit 3](../security/audit-03-ai-and-deployment.md), Fund 5). Deshalb gehört ein Ausgabenlimit pro Monat dazu. Max stellt es in AI Studio ein. Laut Doku greift es mit bis zu zehn Minuten Verzögerung.
 
 **Leeres Guthaben und erreichtes Ausgabenlimit:** Google nimmt keine Anfragen mehr an. Fragen und neue PDFs scheitern, alles Gespeicherte bleibt lesbar. Chat und Upload sagen dann, dass die KI gerade nicht verfügbar ist, und raten nicht zu einem Versuch in einer Minute.
 

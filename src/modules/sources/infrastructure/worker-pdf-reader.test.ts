@@ -1,5 +1,6 @@
 import { openAsBlob } from "node:fs";
 import type { Worker } from "node:worker_threads";
+import { deflateSync } from "node:zlib";
 import { expect, it } from "vitest";
 import { checkPdf } from "../application/check-pdf";
 import { PDF_LIMITS } from "../domain/limits";
@@ -44,6 +45,41 @@ it(
     await expect(checkPdf(japanesePdf(), reader)).resolves.toEqual({
       pageCount: 1,
     });
+  },
+);
+
+/** Eine Seite mit diesem Inhalt, gepackt wie in echten Dateien. */
+function pageWith(content: string) {
+  const packed = deflateSync(content).toString("latin1");
+  const objects = [
+    "<</Type/Catalog/Pages 2 0 R>>",
+    "<</Type/Pages/Count 1/Kids[3 0 R]>>",
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",
+    `<</Filter/FlateDecode/Length ${packed.length}>>\nstream\n${packed}\nendstream`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+  ];
+  const body = objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join("");
+  const file = `%PDF-1.7\n${body}trailer\n<</Root 1 0 R>>\n%%EOF`;
+  return new Blob([Buffer.from(file, "latin1")]);
+}
+
+it("zählt auch Text neben der Seite", async () => {
+  // Alles in einer Zeile: Schon nach dem zweiten Satz ist der Rand der Seite erreicht.
+  const line = "(Dieser Satz steht sehr oft neben der Seite.) Tj\n";
+  const read = (lines: number) =>
+    checkPdf(pageWith(`BT /F 12 Tf 5 5 Td\n${line.repeat(lines)}ET`), reader);
+  await expect(read(2_000)).resolves.toEqual({ pageCount: 1 });
+  await expect(read(3_000)).resolves.toEqual({ error: "too_complex" });
+});
+
+it(
+  "viel Vektorgrafik mit wenig Text ist nicht zu viel",
+  { timeout: 20_000 },
+  async () => {
+    const text = "Ein Plan mit sehr vielen Linien und wenig Text. ".repeat(2);
+    const lines = "0 0 m 500 700 l S\n".repeat(1_000_000);
+    const pdf = pageWith(`BT /F 12 Tf 20 800 Td (${text}) Tj ET\n${lines}`);
+    await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount: 1 });
   },
 );
 

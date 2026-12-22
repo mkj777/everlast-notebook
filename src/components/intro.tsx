@@ -8,7 +8,7 @@ import { Strands } from "./strands";
  *
  * Nach dem Abmelden zeigt dieselbe Fläche, wie die Linien den Rest ihres Weges hinauslaufen.
  */
-export function Intro() {
+export function Intro({ nonce }: { nonce?: string }) {
   return (
     <>
       <div
@@ -24,6 +24,9 @@ export function Intro() {
         </div>
       </div>
       <script
+        nonce={nonce}
+        // Der Browser versteckt den Nonce im DOM, React fände dort einen anderen Wert.
+        suppressHydrationWarning
         dangerouslySetInnerHTML={{
           __html: `(${controlIntro.toString()})(${JSON.stringify(REPLAY)}, ${JSON.stringify(FAREWELL)})`,
         }}

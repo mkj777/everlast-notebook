@@ -32,7 +32,7 @@ Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüsse
 - **Nachgestellt:** Ein PDF mit 192 KB und einer Million Zeichen auf einer Seite, die meisten davon unterhalb des Seitenrands. Die Prüfung aus Audit 2 nimmt eine so gebaute Datei an. Beim echten Import beantwortete das Modell die Frage nach dem allerletzten Satz richtig, Google hatte also auch diesen Text indexiert. Bei einer kleineren Testdatei fehlte solcher Text im Index, verlassen kann man sich darauf also nicht.
 - **Fix:** Gezählt wird jedes Zeichen, das die Seite zeichnet, egal wo. Die Grenzen selbst sind die aus Audit 2.
 - **Folge:** Damit pdf.js dabei nicht auch jede Linie einer Karte sammelt, gibt es einen Patch mit einer Zeile (`patches/`). Er wirkt nur in dieser Prüfung und muss bei jedem Update von pdf.js mit. Ohne ihn lehnte die App große Pläne mit wenig Text ab.
-- **Der Rest, geschlossen seit #63:** pdf.js und Google verzeihen verschiedene Fehler. Fehlt einer Schrift im PDF die Angabe ihrer Art, zählt pdf.js auf der Seite 0 Zeichen, Google las den Text im Versuch trotzdem. Jetzt bekommt Google nur noch den Text, den pdf.js gelesen und gezählt hat. Mehr als gezählt wird, kann also nichts kosten.
+- **Der Rest, geschlossen seit #63:** pdf.js und Google verzeihen verschiedene Fehler. Fehlt einer Schrift im PDF die Angabe ihrer Art, zählt pdf.js auf der Seite 0 Zeichen, Google las den Text im Versuch trotzdem. Jetzt bekommt Google nur noch den Text, den pdf.js gelesen hat, und genau der wird gezählt. Das gilt auch, wenn aus einem gezeichneten Zeichen beim Lesen viele werden (Fund aus dem Review von PR #67).
 - **Test:** `worker-pdf-reader.test.ts` („zählt auch Text neben der Seite“ und „viel Vektorgrafik mit wenig Text“)
 
 ### 2. Keine Content-Security-Policy, andere Seiten können die App einbetten (niedrig)
@@ -68,7 +68,7 @@ Das Limit von 30 Fragen pro Minute lässt sich nicht umgehen (siehe unten), begr
 | --- | --- | --- |
 | normale Fragen | 0,33 Cent | 6 $ |
 | Fragen, die auf Kosten zielen, jede mit zweitem Versuch | rund 3 Cent, mit Text aus vielen Tokens bis 5 Cent | 54 $, mehr als 60 $ lässt Google nicht zu |
-| größtmögliche PDFs, 100 pro Stunde | rund 15 Cent, mit langem Dateinamen bis 25 Cent | 15 bis 25 $ |
+| größtmögliche PDFs, 100 pro Stunde | rund 15 Cent, mit langem Dateinamen bis 25 Cent, mit lauter Ziffern bis 60 Cent | 15 bis 25 $, höchstens 60 $ |
 
 Die Werte gelten seit #63, die Rechnung steht in [ADR 002](../decisions/002-llm-provider.md#mit-abrechnung-tier-1-22122026-49). Drei Dinge begrenzen sie zusätzlich:
 - Ist für eine Datei kein Platz mehr, lässt sie sich nicht einfach wiederholen. Jeder Versuch würde die Vektoren neu bezahlen, ohne als Upload zu zählen.

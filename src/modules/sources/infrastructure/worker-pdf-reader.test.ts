@@ -75,7 +75,7 @@ it("zählt auch Text neben der Seite", async () => {
 });
 
 it("zählt auch Text, der beim Lesen länger wird", async () => {
-  // Die Tabelle macht aus jedem „A“ das Zeichen U+FDFA, und das liest pdf.js als 18 Zeichen.
+  // Die Tabelle macht aus jedem „A“ das Zeichen U+FDFA, und das liest pdf.js als 18 Zeichen mit 33 Bytes.
   const cmap =
     "1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfchar <41> <FDFA> endbfchar";
   const read = (count: number) => {
@@ -96,8 +96,8 @@ it("zählt auch Text, der beim Lesen länger wird", async () => {
       reader,
     );
   };
-  await expect(read(5_000)).resolves.toMatchObject({ pageCount: 1 });
-  await expect(read(6_000)).resolves.toEqual({ error: "too_complex" });
+  await expect(read(3_000)).resolves.toMatchObject({ pageCount: 1 });
+  await expect(read(3_100)).resolves.toEqual({ error: "too_complex" });
 });
 
 it(

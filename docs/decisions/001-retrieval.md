@@ -48,6 +48,7 @@
 - **Bei 3 bis 10 Dateien war File Search schon gut.** Der Gewinn liegt bei langen Dateien und bei 20 Dateien.
 - **Die Messfragen sind nicht ganz unberührt.** Nach einem ersten Durchgang waren zwei Fehler in der Auswahl und im Prompt behoben. Eine Frage, an der dabei nachgestellt wurde, zählt seitdem zum Einstellen, und zwei neue kamen dazu. Deshalb hat File Search zwei Messfragen weniger.
 - **`medium` lief nur einmal,** um Geld zu sparen.
+- **Nach der Messung kam eine Änderung dazu:** Abschnitte werden in Bytes statt in Zeichen gemessen. Damit sind 69 von 1.011 etwas anders geschnitten. Ohne Modell nachgeprüft, wählt die Suche bei 100 von 100 Fragen weiter alle nötigen Seiten aus, so viele wie vorher.
 - **Was nicht besser wurde:** „Should I accept this offer?“ zum deutschen Angebot kommt auch mit `medium` auf Deutsch.
 
 Rohdaten: `scripts/eval/results/2026-12-22-eigene-suche*.json` und `…-file-search-viele-dateien.json`. Wiederholen kostet rund 45 Cent, eine Grenze bricht vorher ab:

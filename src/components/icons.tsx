@@ -1,54 +1,57 @@
-import type { ReactNode } from "react";
+import {
+  LucideArrowLeft,
+  LucideArrowUp,
+  LucideChevronDown,
+  LucideChevronUp,
+  LucideEllipsis,
+  LucideEraser,
+  LucideFiles,
+  LucideFileText,
+  LucideLogOut,
+  LucideMessageCircle,
+  LucidePencil,
+  LucidePlus,
+  LucideRotateCw,
+  LucideSearchX,
+  LucideTextQuote,
+  LucideTrash2,
+  LucideTriangleAlert,
+  LucideUserRound,
+  LucideX,
+  type LucideIcon,
+} from "lucide-react";
 
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className="size-icon shrink-0"
-    >
-      {children}
-    </svg>
-  );
+/**
+ * Jedes Icon der App. Wofür es steht und ob es ohne Text auskommt, regelt docs/design-system.md#icons.
+ * Ein Test hält beide gleich. Für Screenreader sind sie unsichtbar, den Namen trägt das Bedienelement.
+ */
+function icon(Lucide: LucideIcon) {
+  return function Icon({
+    className = "size-icon",
+  }: {
+    /** Größe und Ausrichtung, wenn 20 px nicht passen. */
+    className?: string;
+  }) {
+    return <Lucide aria-hidden className={`shrink-0 ${className}`} />;
+  };
 }
 
-export const Plus = () => (
-  <Icon>
-    <path d="M10 4v12M4 10h12" />
-  </Icon>
-);
-
-export const Close = () => (
-  <Icon>
-    <path d="m5.5 5.5 9 9M14.5 5.5l-9 9" />
-  </Icon>
-);
-
-export const ArrowUp = () => (
-  <Icon>
-    <path d="M10 16V4.5M5 9.5l5-5 5 5" />
-  </Icon>
-);
-
-export const ChevronUp = () => (
-  <Icon>
-    <path d="m5 12 5-5 5 5" />
-  </Icon>
-);
-
-export const ChevronDown = () => (
-  <Icon>
-    <path d="m5 8 5 5 5-5" />
-  </Icon>
-);
-
-export const Trash = () => (
-  <Icon>
-    <path d="M4 6h12M8 6V4h4v2M5.5 6l.7 10h7.6l.7-10" />
-  </Icon>
-);
+export const ArrowLeft = icon(LucideArrowLeft);
+export const ArrowUp = icon(LucideArrowUp);
+export const ChevronDown = icon(LucideChevronDown);
+export const ChevronUp = icon(LucideChevronUp);
+export const Ellipsis = icon(LucideEllipsis);
+export const Eraser = icon(LucideEraser);
+export const Files = icon(LucideFiles);
+export const FileText = icon(LucideFileText);
+export const LogOut = icon(LucideLogOut);
+export const MessageCircle = icon(LucideMessageCircle);
+export const Pencil = icon(LucidePencil);
+export const Plus = icon(LucidePlus);
+export const RotateCw = icon(LucideRotateCw);
+export const SearchX = icon(LucideSearchX);
+export const TextQuote = icon(LucideTextQuote);
+export const Trash2 = icon(LucideTrash2);
+export const TriangleAlert = icon(LucideTriangleAlert);
+export const UserRound = icon(LucideUserRound);
+export const X = icon(LucideX);

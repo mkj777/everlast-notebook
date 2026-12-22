@@ -11,6 +11,9 @@ const TEXT = {
   label: "text-label",
   body: "text-body",
   title: "text-title",
+  /** Titel in der Übersicht, am Desktop größer. */
+  notebook: "text-label tablet:text-title",
+  latest: "text-title tablet:text-display",
 };
 
 /** Setzt ein: Was sofort da ist, zeigt gar kein Skeleton. Danach atmen die Umrisse versetzt. */
@@ -65,12 +68,24 @@ function Line({
 
 const NAMES = ["80%", "95%", "65%", "85%", "70%", "90%"];
 
-/** Kacheln wie `FileTile`, für das Raster unter der Kopfzeile. */
+/** Der Titel in der Kopfzeile. */
+export function TitleSkeleton() {
+  return (
+    <Loading
+      label="Notebook wird geladen"
+      className="w-full max-w-popover tablet:px-2"
+    >
+      <Line size="title" width="60%" />
+    </Loading>
+  );
+}
+
+/** Kacheln wie `FileTile`, direkt auf dem Grund, darunter der Platz von `AddFiles`. */
 export function FilesSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading
       label="Dateien werden geladen"
-      className="grid grid-cols-2 content-start gap-2 p-3 pt-0"
+      className="grid grid-cols-2 content-start gap-2"
     >
       {Array.from({ length: count }, (_, index) => (
         <div
@@ -91,28 +106,65 @@ export function FilesSkeleton({ count = 4 }: { count?: number }) {
           </div>
         </div>
       ))}
+      <div className="col-span-2 rounded-control border border-dashed border-line py-3">
+        <div className="mx-auto w-1/2">
+          <Line size="label" width="100%" step={count} />
+          {/* Wie in `AddFiles`: Auf Touchgeräten fehlt die zweite Zeile. */}
+          <div className="pointer-coarse:hidden">
+            <Line size="caption" width="100%" step={count + 1} />
+          </div>
+        </div>
+      </div>
     </Loading>
   );
 }
 
-/** Zeilen der Notebook-Liste: Titel, darunter Anzahl der Dateien und letzte Änderung. */
+/**
+ * Raster der Übersicht. Ab `tablet` so viele Spalten, wie hineinpassen; leere fallen weg. Das zuletzt benutzte
+ * Notebook belegt zwei, ein einzelnes damit die ganze Breite.
+ */
+export const NOTEBOOK_GRID =
+  "grid grid-cols-2 gap-2 tablet:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] desktop:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]";
+
+/** Kacheln wie `NotebookTile`: das zuletzt benutzte Notebook groß, daneben weitere. */
 export function NotebooksSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <Loading
-      label="Notebooks werden geladen"
-      className="grid grid-cols-1 gap-2"
-    >
-      {Array.from({ length: count }, (_, index) => (
+    <Loading label="Notebooks werden geladen" className={NOTEBOOK_GRID}>
+      <div className="col-span-2 flex h-[13rem] gap-4 overflow-hidden rounded-panel bg-surface px-4 pt-4 tablet:h-[21rem] tablet:gap-8 tablet:px-6 tablet:pt-6">
+        <div
+          className={`w-[8rem] shrink-0 rounded-t-paper tablet:w-[15rem] ${BONE}`}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-3 pb-2 tablet:pb-3">
+          <Line size="latest" width="70%" />
+          <Line size="label" width="85%" step={1} />
+          <div className="mt-auto flex min-h-target items-center">
+            <div className="flex-1">
+              <Line size="caption" width="5rem" step={1} />
+            </div>
+          </div>
+        </div>
+      </div>
+      {Array.from({ length: count - 1 }, (_, index) => (
         <div
           key={index}
-          className="grid gap-1 rounded-control border border-transparent bg-surface-raised p-4"
+          className="flex h-[14rem] flex-col rounded-panel bg-surface px-4 pt-4 tablet:h-[21rem] tablet:px-6 tablet:pt-6"
         >
-          <Line
-            size="title"
-            width={["45%", "60%", "38%"][index % 3]!}
-            step={index}
+          <div
+            className={`min-h-0 w-24 flex-1 rounded-t-paper tablet:w-[11rem] ${BONE}`}
+            style={wave(index + 1)}
           />
-          <Line size="caption" width="30%" step={index + 1} />
+          <div className="pt-3 pb-1 tablet:pb-2">
+            <Line
+              size="notebook"
+              width={["75%", "60%"][index % 2]!}
+              step={index + 2}
+            />
+            <div className="flex min-h-target items-center">
+              <div className="flex-1">
+                <Line size="caption" width="5rem" step={index + 2} />
+              </div>
+            </div>
+          </div>
         </div>
       ))}
     </Loading>

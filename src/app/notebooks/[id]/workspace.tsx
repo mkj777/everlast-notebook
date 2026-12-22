@@ -13,33 +13,42 @@ import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
 import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
+import { AddFiles } from "@/components/add-files";
+import { AppHeader } from "@/components/app-header";
+import { Button, IconButton } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
+import { Files, MessageCircle, Plus } from "@/components/icons";
 import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
 import { useAboveKeyboard } from "@/components/use-above-keyboard";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
 import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
+import { MAX_FILES } from "@/modules/sources/domain/limits";
 import type { Source } from "@/modules/sources/domain/source";
 import { ChatPanel } from "./chat-panel";
 import { DocumentPanel, type OpenCitation } from "./document-panel";
 import { displayName, type FileEntry } from "./file-entry";
 import { FilesPanel } from "./files-panel";
+import { useChat } from "./use-chat";
+import { useClearing } from "./use-clearing";
 import { useFiles } from "./use-files";
 
 type Area = "files" | "chat" | "document";
 
-// Niedrig scrollt der ganze Bereich. Zwischen Kopf und Profil bliebe sonst kaum Platz.
+// Niedrig scrollt der ganze Bereich, sonst passte unter dem Kopf des Dokuments kaum etwas.
 const PANEL =
   "min-h-0 flex-col overflow-hidden rounded-panel bg-surface short:overflow-y-auto";
+
+const ADD = "Datei hinzufügen";
 
 const hasFiles = (event: DragEvent) =>
   event.dataTransfer.types.includes("Files");
 
-/** Ein Notebook: Dateien, Chat und die geöffnete Datei. Die Aufteilung steht in docs/design-system.md. */
 /** Der Server vergibt den Titel, gleich nachdem er das Ergebnis der Datei gespeichert hat. */
 const TITLE_DELAY_MS = 2_000;
 
+/** Ein Notebook: Dateien, Chat und die geöffnete Datei. Die Aufteilung steht in docs/design-system.md. */
 export function Workspace({
   notebook,
   initialSources,
@@ -97,6 +106,9 @@ export function Workspace({
     return () => clearTimeout(again);
   }, [settled, unnamed, router]);
 
+  const chat = useChat(notebook.id, initialExchanges);
+  const clearing = useClearing(chat.clear);
+
   const menuButton = useRef<HTMLButtonElement>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const notebookRemoval = useNotebookRemoval(() => {
@@ -106,7 +118,20 @@ export function Workspace({
   });
 
   const [dragging, setDragging] = useState(false);
-  const addButton = useRef<HTMLButtonElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  // „Datei hinzufügen“ steht bei den Dateien. Sind die gerade nicht zu sehen, steht es in der Kopfzeile: mit
+  // Text, auf dem Handy als Symbol.
+  const filesAdd = useRef<HTMLButtonElement>(null);
+  const wideAdd = useRef<HTMLButtonElement>(null);
+  const narrowAdd = useRef<HTMLButtonElement>(null);
+  const visibleAdd = () =>
+    [filesAdd, wideAdd, narrowAdd]
+      .map(({ current }) => current)
+      .find((button) => button?.checkVisibility()) ?? null;
+  // Was der Server abgelehnt hat, belegt dort keinen Platz.
+  const full =
+    files.filter(({ id, state }) => state.status !== "failed" || !isLocal(id))
+      .length >= MAX_FILES;
   const removal = useRemoval(remove);
 
   const askToRemove = (file: FileEntry) => {
@@ -118,8 +143,10 @@ export function Workspace({
   // Handy: ein Bereich. Tablet: Chat und daneben Dateien oder Dokument. Desktop: alles.
   const visible = (name: Area) => (shown === name ? "flex" : "hidden");
 
+  const pickFiles = () => fileInput.current?.click();
+
   return (
-    <main
+    <div
       // Die ganze Seite nimmt Dateien an. Daneben abgelegt, würde der Browser das PDF statt der App öffnen.
       onDragOver={(event) => {
         if (!hasFiles(event)) return;
@@ -141,120 +168,194 @@ export function Workspace({
         ref={root}
         value={shown}
         onValueChange={setArea}
-        className="@container-size flex h-dvh flex-col gap-2 p-safe"
+        className="@container-size flex h-dvh flex-col p-safe"
       >
-        {shown !== "document" && (
-          <TabList label="Bereich" className="tablet:hidden tiny:hidden">
-            <Tab value="files">Dateien</Tab>
-            <Tab value="chat">Chat</Tab>
-          </TabList>
-        )}
-        <div
-          className={`grid min-h-0 flex-1 grid-cols-1 gap-2 tablet:grid-cols-2 ${open ? "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)_minmax(0,1fr)]" : "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]"}`}
-        >
-          <TabArea
-            value="files"
-            label="Dateien"
-            className={`${PANEL} ${visible("files")} ${shown === "document" ? "" : "tablet:flex"} desktop:flex ${dragging ? "outline-2 -outline-offset-2 outline-accent" : ""}`}
-          >
-            <FilesPanel
-              title={
-                editingTitle ? (
-                  <TitleField
-                    notebook={notebook}
-                    onDone={({ byKeyboard }) => {
-                      setEditingTitle(false);
-                      if (byKeyboard) menuButton.current?.focus();
-                    }}
-                  />
-                ) : (
-                  <h1 className="text-title">
-                    <button
-                      type="button"
-                      title="Umbenennen"
-                      onClick={() => setEditingTitle(true)}
-                      className="min-h-target w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
+        <AppHeader
+          // Beim Umbenennen bleibt sie auch im schmalen Streifen über der Tastatur, sonst wäre das Feld weg.
+          className={`${shown === "document" ? "max-tablet:hidden" : ""} ${editingTitle ? "" : "tiny:hidden"}`}
+          actions={
+            <>
+              {files.length > 0 && !full && (
+                <>
+                  <div
+                    className={
+                      shown === "document"
+                        ? "max-tablet:hidden desktop:hidden"
+                        : "hidden"
+                    }
+                  >
+                    <Button
+                      ref={wideAdd}
+                      icon={<Plus />}
+                      aria-label={ADD}
+                      onClick={pickFiles}
                     >
-                      {/* Eigenes Element: Im Innenabstand wäre sonst die dritte Zeile angeschnitten zu sehen. */}
-                      <span className="line-clamp-2">{notebook.title}</span>
-                    </button>
-                  </h1>
-                )
-              }
-              editingTitle={editingTitle}
-              menu={
-                <NotebookMenu
-                  title={notebook.title}
-                  button={menuButton}
-                  onRename={() => setEditingTitle(true)}
-                  onDelete={() =>
-                    notebookRemoval.ask({
-                      ...notebook,
-                      sourceCount: files.filter(({ id }) => !isLocal(id))
-                        .length,
-                    })
-                  }
-                />
-              }
-              files={files}
-              openId={open?.id}
-              addButton={addButton}
-              onAdd={(added) => void add(added)}
-              onOpen={({ id }) => openFile(id)}
-              onRemove={askToRemove}
-              profile={profile}
-            />
-          </TabArea>
-          <TabArea
-            value="chat"
-            label="Chat"
-            className={`${PANEL} ${visible("chat")} tablet:flex`}
-          >
-            <ChatPanel
-              notebookId={notebook.id}
-              initialExchanges={initialExchanges}
-              files={files}
-              citation={citation}
-              onCitation={openCitation}
-            />
-          </TabArea>
-          {open && (
-            <section
-              ref={panel}
-              aria-label="Dokument"
-              tabIndex={-1}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") close();
-              }}
-              className={`${PANEL} ${visible("document")} desktop:flex`}
-            >
-              <DocumentPanel
-                // Jede Datei beginnt ohne die gemerkte Seite der vorigen.
-                key={open.id}
-                file={open}
-                citation={citation}
-                back={
-                  from === "chat" ? "Zurück zum Chat" : "Zurück zu den Dateien"
-                }
-                scroller={scroller}
-                onCitation={step}
-                onClose={close}
-                onRemove={() => askToRemove(open)}
-                onRetry={() => void retry(open.id)}
+                      Datei
+                    </Button>
+                  </div>
+                  <div
+                    className={
+                      shown === "chat" && !editingTitle
+                        ? "tablet:hidden"
+                        : "hidden"
+                    }
+                  >
+                    <IconButton
+                      ref={narrowAdd}
+                      label={ADD}
+                      variant="standard"
+                      onClick={pickFiles}
+                    >
+                      <Plus />
+                    </IconButton>
+                  </div>
+                </>
+              )}
+              {profile}
+            </>
+          }
+        >
+          {editingTitle ? (
+            <div className="w-full max-w-dialog">
+              <TitleField
+                notebook={notebook}
+                onDone={({ byKeyboard }) => {
+                  setEditingTitle(false);
+                  if (byKeyboard) menuButton.current?.focus();
+                }}
               />
-            </section>
+            </div>
+          ) : (
+            <>
+              <h1 className="min-w-0 text-title">
+                <button
+                  type="button"
+                  title="Umbenennen"
+                  onClick={() => setEditingTitle(true)}
+                  className="block min-h-target min-w-target w-full cursor-text truncate rounded-control text-left -outline-offset-2 transition-colors hover:bg-surface-raised tablet:px-2"
+                >
+                  {notebook.title}
+                </button>
+              </h1>
+              <NotebookMenu
+                title={notebook.title}
+                button={menuButton}
+                onRename={() => setEditingTitle(true)}
+                onClear={chat.entries.length > 0 ? clearing.ask : undefined}
+                onDelete={() =>
+                  notebookRemoval.ask({
+                    ...notebook,
+                    sourceCount: files.filter(({ id }) => !isLocal(id)).length,
+                  })
+                }
+              />
+            </>
           )}
-        </div>
+        </AppHeader>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          hidden
+          onChange={({ currentTarget }) => {
+            void add([...(currentTarget.files ?? [])]);
+            // Sonst löst dieselbe Datei beim nächsten Mal nichts aus.
+            currentTarget.value = "";
+          }}
+        />
+        <main className="flex min-h-0 flex-1 flex-col gap-2">
+          {shown !== "document" && (
+            <TabList label="Bereich" className="tablet:hidden tiny:hidden">
+              <Tab value="files" icon={<Files />}>
+                Dateien
+              </Tab>
+              <Tab value="chat" icon={<MessageCircle />}>
+                Chat
+              </Tab>
+            </TabList>
+          )}
+          <div
+            className={`grid min-h-0 flex-1 grid-cols-1 gap-2 tablet:grid-cols-2 ${open ? "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)_minmax(0,1fr)]" : "desktop:grid-cols-[var(--container-rail)_minmax(0,1fr)]"}`}
+          >
+            <TabArea
+              value="files"
+              label="Dateien"
+              className={`min-h-0 flex-col rounded-panel ${visible("files")} ${shown === "document" ? "" : "tablet:flex"} desktop:flex ${dragging && !full ? "outline-2 outline-accent" : ""}`}
+            >
+              <FilesPanel
+                files={files}
+                openId={open?.id}
+                full={full}
+                add={<AddFiles ref={filesAdd} onClick={pickFiles} />}
+                firstAdd={
+                  <Button
+                    ref={filesAdd}
+                    variant="primary"
+                    icon={<Plus />}
+                    aria-label={ADD}
+                    onClick={pickFiles}
+                  >
+                    Datei
+                  </Button>
+                }
+                onOpen={({ id }) => openFile(id)}
+                onRemove={askToRemove}
+              />
+            </TabArea>
+            <TabArea
+              value="chat"
+              label="Chat"
+              className={`${PANEL} ${visible("chat")} tablet:flex`}
+            >
+              <ChatPanel
+                chat={chat}
+                files={files}
+                citation={citation}
+                onCitation={openCitation}
+              />
+            </TabArea>
+            {open && (
+              <section
+                ref={panel}
+                aria-label="Dokument"
+                tabIndex={-1}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") close();
+                }}
+                className={`${PANEL} ${visible("document")} desktop:flex`}
+              >
+                <DocumentPanel
+                  // Jede Datei beginnt ohne die gemerkte Seite der vorigen.
+                  key={open.id}
+                  file={open}
+                  citation={citation}
+                  back={
+                    from === "chat"
+                      ? "Zurück zum Chat"
+                      : "Zurück zu den Dateien"
+                  }
+                  scroller={scroller}
+                  onCitation={step}
+                  onClose={close}
+                  onRemove={() => askToRemove(open)}
+                  onRetry={() => void retry(open.id)}
+                />
+              </section>
+            )}
+          </div>
+        </main>
       </Tabs>
       <ConfirmDialog
         {...removal.dialog}
         // Nach dem Entfernen gibt es den Auslöser nicht mehr.
         finalFocus={() =>
-          files.some(({ id }) => id === removal.id) ? true : addButton.current
+          files.some(({ id }) => id === removal.id) ? true : visibleAdd()
         }
       />
+      <ConfirmDialog {...clearing.dialog} finalFocus={menuButton} />
       <ConfirmDialog {...notebookRemoval.dialog} finalFocus={menuButton} />
-    </main>
+    </div>
   );
 }
 

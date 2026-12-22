@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { NotebookRecords, OwnNotebooks } from "../application/ports";
-import type { Notebook, NotebookSummary } from "../domain/notebook";
+import type {
+  ListedNotebook,
+  NotebookRecords,
+  OwnNotebooks,
+} from "../application/ports";
+import type { Notebook } from "../domain/notebook";
 
 /** Mit der Session des Nutzers. Row Level Security entscheidet, was er sieht. */
 export class SupabaseOwnNotebooks implements OwnNotebooks {
@@ -16,31 +20,44 @@ export class SupabaseOwnNotebooks implements OwnNotebooks {
     return data;
   }
 
-  async list(): Promise<NotebookSummary[]> {
+  async list(): Promise<ListedNotebook[]> {
     const { data } = await this.session
       .from("notebooks")
-      .select("id, title, updated_at, sources(created_at)")
+      .select(
+        "id, title, updated_at, sources(id, status, created_at), messages(content, created_at)",
+      )
+      .order("created_at", { referencedTable: "sources" })
+      .order("id", { referencedTable: "sources" })
+      // Von jedem Notebook nur die letzte Frage.
+      .eq("messages.role", "user")
+      .order("id", { referencedTable: "messages", ascending: false })
+      .limit(1, { referencedTable: "messages" })
       .overrideTypes<
         {
           id: string;
           title: string;
           updated_at: string;
-          sources: { created_at: string }[];
+          sources: { id: string; status: string; created_at: string }[];
+          messages: { content: string; created_at: string }[];
         }[],
         { merge: false }
       >()
       .throwOnError();
-    return data.map(({ id, title, updated_at, sources }) => ({
+    return data.map(({ id, title, updated_at, sources, messages }) => ({
       id,
       title,
-      sourceCount: sources.length,
-      // Eine neue Quelle ändert die Zeile des Notebooks nicht, zählt aber als Änderung.
-      changedAt: new Date(
-        Math.max(
-          Date.parse(updated_at),
-          ...sources.map(({ created_at }) => Date.parse(created_at)),
-        ),
-      ),
+      changedAt: new Date(updated_at),
+      sources: sources.map((source) => ({
+        id: source.id,
+        ready: source.status === "ready",
+        createdAt: new Date(source.created_at),
+      })),
+      lastQuestion: messages[0]
+        ? {
+            text: messages[0].content,
+            askedAt: new Date(messages[0].created_at),
+          }
+        : null,
     }));
   }
 

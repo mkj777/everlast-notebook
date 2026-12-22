@@ -11,6 +11,7 @@ import { indexMissing } from "@/modules/retrieval/application/find-passages";
 import { listSources } from "@/modules/sources/application/list-sources";
 import { readOwnPages } from "@/modules/sources/application/read-pages";
 import { Workspace } from "./workspace";
+import { WorkspaceSkeleton } from "./workspace-skeleton";
 
 export const metadata: Metadata = { title: "Notebook" };
 
@@ -18,7 +19,7 @@ type Props = PageProps<"/notebooks/[id]">;
 
 export default function NotebookPage(props: Props) {
   return (
-    <Suspense>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <Notebook {...props} />
     </Suspense>
   );
@@ -47,7 +48,7 @@ async function Notebook(props: Props) {
       notebook={notebook}
       initialSources={sources}
       initialExchanges={exchanges}
-      profile={<Profile align="start" />}
+      profile={<Profile />}
     />
   );
 }

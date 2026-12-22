@@ -6,6 +6,30 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Die Anmeldung war die einzige Seite aus einer anderen App
+
+- **Problem:** Landingpage und Übersicht liegen offen auf dem schwarzen Grund. Dazwischen lag die Anmeldung mit zwei grauen Kästen und ohne Kopfzeile. Prüfer sehen genau diese drei Seiten zuerst.
+- **Ursache:** Sie ist älter als der gemeinsame Rahmen, und das Design-System nahm sie ausdrücklich davon aus.
+- **Lösung:** Sie bekommt den Rahmen und den Aufbau der Landingpage, an der Stelle des Bildes steht das Zeichen. Es verbindet die drei Seiten: Es wächst aus der Kopfzeile der Landingpage heraus und wandert nach dem Anmelden in die der Übersicht.
+- **Dabei gelernt:** Der Browser bewegt bei so einem Übergang Bilder, nicht die Zeichnung. Beim Verkleinern muss das alte Bild fliegen, beim Vergrößern das neue, sonst ist das Zeichen unterwegs unscharf. Deshalb gibt es zwei Klassen, `mark` und `mark-grow`.
+- **Verworfen:** kleines Zeichen, Überschrift und Formular auf einer Achse in der Mitte. Das war ruhiger, sah aber aus wie viele andere Anmeldeseiten.
+- **Beleg:** Bilder beider Varianten in [PR #71](https://github.com/mkj777/everlast-notebook/pull/71#issuecomment-7963182485), `tests/e2e/login.spec.ts`, `tests/e2e/motion.spec.ts`
+
+### Eine Adresse, zwei Seiten
+
+- **Problem:** `/` zeigt ohne Anmeldung die Landingpage, mit Anmeldung die Notebooks. Im ersten Versuch fragte die Seite selbst, wer da ist. Danach blieb beim Zurückgehen aus einem Notebook kurz die alte Seite stehen, statt dass sofort die Übersicht erschien.
+- **Ursache:** Die Seite wartete auf die Session, bevor sie irgendetwas zeigen konnte. Vorher kam ihr Rahmen sofort und nur die Liste später.
+- **Lösung:** Der Proxy kennt die Session schon und wählt die Seite aus. Die Adresse bleibt `/`, die Startseite ist unverändert, und die Landingpage steckt in keiner Antwort an Angemeldete.
+- **Beleg:** Aufgefallen ist es einem alten Test (`tests/e2e/overview.spec.ts`), neu ist `tests/e2e/landing.spec.ts`
+
+### Jede Ansicht für sich war richtig, zusammen passten sie nicht
+
+- **Problem:** Das Profil saß auf der Startseite oben rechts, im Notebook unten links und fehlte auf dem Handy im Chat. Dort sah man auch weder den Namen des Notebooks noch den Weg zurück. Ein Papierkorb stand für drei verschiedene Dinge.
+- **Ursache:** Jede Ansicht entstand in einem eigenen Issue und hielt sich an das Design-System. Das regelte aber nur Einzelteile. Was in jeder Ansicht am selben Platz steht, stand nirgends.
+- **Lösung:** Ein gemeinsamer Rahmen: links, wo man ist und wie man zurückkommt, rechts Hinzufügen und Profil. Dazu eine Tabelle, welches Icon wofür steht. Vor dem Umbau lag ein Vorschlag mit Bildern jeder Ansicht vor, entschieden wurde Punkt für Punkt.
+- **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
+- **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
+
 ### Die Kennzahlen hätten sich leicht verdoppelt
 
 - **Problem:** Das README soll zeigen, wie viel Arbeit der Agenten hier drinsteckt. Einfach alle Transkripte zusammenzuzählen ergibt zu viel.
@@ -19,6 +43,15 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Ursache:** Abschnitte wurden in Zeichen gemessen, gezählt wurde nur das Gezeichnete, und der Platz fiel erst beim Speichern auf.
 - **Lösung:** Abschnitte und Text zählen in Bytes, pro Seite gilt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist. Danach nachgeprüft: Bei 100 von 100 Fragen wählt die Suche weiter alle nötigen Seiten aus.
 - **Beleg:** `passages.test.ts`, `worker-pdf-reader.test.ts`, `ask-question.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
+### Das Bild der ersten Seite zeichnet der Browser, nicht der Server
+
+- **Problem:** Die Übersicht soll die erste Seite jeder Datei zeigen. Naheliegend wäre, sie beim Verarbeiten auf dem Server zu zeichnen.
+- **Warum nicht:** Der Server liest fremde PDFs bisher nur, Bilder entpackt er nicht. Zum Zeichnen bräuchte er eine weitere Bibliothek mit nativem Code, und Audit 2 nennt genau das einen Angriffsweg: Eine Datei mit 2 KB kann endlos zeichnen lassen, und das träfe alle.
+- **Lösung:** Der Browser hat pdf.js für den Viewer schon dabei. Er zeichnet das Bild, sobald der Server die Datei geprüft hat, und schickt ein JPEG mit höchstens 64 KB. Schlimmstenfalls schadet eine präparierte Datei nur dem Tab dessen, der sie hochgeladen hat. Nach 5 Sekunden bricht er ab, nach drei Versuchen bleibt es beim Icon.
+- **Nebenbei gelöst:** Dateien von früher brauchen kein Skript. Fehlt ein Bild, zeichnet es der nächste Besuch der Übersicht.
+- **Ablage in der Datenbank statt im Storage:** Dort verschwindet es von selbst mit Datei, Notebook und Konto. Im Storage bliebe es beim Löschen eines Kontos liegen, wie heute die PDFs (Audit 2, Fund 7). Der Preis ist Platz: höchstens 1.200 Bilder und 80 MB, pro Konto die Hälfte.
+- **Beleg:** `tests/integration/covers.test.ts`, `tests/e2e/covers.spec.ts`, [#51](https://github.com/mkj777/everlast-notebook/issues/51)
 
 ### ⭐ Erst die fertige Suche, dann gezielt eine eigene
 
@@ -47,6 +80,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Beim Nachrechnen gefunden:** Ein einziges Konto hätte diese Grenze mit rund 40 sehr textreichen PDFs füllen und alle anderen am Hochladen hindern können. „Erneut versuchen“ hätte dann jedes Mal neue Vektoren bezahlt, ohne als Upload zu zählen. Und von einer Datei, die nicht mehr ganz hineinpasste, blieb der Anfang liegen.
 - **Lösung:** Ein Konto bekommt höchstens die Hälfte. Fehlt der Platz, muss die Datei neu hochgeladen werden, und von ihr bleibt nichts liegen.
 - **Beleg:** `tests/integration/passages.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
+### Previews verbrauchten das Limit für die echte App
+
+- **Problem:** Nach dem Merge von PR #67 ging die neue Version nicht live. Vercel lehnte das Deployment ab, für 24 Stunden.
+- **Ursache:** Der Gratis-Tarif erlaubt 100 Deployments am Tag. Jeder Push jedes Agenten baute eine Preview, und mit mehreren Agenten gleichzeitig war das Limit am Abend erreicht. Die Previews selbst brauchte niemand (siehe „Previews zeigen einen Serverfehler, mit Absicht“).
+- **Lösung:** Das Projekt ist in ein vorhandenes Team mit Pro-Tarif umgezogen, samt Domain und Variablen und ohne Ausfall. Damit ging die neue Version zwölf Minuten nach dem Merge live. Dazu baut nur noch `main` bei Vercel. Ob ein Branch baut, prüft die CI, die läuft ohnehin bei jedem Push.
+- **Beleg:** `vercel.json`, [Limits von Vercel](https://vercel.com/docs/limits)
 
 ### Die Handy-Tests waren grün, die App in Safari aber nicht
 
@@ -141,7 +181,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 - **Problem:** Jede Vorschau eines Pull Requests auf Vercel antwortete mit „Internal Server Error“.
 - **Ursache:** Previews bekommen keine Umgebungsvariablen. Sonst hätte jeder Branch Zugang zur echten Datenbank.
-- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten.
+- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten. Seit dem Abend des 22.12. gibt es keine Previews mehr, siehe oben.
 - **Beleg:** Abschnitt „Deployment“ im [README](../README.md#deployment)
 
 ### ⭐ Ein Halbsatz im Prompt kostete die Zitate

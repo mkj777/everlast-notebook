@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { Button, IconButton } from "./button";
-import { Close } from "./icons";
+import { IconText } from "./icon-text";
+import { TriangleAlert, X } from "./icons";
 
 const BACKDROP =
   // iOS 26: Nur `absolute` deckt auch die Fläche hinter den Leisten von Safari ab.
@@ -63,7 +64,7 @@ export function Dialog({
                   label="Schließen"
                   className="absolute top-4 right-4"
                 >
-                  <Close />
+                  <X />
                 </IconButton>
               }
             />
@@ -141,7 +142,7 @@ export function ConfirmDialog({
             </AlertDialog.Description>
             {error && (
               <p role="alert" className="mt-4 text-label text-danger">
-                {error}
+                <IconText icon={TriangleAlert}>{error}</IconText>
               </p>
             )}
             <DialogActions>

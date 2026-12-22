@@ -12,9 +12,9 @@ Benannt nach Aufgabe, nicht nach Farbton. Jede Farbe geht mit jedem Präfix von 
 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
-| `--color-canvas` | `#0c0b0a` | `bg-canvas` | Grund hinter allen Bereichen |
-| `--color-surface` | `#161513` | `bg-surface` | Bereich: Dateien, Chat, Dokument, Dialog, Login |
-| `--color-surface-raised` | `#211f1c` | `bg-surface-raised` | Was in einem Bereich liegt und sich bedienen lässt: Dateikachel, Eingabefeld, Standardbutton. Auch Menü, Popover, Toast |
+| `--color-canvas` | `#0c0b0a` | `bg-canvas` | Grund. Kopfzeile, Dateien und Notebooks liegen direkt darauf |
+| `--color-surface` | `#161513` | `bg-surface` | Bereich: Chat, Dokument, Dialog |
+| `--color-surface-raised` | `#211f1c` | `bg-surface-raised` | Was sich bedienen lässt: Kachel auf dem Grund, Eingabefeld, Standardbutton. Auch Menü, Popover, Toast |
 | `--color-surface-hover` | `#2b2825` | `bg-surface-hover` | `surface-raised` unter der Maus, Blatt des Datei-Icons, gesperrter Button, Umrisse beim Laden |
 | `--color-overlay` | `#0c0b0acc` | `bg-overlay` | Abdunkelung hinter Dialogen, durchscheinend |
 | `--color-paper` | `#f0ece4` | `bg-paper` | Seite des geöffneten Dokuments |
@@ -68,11 +68,14 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Punkte un
 | `citation` | `citation-soft` | 5.76 | 4.5 |
 | `citation` | `surface` | 7.89 | 4.5 |
 | `citation` | `surface-raised` | 7.10 | 4.5 |
+| `danger` | `canvas` | 8.41 | 4.5 |
 | `danger` | `surface` | 7.80 | 4.5 |
 | `danger` | `surface-raised` | 7.03 | 4.5 |
 | `danger` | `surface-hover` | 6.27 | 4.5 |
+| `accent` | `canvas` | 8.5 | 3 |
 | `accent` | `surface` | 7.89 | 3 |
 | `accent` | `surface-raised` | 7.10 | 3 |
+| `line-strong` | `canvas` | 4.37 | 3 |
 | `line-strong` | `surface` | 4.06 | 3 |
 | `line-strong` | `surface-raised` | 3.66 | 3 |
 | `line-strong` | `surface-hover` | 3.26 | 3 |
@@ -108,10 +111,10 @@ Eine Utility setzt Größe, Zeilenhöhe und, wo angegeben, Laufweite und Schnitt
 | `--text-label--line-height` | `1.4` | `text-label` | |
 | `--text-body` | `1.0625rem` | `text-body` | 17 px. Frage, Antwort und Text in Feldern (unter 16 px zoomt iOS beim Tippen) |
 | `--text-body--line-height` | `1.6` | `text-body` | |
-| `--text-title` | `1.1875rem` | `text-title` | 19 px. Titel des Notebooks, eines Dialogs und einer Meldung |
+| `--text-title` | `1.1875rem` | `text-title` | 19 px. Überschrift in der Kopfzeile, Titel eines Notebooks, eines Dialogs und einer Meldung |
 | `--text-title--line-height` | `1.3` | `text-title` | |
 | `--text-title--font-weight` | `600` | `text-title` | |
-| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite: Login, Liste der Notebooks |
+| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite, auf der Landingpage, beim Login und ab `tablet` beim zuletzt benutzten Notebook |
 | `--text-display--line-height` | `1.15` | `text-display` | |
 | `--text-display--letter-spacing` | `-0.02em` | `text-display` | |
 | `--text-display--font-weight` | `600` | `text-display` | |
@@ -132,7 +135,7 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 | `--spacing-8` | `2rem` | `p-8` | 32 px. Rand des Chats ab `tablet`, innen in Dialogen |
 | `--spacing-10` | `2.5rem` | `gap-10` | 40 px. Zwischen zwei Fragen |
 | `--spacing-12` | `3rem` | `p-12` | 48 px. Breite des Icons auf einer Kachel, Rand der Papierseite |
-| `--spacing-16` | `4rem` | `py-16` | 64 px. Rand einer Seite ohne Bereiche |
+| `--spacing-16` | `4rem` | `py-16` | 64 px. Icon in einem Leerzustand |
 | `--spacing-24` | `6rem` | `py-24` | 96 px. Zwischen Abschnitten einer Seite |
 | `--spacing-icon` | `1.25rem` | `size-icon` | 20 px. Symbole |
 | `--spacing-target` | `2.75rem` | `min-h-target` | 44 px. Mindesthöhe und Mindestbreite jedes Bedienelements |
@@ -143,7 +146,7 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 | --- | --- | --- | --- |
 | `--container-rail` | `20rem` | `w-rail` | 320 px. Dateien ab `desktop`. Zwei Kacheln passen nebeneinander |
 | `--container-popover` | `20rem` | `max-w-popover` | 320 px. Popover, Menü, Toast. Passt mit Rand auf 375 px |
-| `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login |
+| `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login auf dem Handy |
 | `--container-reading` | `40rem` | `max-w-reading` | 640 px. Lesespalte im Chat und Seite des Dokuments |
 
 ## Radien

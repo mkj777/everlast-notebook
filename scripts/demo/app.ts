@@ -92,7 +92,7 @@ export async function listNotebooks(page: Page) {
   return Promise.all(
     links.map(async (link) => ({
       id: NOTEBOOK_PATH.exec((await link.getAttribute("href")) ?? "")![1]!,
-      title: await link.locator("span").first().innerText(),
+      title: await link.innerText(),
     })),
   );
 }
@@ -146,8 +146,9 @@ export async function upload(page: Page, pdf: Pdf) {
     .filter({ hasText: pdf.name.replace(/\.pdf$/, "") })
     .filter({ hasNotText: /Wird (hochgeladen|verarbeitet)/ });
   await tile.waitFor({ timeout: IMPORT_MS });
-  const info = await tile.locator("span").last().innerText();
-  if (!/^PDF, \d+ Seiten?$/.test(info))
+  // Zuletzt steht der Umfang oder der Grund, warum es nicht geklappt hat.
+  const info = (await tile.innerText()).trim().split("\n").at(-1)!;
+  if (!/\d+ Seiten?$/.test(info))
     throw new Problem(`Die App meldet zur Datei: ${info}`);
 }
 
@@ -194,7 +195,8 @@ export async function openCitation(
 
 /** Leert den Verlauf des offenen Notebooks. */
 export async function clearChat(page: Page) {
-  await page.getByRole("button", { name: "Verlauf leeren" }).click();
+  await page.getByRole("button", { name: /^Optionen für/ }).click();
+  await page.getByRole("menuitem", { name: "Verlauf leeren" }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("button", { name: "Verlauf leeren" }).click();
   await dialog.waitFor({ state: "hidden" });

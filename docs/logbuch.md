@@ -15,6 +15,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Ablage in der Datenbank statt im Storage:** Dort verschwindet es von selbst mit Datei, Notebook und Konto. Im Storage bliebe es beim Löschen eines Kontos liegen, wie heute die PDFs (Audit 2, Fund 7). Der Preis ist Platz: höchstens 1.200 Bilder und 80 MB, pro Konto die Hälfte.
 - **Beleg:** `tests/integration/covers.test.ts`, `tests/e2e/covers.spec.ts`, [#51](https://github.com/mkj777/everlast-notebook/issues/51)
 
+
 ### Jede Ansicht für sich war richtig, zusammen passten sie nicht
 
 - **Problem:** Das Profil saß auf der Startseite oben rechts, im Notebook unten links und fehlte auf dem Handy im Chat. Dort sah man auch weder den Namen des Notebooks noch den Weg zurück. Ein Papierkorb stand für drei verschiedene Dinge.

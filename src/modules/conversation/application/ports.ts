@@ -1,10 +1,13 @@
 import type { FoundCitation } from "../domain/citations";
+import type { Turn } from "../domain/context";
 import type { Answer, AnswerError, Exchange } from "../domain/exchange";
 
 /** Der Verlauf mit den Rechten des angemeldeten Nutzers. Fremdes gibt es hier nicht. */
 export interface OwnConversation {
   /** Die älteste Frage zuerst. */
   list(notebookId: string): Promise<Exchange[]>;
+  /** Alles auf einmal. Der Zähler für das Fragen-Limit bleibt. */
+  clear(notebookId: string): Promise<void>;
 }
 
 export type StartedQuestion = {
@@ -35,8 +38,6 @@ export interface QuestionRecords {
   finish(question: StartedQuestion, answer: Answer): Promise<void>;
 }
 
-export type Turn = { role: "user" | "assistant"; text: string };
-
 export class AnswerModelError extends Error {
   constructor(
     readonly failure: Exclude<AnswerError, "interrupted">,
@@ -53,7 +54,7 @@ export interface AnswerModel {
     store: string;
     /** Nur in diesen Quellen suchen. */
     sourceIds: string[];
-    /** Der Verlauf, die Frage zuletzt. */
+    /** Der Verlauf aus `contextOf`, die Frage zuletzt. */
     turns: Turn[];
   }): Promise<{ text: string; citations: FoundCitation[] } | null>;
 }

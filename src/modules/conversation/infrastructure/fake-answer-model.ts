@@ -1,8 +1,5 @@
-import {
-  AnswerModelError,
-  type AnswerModel,
-  type Turn,
-} from "../application/ports";
+import { AnswerModelError, type AnswerModel } from "../application/ports";
+import type { Turn } from "../domain/context";
 
 const TEXT =
   "Die Rückgabe dauert höchstens 14 Tage. Danach gilt der volle Preis.";
@@ -12,9 +9,10 @@ const QUOTES = [
 ];
 
 /**
- * Antwortet ohne Schlüssel und Netz, immer dasselbe. Ein Wort in der Frage wählt einen anderen Ausgang:
+ * Antwortet ohne Schlüssel und Netz, meist dasselbe. Ein Wort in der Frage wählt einen anderen Ausgang:
  * „Mindestlohn“ steht nicht in den Quellen, „überlastet“ scheitert beim ersten Mal, „langsam“ braucht drei
- * Sekunden, „erfunden“ zitiert eine Quelle, die es nicht gibt.
+ * Sekunden, „erfunden“ zitiert eine Quelle, die es nicht gibt. „dort“ sucht das Thema im Verlauf:
+ * Ging es vorher um das Zurückgeben, kommt die Stelle zu den Kosten, sonst nichts.
  */
 export class FakeAnswerModel implements AnswerModel {
   private readonly failed = new Set<string>();
@@ -30,6 +28,26 @@ export class FakeAnswerModel implements AnswerModel {
         this.failed.add(key);
         throw new AnswerModelError("overloaded");
       }
+    }
+    if (question.includes("dort")) {
+      const topic = input.turns
+        .slice(0, -1)
+        .some(({ role, text }) => role === "user" && /zurückgeb/i.test(text));
+      if (!topic) return null;
+      const text = "Die Rücksendung kostet 5 Euro.";
+      const quotedText = "Für die Rücksendung berechnen wir 5 Euro.";
+      return {
+        text,
+        citations: [
+          {
+            sourceId: input.sourceIds[0]!,
+            page: 2,
+            quotedText,
+            start: 0,
+            end: text.length - 1,
+          },
+        ],
+      };
     }
     const sourceId = question.includes("erfunden")
       ? crypto.randomUUID()

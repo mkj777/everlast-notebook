@@ -93,4 +93,6 @@ node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.li
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.
 
+Jeder PR bekommt von selbst genau ein Review. Hat es Funde, behebt ein Fixer sie. Seine Änderungen laufen vor dem Push durch `scripts/check.sh`, reine Änderungen an der Doku nur durch den Abgleich der Design-Tokens. Schlägt das fehl, bessert er einmal nach, danach wird nichts gepusht. Ein weiteres Review startet das Label `review-again` am PR. Fällt ein Review aus, steht der Grund als Kommentar im PR.
+
 actionlint und shellcheck für die Workflows kommen aus einem Docker-Image mit fester Version. Sie müssen nicht installiert werden. Ohne Docker schlägt der Check fehl.

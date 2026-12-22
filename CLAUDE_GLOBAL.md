@@ -30,7 +30,7 @@ Nach Anthropics Post [Which Claude model should you build with?](https://claude.
 
 - Bauen: standardmäßig Opus 5.6.
 - Große Umbauten, Migrationen, Architektur, lange Läufe ohne Aufsicht: Opus 5.6, `xhigh` (on max abo, if available use fable 5.2)
-- Review in der CI: Opus 5.6, `medium`.
+- Review in der CI: Opus 5.6, `high`.
 - Fixer nach dem Review: Sonnet 5.6.
 - Ein Agent für ein Issue startet mit Effort `medium`, bei schweren Aufgaben mit `high`.
 - Reicht ein Ergebnis nicht: erst sicherstellen, dass der Agent seine Arbeit prüfen kann (Test, Build, Skript), dann eine Stufe mehr Effort, dann ein Modell höher mit weniger Effort.

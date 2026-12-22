@@ -94,7 +94,7 @@ export function Workspace({
         className="flex h-dvh flex-col gap-2 p-2"
       >
         {shown !== "document" && (
-          <TabList label="Bereich" className="tablet:hidden">
+          <TabList label="Bereich" className="py-2 pr-16 tablet:hidden">
             <Tab value="files">Dateien</Tab>
             <Tab value="chat">Chat</Tab>
           </TabList>
@@ -159,7 +159,7 @@ export function Workspace({
           <TabArea
             value="chat"
             label="Chat"
-            className={`${PANEL} ${visible("chat")} tablet:flex`}
+            className={`${PANEL} ${visible("chat")} tablet:flex tablet:pt-[3.75rem]`}
           >
             <ChatPanel
               notebookId={notebook.id}

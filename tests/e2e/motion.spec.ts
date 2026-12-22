@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { FAREWELL, REPLAY } from "../../src/components/intro-script";
-import { signIn, test } from "./test";
+import { openProfile, signIn, test } from "./test";
 
 test("Auftakt läuft einmal pro Sitzung von selbst zu Ende", async ({
   page,
@@ -124,6 +124,7 @@ test("Mit reduzierter Bewegung bewegt sich nichts", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveAttribute("data-intro");
 
   await signIn(page);
+  await openProfile(page);
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL("/login");
 });

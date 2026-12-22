@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { LoginState } from "@/app/login/actions";
 import { LoginForm } from "@/app/login/login-form";
-import { Farewell } from "@/app/logout-button";
+import { Farewell } from "@/app/profile-button";
 import { Button } from "@/components/button";
 import { REPLAY } from "@/components/intro-script";
 import { Question } from "@/components/chat";

@@ -25,7 +25,7 @@ export function DocumentPanel({
 }) {
   return (
     <>
-      <div className="flex items-center gap-2 py-2 pr-2 pl-4 tablet:pl-6">
+      <div className="flex items-center gap-2 py-2 pr-16 pl-4 tablet:pl-6">
         <FileIcon format="PDF" className="w-6" />
         <h2 className="mr-auto truncate text-label font-medium">
           {displayName(file)}

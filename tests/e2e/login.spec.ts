@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { TEST_USER } from "../../scripts/seed";
-import { signIn, submitLogin, test } from "./test";
+import { openProfile, signIn, submitLogin, test } from "./test";
 
 const WRONG = "E-Mail oder Passwort ist falsch.";
 
@@ -35,8 +35,8 @@ test("Login führt immer zur Startseite und setzt sichere Cookies", async ({
   await page.goto("/login?next=https://example.com");
   await submitLogin(page);
 
-  await expect(page.getByText(TEST_USER.email)).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe("/");
+  await page.waitForURL("/");
+  await expect(await openProfile(page)).toContainText(TEST_USER.email);
 
   const cookies = await page.context().cookies();
   expect(cookies.length).toBeGreaterThan(0);
@@ -91,7 +91,7 @@ test("Logout beendet die Session, auch der Zurück-Button zeigt nichts", async (
   // Voll laden: Nur dann kann der Browser die Seite für „Zurück“ aufheben.
   const home = await page.goto("/");
   expect(home?.headers()["cache-control"]).toContain("no-store");
-  await expect(page.getByText(TEST_USER.email)).toBeVisible();
+  await expect(await openProfile(page)).toContainText(TEST_USER.email);
   const storageState = await page.context().storageState();
 
   await page.getByRole("button", { name: "Abmelden" }).click();

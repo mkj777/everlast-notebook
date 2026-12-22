@@ -22,4 +22,5 @@ Fachbereiche liegen unter `src/modules/<fachbereich>/`. `scripts/check.sh` prüf
 - Änderungen an `supabase/config.jsonc` (zum Beispiel die abgeschaltete Registrierung) gelten erst nach `pnpm exec supabase stop` und `pnpm exec supabase start`. Die lokalen Daten bleiben dabei erhalten.
 - Die Doku zur installierten Next.js-Version liegt unter `node_modules/next/dist/docs/`.
 - Wer eine Story aus `tasks/prd-everlast-notebook.md` umsetzt, hakt im selben PR ihre erfüllten Kriterien ab. Ein Haken heißt: durch einen Test oder eine Prüfung belegt. Hat eine spätere Entscheidung ein Kriterium geändert, wird sein Text angepasst.
+- Probleme und Entscheidungen, die man später erklären will, kommen im selben PR oben in `docs/logbuch.md`: Problem, Ursache, Lösung, Beleg. Kleinigkeiten nicht. Das Logbuch ist die Grundlage für README und Übergabe.
 - TypeScript bleibt auf 6.0, bis `typescript-eslint` Version 7 unterstützt.

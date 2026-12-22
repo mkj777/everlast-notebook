@@ -238,6 +238,80 @@ test("Antwort und Ausschnitt sind nur Text, eine entfernte Datei bleibt lesbar",
   await expect(log(page).getByRole("listitem")).toContainText("Datei entfernt");
 });
 
+const clearDialog = (page: Page) =>
+  page.getByRole("alertdialog", { name: "Verlauf leeren?" });
+
+test("nachfragen, ohne das Thema zu wiederholen, und den Verlauf leeren", async ({
+  page,
+  notebookId,
+}) => {
+  const open = page.getByRole("button", { name: "Verlauf leeren" });
+  await page.goto(`/notebooks/${notebookId}`);
+  await expect(field(page)).toBeEnabled();
+  await expect(open).toHaveCount(0);
+  await ask(page, "Kann ich etwas zurückgeben?");
+  await expect(exchange(page, "zurückgeben")).toContainText("14 Tage");
+  await ask(page, "Und was steht dort zu den Kosten?");
+  await expect(exchange(page, "dort")).toContainText(
+    "Die Rücksendung kostet 5 Euro.",
+  );
+
+  await open.click();
+  await expect(clearDialog(page)).toContainText("Deine Dateien bleiben");
+  await page.keyboard.press("Enter");
+  // Der Fokus lag auf „Abbrechen“.
+  await expect(clearDialog(page)).toHaveCount(0);
+  await expect(log(page).getByRole("article")).toHaveCount(2);
+
+  // Ohne Verbindung bleibt alles, wie es war.
+  const messages = "**/api/notebooks/*/messages";
+  await page.route(messages, (route) => route.abort());
+  await open.click();
+  const confirm = clearDialog(page).getByRole("button", {
+    name: "Verlauf leeren",
+  });
+  await confirm.click();
+  await expect(clearDialog(page).getByRole("alert")).toContainText(
+    "der Verlauf ist noch da",
+  );
+  await page.unroute(messages);
+  await confirm.click();
+  await expect(page.getByText("Was möchtest du wissen?")).toBeVisible();
+  await expect(log(page)).toBeFocused();
+  await expect(open).toHaveCount(0);
+  expect(await stored(notebookId)).toEqual([]);
+
+  // Auch das Modell weiß nichts mehr davon.
+  await ask(page, "Und was steht dort zu den Kosten?");
+  await expect(exchange(page, "dort")).toContainText("Dazu steht nichts");
+});
+
+test("während einer Antwort leeren: Sie kommt nicht wieder, und man kann gleich neu fragen", async ({
+  page,
+  notebookId,
+}) => {
+  await page.goto(`/notebooks/${notebookId}`);
+  const late = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/messages"),
+  );
+  await ask(page, "Geht das auch langsam?");
+  await expect.poll(() => stored(notebookId)).toHaveLength(1);
+  await page.getByRole("button", { name: "Verlauf leeren" }).click();
+  await clearDialog(page)
+    .getByRole("button", { name: "Verlauf leeren" })
+    .click();
+  await expect(log(page).getByRole("article")).toHaveCount(0);
+  await ask(page, "Und jetzt?");
+  await expect(exchange(page, "Und jetzt?")).toContainText("14 Tage");
+  await late;
+  await expect(log(page).getByRole("article")).toHaveCount(1);
+  await page.reload();
+  await expect(log(page).getByRole("article")).toHaveCount(1);
+  await expect(log(page)).not.toContainText("langsam");
+});
+
 test("auf dem Handy: der Verlauf ist gleich da, nichts läuft über", async ({
   page,
   notebookId,
@@ -300,6 +374,9 @@ test.describe("ohne unsere Oberfläche", () => {
       expect(retried.status()).toBe(404);
       const list = await request.get(`/api/notebooks/${id}/messages`);
       expect(await list.text()).not.toContain("Geheime");
+      const cleared = await request.delete(`/api/notebooks/${id}/messages`);
+      expect(cleared.status()).toBe(404);
+      expect(await cleared.json()).toEqual({ error: "not_found" });
     }
     // Auch nicht über das eigene Notebook.
     const retried = await post(request, notebookId, { retryOf: question.id });

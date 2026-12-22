@@ -9,6 +9,8 @@ const CONTROL =
 
 type FieldProps = {
   label: string;
+  /** Nur für Screenreader, wenn die Umgebung schon zeigt, worum es geht. */
+  hideLabel?: boolean;
   /** Was los ist und was hilft. Färbt den Rahmen und steht unter dem Feld. */
   error?: string;
   /** Der Fehler steht woanders, zum Beispiel unter dem Formular. Färbt nur den Rahmen. */
@@ -19,6 +21,7 @@ type FieldProps = {
 
 function Frame({
   label,
+  hideLabel = false,
   error,
   invalid = Boolean(error),
   hint,
@@ -31,7 +34,11 @@ function Frame({
       disabled={disabled}
       className="grid grid-cols-1 content-start gap-2"
     >
-      <Field.Label className="justify-self-start text-label font-medium">
+      <Field.Label
+        className={
+          hideLabel ? "sr-only" : "justify-self-start text-label font-medium"
+        }
+      >
         {label}
       </Field.Label>
       {children}
@@ -53,6 +60,7 @@ function Frame({
 
 export function TextField({
   label,
+  hideLabel,
   error,
   invalid,
   hint,
@@ -62,6 +70,7 @@ export function TextField({
   return (
     <Frame
       label={label}
+      hideLabel={hideLabel}
       error={error}
       invalid={invalid}
       hint={hint}
@@ -75,6 +84,7 @@ export function TextField({
 /** Wächst mit dem Text, `rows` ist die Mindesthöhe. */
 export function TextArea({
   label,
+  hideLabel,
   error,
   invalid,
   hint,
@@ -85,6 +95,7 @@ export function TextArea({
   return (
     <Frame
       label={label}
+      hideLabel={hideLabel}
       error={error}
       invalid={invalid}
       hint={hint}

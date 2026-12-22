@@ -1,6 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Mark } from "./mark";
 import { Tooltip } from "./tooltip";
@@ -75,6 +76,29 @@ export function Button({
   );
 }
 
+/** Führt zu einer anderen Seite und sieht aus wie ein `Button`. */
+export function ButtonLink({
+  variant = "standard",
+  icon,
+  className = "",
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Link>, "children"> & {
+  children: ReactNode;
+  variant?: "standard" | "quiet";
+  icon?: ReactNode;
+}) {
+  return (
+    <Link
+      {...props}
+      className={`${BASE} ${variant === "quiet" ? ICON_VARIANTS.quiet : VARIANTS.standard} flex items-center justify-center gap-2 ${icon ? "pr-4 pl-3" : "px-4"} ${className}`}
+    >
+      {icon}
+      {children}
+    </Link>
+  );
+}
+
 const ICON_VARIANTS = {
   /** Ohne Fläche, bis die Maus darüber ist. */
   quiet:
@@ -97,7 +121,7 @@ type IconButtonProps = Omit<
   inToast?: boolean;
 };
 
-/** Nur für Schließen, Entfernen, Senden und Blättern. Alles andere ist beschriftet. */
+/** Nur für Schließen, Entfernen, Senden, Blättern und das Menü „Optionen“. Alles andere ist beschriftet. */
 export function IconButton({
   label,
   variant = "quiet",

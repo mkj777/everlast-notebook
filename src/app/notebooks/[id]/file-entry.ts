@@ -109,7 +109,7 @@ export const PROBLEMS: Record<
   import_full: {
     short: "Kein Platz mehr",
     title: "Für diese Datei ist gerade kein Platz",
-    help: "Entferne Dateien, die du nicht mehr brauchst, und versuch es dann noch einmal.",
+    help: "Entferne Dateien, die du nicht mehr brauchst, und füge sie dann noch einmal hinzu.",
   },
   import_timeout: {
     short: "Hat zu lange gedauert",

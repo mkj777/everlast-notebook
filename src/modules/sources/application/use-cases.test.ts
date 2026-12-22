@@ -254,7 +254,6 @@ describe("Verarbeiten", () => {
   it.each([
     ["limit", "import_limit"],
     ["unavailable", "import_unavailable"],
-    ["full", "import_full"],
     ["timeout", "import_timeout"],
     ["failed", "import_failed"],
   ] as const)(
@@ -270,6 +269,16 @@ describe("Verarbeiten", () => {
       expect(stateOf(id)).toEqual({ status: "ready" });
     },
   );
+
+  it("ist kein Platz mehr, muss die Datei neu hochgeladen werden", async () => {
+    // Jeder Versuch kostet Geld. Beliebig viele gäbe es sonst, denn nur Uploads werden gezählt.
+    const { id } = w.addSource({}, pdf);
+    w.embedder.error = new RetrievalError("full");
+    await run(id);
+    expect(stateOf(id)).toEqual({ status: "failed", error: "import_full" });
+    w.embedder.error = undefined;
+    await expect(run(id)).resolves.toBe(false);
+  });
 
   it("lässt nach einem Absturz einen neuen Versuch zu, vorher nicht", async () => {
     const minutesAgo = (minutes: number) =>

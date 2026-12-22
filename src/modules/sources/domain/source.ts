@@ -26,7 +26,6 @@ const RETRYABLE: readonly SourceError[] = [
   "interrupted",
   "import_limit",
   "import_unavailable",
-  "import_full",
   "import_timeout",
   "import_failed",
 ];

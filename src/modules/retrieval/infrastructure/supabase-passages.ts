@@ -76,8 +76,15 @@ export class SupabasePassageRecords implements PassageRecords {
         .from("passages")
         .upsert(rows.slice(from, from + BATCH), { ignoreDuplicates: true });
       if (error?.code === FOREIGN_KEY_VIOLATION) return;
-      if (error?.message === "passages_full")
+      if (error?.message === "passages_full") {
+        // Was von dieser Datei schon da ist, nützt niemandem und nähme anderen den Platz.
+        await this.admin
+          .from("passages")
+          .delete()
+          .eq("source_id", sourceId)
+          .throwOnError();
         throw new RetrievalError("full", { cause: error });
+      }
       if (error) throw error;
     }
   }

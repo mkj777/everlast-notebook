@@ -204,6 +204,26 @@ it("bricht das Speichern ab, gilt die Datei nicht als durchsuchbar, und der näc
   expect(await me.passages.indexed([id])).toEqual(new Set([id]));
 });
 
+it("passt eine Datei nicht mehr ganz hinein, bleibt nichts von ihr liegen", async () => {
+  const id = await addSource();
+  let inserts = 0;
+  const nearlyFull = createClient(url, process.env.SUPABASE_SECRET_KEY ?? "", {
+    ...options,
+    global: {
+      fetch: async (input, init) =>
+        init?.method === "POST" && ++inserts === 2
+          ? Response.json({ message: "passages_full" }, { status: 400 })
+          : fetch(input, init),
+    },
+  });
+  const pages = Array.from({ length: 250 }, (_, page) => `Seite ${page}.`);
+  await expect(
+    new SupabasePassageRecords(nearlyFull).save(id, await embed(...pages)),
+  ).rejects.toMatchObject({ failure: "full" });
+  expect(inserts).toBe(2);
+  expect(await count(id)).toBe(0);
+});
+
 it.each([
   ["ein Nutzer bekommt höchstens die Hälfte", [65_001], "voll bei Nutzer 1"],
   [

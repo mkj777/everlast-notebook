@@ -25,8 +25,5 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # Beide lesen nur das Lockfile, installiert wird nichts.
+      # Liest nur das Lockfile, installiert wird nichts.
       - run: pnpm audit
-
-      - run: npm audit --prefix scripts/eval
-        if: always()

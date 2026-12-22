@@ -1,7 +1,10 @@
-import { Button, IconButton } from "@/components/button";
+import { useMemo, useState, type RefObject } from "react";
+import { Button } from "@/components/button";
+import { DocumentHeader } from "@/components/document-header";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
-import { Close } from "@/components/icons";
+import { PdfView } from "@/components/pdf/pdf-view";
+import type { Citation } from "@/modules/conversation/domain/exchange";
 import { canRetry, type SourceError } from "@/modules/sources/domain/source";
 import {
   describe,
@@ -10,31 +13,83 @@ import {
   PROBLEMS,
   type FileEntry,
 } from "./file-entry";
+import { fetchFile } from "./source-api";
 
-/** Die geöffnete Datei. Bis zum Viewer (#9) steht hier, wie es um sie steht. */
+/** Ein geöffnetes Zitat, mit allen aus seiner Antwort. Dazwischen lässt sich blättern. */
+export type OpenCitation = {
+  /** Schlüssel der Frage im Verlauf. */
+  exchange: string;
+  number: number;
+  citations: Citation[];
+};
+
+const NONE: Citation[] = [];
+
+/** Die geöffnete Datei. Ist sie nicht bereit, steht hier, wie es um sie steht. */
 export function DocumentPanel({
   file,
+  citation,
+  back,
+  scroller,
+  onCitation,
   onClose,
   onRemove,
   onRetry,
 }: {
   file: FileEntry;
+  /** Ohne Zitat geöffnet zeigt die Datei ihren Anfang und keine Stellen. */
+  citation: OpenCitation | undefined;
+  back: string;
+  scroller: RefObject<HTMLDivElement | null>;
+  onCitation: (citation: OpenCitation) => void;
   onClose: () => void;
   onRemove: () => void;
   onRetry: () => void;
 }) {
+  const citations = citation?.citations ?? NONE;
+  const passages = useMemo(
+    () =>
+      citations.flatMap((cited, index) =>
+        cited.sourceId === file.id ? { ...cited, number: index + 1 } : [],
+      ),
+    [citations, file.id],
+  );
+  const [seen, setSeen] = useState<number>();
+  // Beim Laden steht schon da, wohin es geht.
+  const page =
+    seen ??
+    passages.find(({ number }) => number === citation?.number)?.page ??
+    1;
+
+  const ready = file.state.status === "ready";
   return (
     <>
-      <div className="flex items-center gap-2 py-2 pr-2 pl-4 tablet:pl-6">
-        <FileIcon format="PDF" className="w-6" />
-        <h2 className="mr-auto truncate text-label font-medium">
-          {displayName(file)}
-        </h2>
-        <IconButton label="Dokument schließen" onClick={onClose}>
-          <Close />
-        </IconButton>
-      </div>
-      <Condition file={file} onRemove={onRemove} onRetry={onRetry} />
+      <DocumentHeader
+        name={displayName(file)}
+        format="PDF"
+        info={ready ? `Seite ${page} von ${file.pageCount}` : undefined}
+        passages={passages.map(({ number }) => number)}
+        current={citation?.number}
+        back={back}
+        onPassage={(number) => {
+          if (citation) onCitation({ ...citation, number });
+        }}
+        onClose={onClose}
+      />
+      {ready ? (
+        <PdfView
+          key={file.id}
+          fileId={file.id}
+          name={displayName(file)}
+          load={fetchFile}
+          passages={passages}
+          current={citation}
+          scroller={scroller}
+          onPage={setSeen}
+        />
+      ) : (
+        <Condition file={file} onRemove={onRemove} onRetry={onRetry} />
+      )}
     </>
   );
 }
@@ -57,9 +112,7 @@ function Condition({
   if (file.state.status !== "failed")
     return (
       <EmptyState heading="h3" icon={icon} title={describe(file)}>
-        {isBusy(file)
-          ? "Das dauert meist weniger als eine Minute."
-          : "Die Datei ist bereit. Ansehen kannst du sie hier bald."}
+        Das dauert meist weniger als eine Minute.
       </EmptyState>
     );
 

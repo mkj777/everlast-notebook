@@ -6,6 +6,7 @@ import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-
 import { abortUpload } from "./abort-upload";
 import { listSources } from "./list-sources";
 import type { OwnSources, SourceRecords, StoredSource } from "./ports";
+import { openFile } from "./open-file";
 import { processSource, startProcessing } from "./process-source";
 import { removeNotebookContents, removeSource } from "./remove-sources";
 import { requestUpload } from "./request-upload";
@@ -55,6 +56,7 @@ function world() {
   };
   const files = {
     createUploadUrl: async (path: string) => `https://storage.test/${path}`,
+    createDownloadUrl: async (path: string) => `https://storage.test/${path}`,
     read: async (path: string) => blobs.get(path) ?? null,
     remove: async (paths: string[]) =>
       paths.forEach((path) => blobs.delete(path)),
@@ -266,6 +268,20 @@ describe("Verarbeiten", () => {
     });
     await run(id);
     expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+  });
+});
+
+describe("Datei öffnen", () => {
+  it("gibt nur für eine eigene, geprüfte Datei eine URL heraus", async () => {
+    const ready = { state: { status: "ready" } } as const;
+    const mine = w.addSource(ready, pdf);
+    await expect(openFile(mine.id, w.deps)).resolves.toBe(
+      `https://storage.test/${mine.path}`,
+    );
+    const foreign = w.addSource({ ...ready, notebookId: FOREIGN }, pdf);
+    const unchecked = w.addSource({}, pdf);
+    for (const id of [foreign.id, unchecked.id, "erfunden"])
+      await expect(openFile(id, w.deps)).resolves.toBeNull();
   });
 });
 

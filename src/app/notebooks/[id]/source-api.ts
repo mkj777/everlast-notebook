@@ -54,6 +54,30 @@ export async function sendFile(url: string, file: File, signal: AbortSignal) {
   if (!response.ok) throw new Error(`Storage antwortet ${response.status}`);
 }
 
+/** Die zuletzt geöffneten Dateien. Wer zwischen Zitaten hin und her springt, lädt sie nicht jedes Mal neu. */
+const opened = new Map<string, Blob>();
+const KEEP_OPENED = 3;
+
+/** Lädt eine Datei zum Ansehen. `null`, wenn es sie nicht mehr gibt. */
+export async function fetchFile(sourceId: string): Promise<Blob | null> {
+  let file = opened.get(sourceId);
+  for (let attempt = 1; !file; attempt++) {
+    const response = await call(`/api/sources/${sourceId}/file`);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Server antwortet ${response.status}`);
+    const download = await fetch((await response.json()).url);
+    if (download.ok) file = await download.blob();
+    // Der Link gilt nur kurz. War der Rechner dazwischen im Ruhezustand, hilft ein neuer.
+    else if (attempt === 2)
+      throw new Error(`Storage antwortet ${download.status}`);
+  }
+  opened.delete(sourceId);
+  opened.set(sourceId, file);
+  for (const oldest of opened.keys())
+    if (opened.size > KEEP_OPENED) opened.delete(oldest);
+  return file;
+}
+
 /** Nach dem Upload und für jeden weiteren Versuch. Kommt auch an, wenn die Seite gerade zugeht. */
 export async function startProcessing(sourceId: string) {
   const response = await call(`/api/sources/${sourceId}/process`, {

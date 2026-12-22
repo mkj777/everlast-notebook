@@ -103,6 +103,17 @@ const keywords = (text: string) =>
     ),
   );
 
+/** Länger ist kaum ein Satz, eher eine Liste oder eine Überschrift, der die Satzzeichen fehlen. */
+const LONG_SENTENCE = 300;
+/** Vor einem Aufzählungszeichen, einem Absatz wie „(2)“ oder einem Eintrag wie „PR.AA-05:“. */
+const NEXT_ENTRY = /\s(?=[•●○◦▪‣Οo] |\(\d{1,2}\) |[\p{L}\p{N}.-]*\p{N}: )/gu;
+
+function* passages(quotedText: string) {
+  for (const { segment } of sentences.segment(quotedText))
+    if (segment.length <= LONG_SENTENCE) yield segment;
+    else yield* segment.split(NEXT_ENTRY);
+}
+
 /**
  * Der zitierte Abschnitt beginnt oft mitten in einem anderen Absatz. Im Beleg soll aber der Satz stehen, der
  * die Antwort stützt: der mit den meisten gemeinsamen Wörtern, sonst der Anfang.
@@ -111,11 +122,11 @@ function excerpt(quotedText: string, claim: string): string {
   const wanted = keywords(claim);
   let best = "";
   let most = -1;
-  for (const { segment } of sentences.segment(quotedText)) {
-    const shared = [...keywords(segment)].filter((word) => wanted.has(word));
+  for (const passage of passages(quotedText)) {
+    const shared = [...keywords(passage)].filter((word) => wanted.has(word));
     if (shared.length <= most) continue;
     most = shared.length;
-    best = segment;
+    best = passage;
   }
   return best.trim();
 }

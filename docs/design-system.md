@@ -87,7 +87,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 
 - **Maße:** Ein Skeleton hat die Abstände, Zeilenhöhen und Radien des echten Inhalts. Der Balken ist so hoch wie die Buchstaben, die Zeile so hoch wie die Zeile. Ändert sich eine Komponente, ändert sich ihr Skeleton mit.
 - **Kurz laden zeigt nichts:** Die Umrisse blenden erst nach 120 ms ein.
-- **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild.
+- **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild. Das gilt auch beim Scrollen: Eine Seite wird erst hell, wenn sie gezeichnet ist.
 - **Kopfzeilen bleiben stehen.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt.
 
 ## Login und Logout
@@ -118,7 +118,7 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 
 | Breite | Aufteilung |
 | --- | --- |
-| ab 375 px | Ein Bereich zur Zeit, oben die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, das Kreuz führt zurück zum Chat |
+| ab 375 px | Ein Bereich zur Zeit, oben die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, das Kreuz führt dorthin zurück, wo man herkam: „Zurück zum Chat“ oder „Zurück zu den Dateien“ |
 | `tablet`, ab 768 px | Zwei gleich breite Bereiche. Der Chat bleibt stehen, daneben liegen Dateien oder Dokument |
 | `desktop`, ab 1200 px | Dateien (`rail`), Chat und Dokument. Ist keines offen, bekommt der Chat den Platz, sein Text bleibt in der Lesespalte (`reading`) |
 
@@ -178,10 +178,15 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 
 - **Marke:** Hängt mit `whitespace-nowrap` am Wort davor und rutscht nie allein in die nächste Zeile. Ihre Klickfläche wächst über `::after` auf 44 × 44 px. Stehen zwei Marken direkt nebeneinander, überlappen sich die Flächen am Rand.
 - **Sprung:** Ist die Stelle nicht zu sehen, scrollt das Dokument sie ins obere Drittel. Dann zieht sich das Grün mit `animate-mark` einmal darüber.
-- **Blättern:** Die Kopfzeile des Dokuments zählt die Stellen („Stelle 1 von 3“) und führt zur vorigen und nächsten.
+  Liegt sie weit weg, springt die Ansicht dorthin, statt an vielen Seiten vorbeizufahren.
+- **Markiert ist der Satz, der die Aussage stützt**, nicht der ganze Abschnitt aus der Suche. Geht er auf der nächsten Seite weiter, bleiben Fuß- und Kopfzeile dazwischen frei.
+- **Nicht zu finden:** Die Seite erscheint trotzdem. Darüber steht der Auszug mit seiner Ziffer und dem Hinweis, dass er sich nicht markieren ließ. Geraten wird nie.
+- **Blättern:** Die Kopfzeile des Dokuments zählt die Stellen der Antwort in dieser Datei („Stelle 1 von 3“) und führt zur vorigen und nächsten. Bei einer einzigen steht dort nichts.
+- **Ohne Zitat geöffnet** zeigt eine Datei ihren Anfang und keine Stellen. Ziffern gehören immer zu einer Antwort.
+- **Fokus:** Öffnen setzt ihn ins Dokument, die Pfeiltasten scrollen sofort. Schließen, auch mit Escape, führt zurück zu Marke, Beleg oder Kachel.
 - **Datei entfernt:** Marke und Beleg bleiben lesbar, lassen sich aber nicht mehr öffnen. Der Beleg sagt, warum.
-- **Nicht zu öffnen** heißt: kein Button, keine Reaktion auf die Maus. So sehen bis zum Viewer ([#9](https://github.com/mkj777/everlast-notebook/issues/9)) alle Belege aus.
-- Über einem echten PDF liegt die Farbe mit `mix-blend-multiply`, damit die Schrift darunter schwarz bleibt.
+- **Nicht zu öffnen** heißt: kein Button, keine Reaktion auf die Maus.
+- Bei einem echten PDF liegt die Farbe unter dem Bild der Seite, und das Bild liegt mit `mix-blend-multiply` darüber. So bleibt die Schrift schwarz.
 
 ## Typografie
 
@@ -249,4 +254,4 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |
 | Dateikachel mit Status | eigenes Markup | siehe [Dateien](#dateien) |
 
-Aus dem Chat (#7) kommen `chat.tsx` (Frage, keine Treffer, Fehler, Eingabefeld) und `cited-answer.tsx` (Antwort mit Marken und Belegen) dazu. Die Hervorhebung im Dokument gehört zu #9.
+Aus dem Chat (#7) kommen `chat.tsx` (Frage, keine Treffer, Fehler, Eingabefeld) und `cited-answer.tsx` (Antwort mit Marken und Belegen) dazu. Aus dem Viewer (#9) kommen `document-header.tsx` (Name, Seite, Blättern, Schließen) und `pdf/` (Seiten, Stellen, pdf.js).

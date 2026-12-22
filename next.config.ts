@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // Was pdf.js im Browser nachlädt, siehe src/components/pdf/pdfjs.ts.
+      "*.{bcmap,pfb,ttf,wasm}": {
+        condition: { query: "?url" },
+        type: "asset",
+      },
     },
   },
 };

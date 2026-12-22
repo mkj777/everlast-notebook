@@ -30,7 +30,7 @@ Sie bestätigt, dass die fertige Lösung für unsere PDFs reicht.
 - **Port statt fester Bindung.** Die Suche ist ein Port im Fachbereich `retrieval`. Der Adapter für File Search ist austauschbar gegen eine eigene Pipeline (Option 1), und Tests laufen mit einer Fake-Implementierung.
 - **Keine eigene Tabelle für Abschnitte.** Die Datenbank speichert pro Notebook den Namen des Stores und pro Quelle den Namen des Dokuments darin. Der Dokumentname dient nur zum Löschen, denn Zitate enthalten ihn nicht.
 - **Zitate bleiben geprüft.** Der Server übernimmt nur Zitate, deren `custom_metadata.source_id` zu einer bereiten Quelle dieses Notebooks gehört. Die ID setzt der Server beim Import. Sie werden mit Quelle, Seite und Textausschnitt gespeichert, damit sie nach dem Neuladen funktionieren.
-- **Hervorhebung im Viewer.** Seite und Text des Zitats kommen von File Search. Der Viewer sucht diesen Text im Textlayer von pdf.js auf der genannten Seite und auf der Folgeseite.
+- **Hervorhebung im Viewer.** Seite und Text des Zitats kommen von File Search. Der Viewer sucht diesen Text im Textlayer von pdf.js auf der genannten Seite und auf der Folgeseite (`locate-citation.ts`). Verglichen werden nur Buchstaben und Ziffern, markiert wird der belegende Satz. Findet er weniger als 60 % davon, markiert er nichts. Alle gespeicherten Zitate aus der Messung lassen sich so markieren, ein Test prüft das.
 - **Eigene Prüfung bleibt.** Die Datei wird vor dem Import auf Typ, Größe, Seitenzahl und lesbaren Text geprüft, so wie im PRD beschrieben.
 - **Daten bei Google.** Die PDFs liegen im Store bei Google, bis wir sie löschen. Das steht im README, zusammen mit der Frage nach der Nutzung zum Training (002).
 

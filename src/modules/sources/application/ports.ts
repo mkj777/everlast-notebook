@@ -56,6 +56,8 @@ export interface SourceRecords {
 /** Die hochgeladenen Dateien. */
 export interface SourceFiles {
   createUploadUrl(path: string): Promise<string>;
+  /** Gilt nur kurz. Wer sie hat, kann die Datei bis dahin ohne Anmeldung lesen. */
+  createDownloadUrl(path: string): Promise<string>;
   read(path: string): Promise<Blob | null>;
   /** Was schon fehlt, stört nicht. */
   remove(paths: string[]): Promise<void>;

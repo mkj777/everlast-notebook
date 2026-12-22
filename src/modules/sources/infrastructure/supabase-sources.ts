@@ -180,6 +180,9 @@ async function changed(update: PromiseLike<{ data: unknown[] }>) {
   return (await update).data.length > 0;
 }
 
+/** Der Browser lädt sofort. Geprüft wird die Zeit nur am Anfang, ein langsamer Download läuft zu Ende. */
+const DOWNLOAD_URL_SECONDS = 120;
+
 /** Der Bucket `sources`. Nur der Server stellt Upload-URLs aus und löscht. */
 export class SupabaseSourceFiles implements SourceFiles {
   private readonly bucket;
@@ -190,6 +193,15 @@ export class SupabaseSourceFiles implements SourceFiles {
 
   async createUploadUrl(path: string): Promise<string> {
     const { data, error } = await this.bucket.createSignedUploadUrl(path);
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
+  async createDownloadUrl(path: string): Promise<string> {
+    const { data, error } = await this.bucket.createSignedUrl(
+      path,
+      DOWNLOAD_URL_SECONDS,
+    );
     if (error) throw error;
     return data.signedUrl;
   }

@@ -17,6 +17,7 @@ import type {
   Exchange,
 } from "@/modules/conversation/domain/exchange";
 import { MAX_QUESTION_LENGTH } from "@/modules/conversation/domain/question";
+import type { OpenCitation } from "./document-panel";
 import { displayName, isBusy, type FileEntry } from "./file-entry";
 import {
   isPending,
@@ -29,10 +30,15 @@ export function ChatPanel({
   notebookId,
   initialExchanges,
   files,
+  citation,
+  onCitation,
 }: {
   notebookId: string;
   initialExchanges: Exchange[];
   files: FileEntry[];
+  /** Das offene Zitat. */
+  citation: OpenCitation | undefined;
+  onCitation: (citation: OpenCitation) => void;
 }) {
   const { entries, busy, ask, retry } = useChat(notebookId, initialExchanges);
   const ready = files.filter(({ state }) => state.status === "ready");
@@ -80,6 +86,12 @@ export function ChatPanel({
                     files={ready}
                     busy={busy}
                     onRetry={() => retry(entry)}
+                    current={
+                      citation?.exchange === entry.key
+                        ? citation.number
+                        : undefined
+                    }
+                    onCitation={onCitation}
                   />
                 </Waiting>
               </article>
@@ -105,15 +117,19 @@ export function ChatPanel({
 }
 
 function Outcome({
-  entry: { answer, refusal },
+  entry: { key, answer, refusal },
   files,
   busy,
   onRetry,
+  current,
+  onCitation,
 }: {
   entry: ChatEntry;
   files: FileEntry[];
   busy: boolean;
   onRetry: () => void;
+  current: number | undefined;
+  onCitation: (citation: OpenCitation) => void;
 }) {
   const problem = refusal ?? (answer?.kind === "error" && answer.error);
   if (problem)
@@ -126,27 +142,45 @@ function Outcome({
       </AnswerProblem>
     );
   if (answer?.kind === "no_match") return <NoMatch />;
-  if (answer?.kind === "answer") return <Cited answer={answer} files={files} />;
+  if (answer?.kind === "answer")
+    return (
+      <Cited
+        answer={answer}
+        files={files}
+        current={current}
+        onOpen={(number) =>
+          onCitation({ exchange: key, number, citations: answer.citations })
+        }
+      />
+    );
   return null;
 }
 
-/** Bis zum Viewer (#9) lassen sich die Stellen nicht öffnen, deshalb ohne `onOpen`. */
 function Cited({
   answer: { text, citations },
   files,
+  current,
+  onOpen,
 }: {
   answer: Extract<Answer, { kind: "answer" }>;
   files: FileEntry[];
+  current: number | undefined;
+  onOpen: (number: number) => void;
 }) {
   const passages = citations.map(({ sourceId, page, excerpt }, index) => {
     const file = files.find(({ id }) => id === sourceId);
-    const source = file && { name: displayName(file), page };
-    return [index + 1, { quote: excerpt, source }] as const;
+    const number = index + 1;
+    const passage = file && {
+      source: { name: displayName(file), page },
+      onOpen: () => onOpen(number),
+    };
+    return [number, { quote: excerpt, ...passage }] as const;
   });
   return (
     <CitedAnswer
       parts={splitAtCitations(text, citations)}
       passages={Object.fromEntries(passages)}
+      current={current}
     />
   );
 }

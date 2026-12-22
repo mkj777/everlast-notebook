@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Button, IconButton } from "@/components/button";
+import { Button } from "@/components/button";
+import { DocumentHeader } from "@/components/document-header";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
-import { ChevronDown, ChevronUp, Close } from "@/components/icons";
 import { DocumentSkeleton } from "@/components/skeleton";
 import { CITATIONS, type SourceFile, type Workspace } from "./workspace";
 
@@ -21,14 +21,17 @@ export function Document({
 }) {
   return (
     <>
-      <div className="flex items-center gap-2 py-2 pr-2 pl-4 tablet:pl-6">
-        <FileIcon format={file.format} className="w-6" />
-        <h2 className="mr-auto truncate text-label font-medium">{file.name}</h2>
-        <Steps file={file} workspace={workspace} />
-        <IconButton label="Dokument schließen" onClick={onClose}>
-          <Close />
-        </IconButton>
-      </div>
+      <DocumentHeader
+        name={file.name}
+        format={file.format}
+        passages={Object.keys(CITATIONS)
+          .map(Number)
+          .filter((number) => CITATIONS[number]?.file === file.id)}
+        current={workspace.citation}
+        back="Zurück zum Chat"
+        onPassage={workspace.openCitation}
+        onClose={onClose}
+      />
       {loading ? (
         <div className="flex-1 overflow-hidden px-4 pb-4 tablet:px-6 tablet:pb-6">
           <DocumentSkeleton />
@@ -39,47 +42,6 @@ export function Document({
         <Page file={file} citation={workspace.citation} />
       )}
     </>
-  );
-}
-
-/** Zur vorigen und nächsten zitierten Stelle dieser Datei. */
-function Steps({
-  file,
-  workspace: { citation, openCitation },
-}: {
-  file: SourceFile;
-  workspace: Workspace;
-}) {
-  const numbers = Object.keys(CITATIONS)
-    .map(Number)
-    .filter((number) => CITATIONS[number]?.file === file.id);
-  if (numbers.length === 0) return null;
-
-  const index = numbers.indexOf(citation);
-  const go = (next: number) =>
-    openCitation(numbers.at(next % numbers.length) ?? 0);
-  return (
-    <div className="flex items-center">
-      <span className="mr-1 text-caption whitespace-nowrap text-ink-muted tabular-nums">
-        {index < 0 ? (
-          `${numbers.length} ${numbers.length === 1 ? "Stelle" : "Stellen"}`
-        ) : (
-          <>
-            <span className="sr-only tablet:not-sr-only">Stelle </span>
-            {index + 1} von {numbers.length}
-          </>
-        )}
-      </span>
-      <IconButton
-        label="Vorige Stelle"
-        onClick={() => go(index < 0 ? -1 : index - 1)}
-      >
-        <ChevronUp />
-      </IconButton>
-      <IconButton label="Nächste Stelle" onClick={() => go(index + 1)}>
-        <ChevronDown />
-      </IconButton>
-    </div>
   );
 }
 

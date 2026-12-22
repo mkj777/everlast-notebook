@@ -106,6 +106,20 @@ function encryption(id: Buffer) {
 
 const good = pdf(document(text(LINE)));
 
+/** Zwei Seiten: die erste harmlos, auf der zweiten steht `second`. */
+function secondPage(second: Buffer) {
+  const page = (content: number) =>
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${content} 0 R/Resources<</Font<</F ${FONT}>>>>>>`;
+  return pdf([
+    "<</Type/Catalog/Pages 2 0 R>>",
+    "<</Type/Pages/Count 2/Kids[3 0 R 4 0 R]>>",
+    page(5),
+    page(6),
+    text(LINE),
+    second,
+  ]);
+}
+
 /** 1 GB Leerzeichen, zweimal gepackt. */
 const bomb = deflateSync(
   deflateSync(Buffer.alloc(2 ** 30, " "), { level: 9 }),
@@ -146,6 +160,21 @@ const files: Record<string, Buffer> = {
   "301-seiten.pdf": pdf(document(text(LINE), { pages: 301 })),
   "speicherbombe.pdf": pdf(
     document(stream("/Filter[/FlateDecode/FlateDecode]", bomb)),
+  ),
+  "spaete-bombe.pdf": secondPage(
+    stream("/Filter[/FlateDecode/FlateDecode]", bomb),
+  ),
+  // 2.000 Zeilen übereinander, zusammen rund 150.000 Zeichen.
+  "textflut.pdf": secondPage(
+    stream(
+      "/Filter/FlateDecode",
+      deflateSync(
+        `BT /F 12 Tf ${`1 0 0 1 72 760 Tm (${LINE}) Tj `.repeat(2_000)}ET`,
+        {
+          level: 9,
+        },
+      ),
+    ),
   ),
 };
 

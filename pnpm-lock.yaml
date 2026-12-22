@@ -184,6 +184,9 @@ settings:
 overrides:
   '@vercel/cli-config>zod': ^4.6.7
 
+patchedDependencies:
+  pdfjs-dist@6.5.438: 431efc4a6368708608d4800d4640b79826e6ae441f48946b94a52a7930bada2a
+
 importers:
 
   .:
@@ -211,7 +214,7 @@ importers:
         version: 16.5.3(@babel/core@7.29.21(supports-color@7.2.0))(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pdfjs-dist:
         specifier: 6.5.438
-        version: 6.5.438
+        version: 6.5.438(patch_hash=431efc4a6368708608d4800d4640b79826e6ae441f48946b94a52a7930bada2a)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -5628,7 +5631,7 @@ snapshots:
 
   path-parse@1.0.7: {}
 
-  pdfjs-dist@6.5.438:
+  pdfjs-dist@6.5.438(patch_hash=431efc4a6368708608d4800d4640b79826e6ae441f48946b94a52a7930bada2a):
     optionalDependencies:
       '@napi-rs/canvas': 1.2.1
 

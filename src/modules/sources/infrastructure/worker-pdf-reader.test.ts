@@ -74,6 +74,30 @@ trailer\n<</Root 1 0 R>>\n%%EOF`,
   });
 });
 
+it(
+  "viel Vektorgrafik mit wenig Text ist nicht zu viel",
+  { timeout: 20_000 },
+  async () => {
+    const content = deflateSync(
+      `BT /F 12 Tf 20 800 Td (${"Ein Plan mit sehr vielen Linien und wenig Text. ".repeat(2)}) Tj ET
+${"0 0 m 500 700 l S\n".repeat(1_000_000)}`,
+    ).toString("latin1");
+    const pdf = new Blob([
+      Buffer.from(
+        `%PDF-1.7
+1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj
+2 0 obj\n<</Type/Pages/Count 1/Kids[3 0 R]>>\nendobj
+3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>\nendobj
+4 0 obj\n<</Filter/FlateDecode/Length ${content.length}>>\nstream\n${content}\nendstream\nendobj
+5 0 obj\n<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>\nendobj
+trailer\n<</Root 1 0 R>>\n%%EOF`,
+        "latin1",
+      ),
+    ]);
+    await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount: 1 });
+  },
+);
+
 it("ein PDF über 20 MB wird gar nicht erst geöffnet", async () => {
   const good = await upload("gut.pdf");
   const tooLarge = new Blob([good, " ".repeat(PDF_LIMITS.maxBytes)]);

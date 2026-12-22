@@ -20,7 +20,9 @@ const { data, maxPages, maxCharacters } = workerData as {
 const MIN_LETTERS = 50;
 
 // Sonst lädt pdf.js seinen Worker zur Laufzeit nach und findet ihn im gebauten Server nicht.
-Object.assign(globalThis, { pdfjsWorker });
+// Der Schalter aus `patches/` lässt pdf.js nur die Text-Operatoren sammeln. Mit allen Pfaden reißen Karten
+// und Pläne die Grenzen für Zeit und Speicher.
+Object.assign(globalThis, { pdfjsWorker, pdfjsTextOperatorsOnly: true });
 
 /**
  * Zählt alle Zeichen, die die Seite zeichnet, auch neben dem sichtbaren Bereich. `getTextContent` lässt die

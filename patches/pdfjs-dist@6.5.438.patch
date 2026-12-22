@@ -1,0 +1,13 @@
+diff --git a/legacy/build/pdf.worker.mjs b/legacy/build/pdf.worker.mjs
+index 7b0cb751f79191b4eb706ede7c3bd3dd891e428a..4849ba9d4decf32f74fcbbd32a9e756d472f1248 100644
+--- a/legacy/build/pdf.worker.mjs
++++ b/legacy/build/pdf.worker.mjs
+@@ -11407,6 +11407,8 @@ class NullOptimizer {
+   }
+   _optimize() {}
+   push(fn, args) {
++    // everlast-notebook: src/modules/sources/infrastructure/pdf-worker.ts zählt nur Text.
++    if (globalThis.pdfjsTextOperatorsOnly && fn !== OPS.showText) return;
+     this.queue.fnArray.push(fn);
+     this.queue.argsArray.push(args);
+     this._optimize();

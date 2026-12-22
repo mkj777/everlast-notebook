@@ -472,6 +472,35 @@ describe("Bucket sources", () => {
     expect((await upload(pdf("Inhalt"))).error).toBeNull();
   });
 
+  it("nimmt sie auch nicht als fortsetzbaren Upload an", async () => {
+    const { storage_path } = await createSource(a, ofA.notebooks.id);
+    const { data } = await admin.storage
+      .from("sources")
+      .createSignedUploadUrl(storage_path);
+    const metadata = Object.entries({
+      bucketName: "sources",
+      objectName: storage_path,
+      contentType: "application/pdf",
+    }).map(([key, value]) => `${key} ${btoa(value)}`);
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/upload/resumable/sign`,
+      {
+        method: "POST",
+        headers: {
+          "tus-resumable": "1.0.0",
+          "upload-length": "1000",
+          "upload-metadata": metadata.join(","),
+          "x-signature": data!.token,
+          "content-type": "application/offset+octet-stream",
+        },
+        body: "x".repeat(1000),
+      },
+    );
+    expect(response.status).toBe(403);
+    expect(await response.text()).toContain("nicht erwartet");
+    expect(await downloadAsAdmin(storage_path)).toBeUndefined();
+  });
+
   it("nimmt nur PDFs an", async () => {
     const { storage_path } = await createSource(a, ofA.notebooks.id);
     const upload = await signUpload(storage_path);

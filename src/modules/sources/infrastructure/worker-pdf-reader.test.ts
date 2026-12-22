@@ -1,4 +1,5 @@
 import { openAsBlob } from "node:fs";
+import type { Worker } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { checkPdf } from "../application/check-pdf";
 import { PDF_LIMITS } from "../domain/limits";
@@ -41,4 +42,25 @@ it("bricht nach Ablauf der Zeit ab", async () => {
   await expect(
     hurried.read(await upload("gut.pdf"), PDF_LIMITS),
   ).resolves.toEqual({ error: "too_complex" });
+});
+
+it("liest höchstens zwei Dateien zugleich, auch nach einem Abbruch", async () => {
+  const pdf = await upload("gut.pdf");
+  const hurried = new WorkerPdfReader({ timeMs: 1, memoryMb: 512 });
+  let active = 0;
+  let most = 0;
+  const count = (worker: Worker) => {
+    most = Math.max(most, ++active);
+    worker.once("exit", () => active--);
+  };
+  process.on("worker", count);
+  const results = await Promise.all([
+    hurried.read(pdf, PDF_LIMITS),
+    ...Array.from({ length: 5 }, () => reader.read(pdf, PDF_LIMITS)),
+  ]);
+  process.off("worker", count);
+  expect(results.slice(1)).toEqual(
+    Array(5).fill({ pageCount: 1, hasText: true }),
+  );
+  expect(most).toBe(2);
 });

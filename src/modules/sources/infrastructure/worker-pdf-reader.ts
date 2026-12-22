@@ -6,6 +6,24 @@ type Result = Awaited<ReturnType<PdfReader["read"]>>;
 /** Die Testdateien mit 30 bis 46 Seiten brauchen unter 1 s und 40 MB. */
 const DEFAULT_LIMITS = { timeMs: 20_000, memoryMb: 512 };
 
+/** So viele PDFs liest ein Server zugleich, weitere warten. Sonst ginge bei vielen der Speicher aus. */
+const PARALLEL = 2;
+let running = 0;
+const waiting: (() => void)[] = [];
+
+async function whenFree<T>(task: () => Promise<T>): Promise<T> {
+  if (running < PARALLEL) running++;
+  else await new Promise<void>((resolve) => waiting.push(resolve));
+  try {
+    return await task();
+  } finally {
+    // Wer wartet, übernimmt den Platz.
+    const next = waiting.shift();
+    if (next) next();
+    else running--;
+  }
+}
+
 /**
  * Liest ein PDF mit pdf.js in einem eigenen Thread. Eine Datei mit 1 MB kann sich beim Entpacken auf
  * mehrere GB aufblähen oder den Parser minutenlang beschäftigen. Im Thread der App ließe sich das nicht
@@ -14,7 +32,14 @@ const DEFAULT_LIMITS = { timeMs: 20_000, memoryMb: 512 };
 export class WorkerPdfReader implements PdfReader {
   constructor(private readonly limits = DEFAULT_LIMITS) {}
 
-  async read(pdf: Blob, { maxPages }: { maxPages: number }): Promise<Result> {
+  read(pdf: Blob, limits: { maxPages: number }): Promise<Result> {
+    return whenFree(() => this.readInWorker(pdf, limits));
+  }
+
+  private async readInWorker(
+    pdf: Blob,
+    { maxPages }: { maxPages: number },
+  ): Promise<Result> {
     const { timeMs, memoryMb } = this.limits;
     const data = new Uint8Array(await pdf.arrayBuffer());
     const worker = new Worker(new URL("./pdf-worker.ts", import.meta.url), {

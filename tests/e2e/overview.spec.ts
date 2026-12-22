@@ -286,38 +286,37 @@ test("nur für eigene Dateien: Eine fremde sieht aus wie eine, die es nicht gibt
   await admin.auth.admin.deleteUser(strangerId);
 });
 
-test("am Handy: Text aus der Datei bleibt Text und läuft nicht über", async ({
-  page,
-  user,
-  notebookId,
-}) => {
-  await page.setViewportSize({ width: 375, height: 700 });
-  const ids = [
-    await addReadySource(user.id, notebookId, `${"lang".repeat(40)}.pdf`),
-    await addReadySource(user.id, notebookId),
-  ];
-  const content = `<img src=x onerror=alert(1)> **fett** ${"x".repeat(150)}`;
-  await admin
-    .from("summaries")
-    .insert(
-      ids.map((source_id) => ({
-        source_id,
-        status: "ready",
-        content,
-        topic: content,
-      })),
-    )
-    .throwOnError();
-  await page.goto(`/notebooks/${notebookId}`);
-  await page.getByRole("tab", { name: "Chat" }).click();
-  await expect(overview(page).getByRole("listitem")).toHaveCount(2);
-  await expect(overview(page)).toContainText("<img src=x onerror=alert(1)>");
-  await expect(overview(page).locator("img, strong")).toHaveCount(0);
-  const { scroll, client } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }));
-  expect(scroll).toBe(client);
-  const box = (await overview(page).boundingBox())!;
-  expect(box.x + box.width).toBeLessThanOrEqual(375);
-});
+test(
+  "am Handy: Text aus der Datei bleibt Text und läuft nicht über",
+  { tag: "@handy" },
+  async ({ page, user, notebookId }) => {
+    const ids = [
+      await addReadySource(user.id, notebookId, `${"lang".repeat(40)}.pdf`),
+      await addReadySource(user.id, notebookId),
+    ];
+    const content = `<img src=x onerror=alert(1)> **fett** ${"x".repeat(150)}`;
+    await admin
+      .from("summaries")
+      .insert(
+        ids.map((source_id) => ({
+          source_id,
+          status: "ready",
+          content,
+          topic: content,
+        })),
+      )
+      .throwOnError();
+    await page.goto(`/notebooks/${notebookId}`);
+    await page.getByRole("tab", { name: "Chat" }).click();
+    await expect(overview(page).getByRole("listitem")).toHaveCount(2);
+    await expect(overview(page)).toContainText("<img src=x onerror=alert(1)>");
+    await expect(overview(page).locator("img, strong")).toHaveCount(0);
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll).toBe(client);
+    const box = (await overview(page).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  },
+);

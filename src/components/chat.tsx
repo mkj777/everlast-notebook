@@ -80,13 +80,17 @@ export function Composer({
         if (!canSend) return;
         onAsk(question);
         setDraft("");
+        const field = event.currentTarget.querySelector("textarea");
+        // Am Handy geht die Tastatur zu, sonst verdeckt sie die Antwort.
+        if (matchMedia("(pointer: coarse)").matches) field?.blur();
         // Der Knopf ist jetzt gesperrt und verlöre den Fokus.
-        event.currentTarget.querySelector("textarea")?.focus();
+        else field?.focus();
       }}
     >
       <div className="mx-auto max-w-reading">
         <ChatField
           aria-label="Frage"
+          enterKeyHint="send"
           placeholder={locked ?? "Frag etwas zu deinen Dateien"}
           disabled={Boolean(locked)}
           value={draft}

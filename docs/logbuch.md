@@ -6,6 +6,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Die Handy-Tests waren grün, die App in Safari aber nicht
+
+- **Problem:** Beim Drehen des Handys rutschte die zitierte Stelle in Safari aus dem Bild. In Chrome blieb sie stehen, und nur dort laufen die Tests der CI.
+- **Ursache:** Der Viewer merkt sich, wo man liest, und stellt es nach dem Drehen wieder her. Safari meldet vorher noch ein Scrollen, und das überschrieb die gemerkte Stelle.
+- **Lösung:** Ein Scrollen zählt erst wieder, wenn die neue Breite verarbeitet ist. Gefunden hat es ein zweiter Durchlauf derselben Tests in WebKit, der Engine von Safari.
+- **Was bleibt:** WebKit läuft nicht in der CI. Es verwirft die sicheren Cookies des Logins ohne HTTPS, deshalb ging es nur gegen den Dev-Server. Die Tastatur von iOS lässt sich gar nicht emulieren, ein Test spielt nur ihre Meldungen nach.
+- **Beleg:** [PR #64](https://github.com/mkj777/everlast-notebook/pull/64)
+
 ### Der Fixer pushte, was er nie geprüft hatte
 
 - **Problem:** Nach einem Review behebt ein Fixer die Funde. In mehreren PRs meldete er, dass `pnpm` fehlt, und pushte seine Änderungen ungeprüft. Danach läuft kein Review mehr.

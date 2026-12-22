@@ -209,12 +209,12 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Nutzer möchte ich die App auf dem Handy benutzen können.
 
 **Akzeptanzkriterien:**
-- [ ] Bei 375 px Breite gibt es kein horizontales Scrollen
-- [ ] Im Notebook schaltet man über Tabs zwischen Quellen, Chat und Viewer um
-- [ ] Bedienelemente sind mindestens 44 × 44 px groß. Das Eingabefeld bleibt bei geöffneter Tastatur sichtbar
-- [ ] Ein Upload über die Dateiauswahl des Handys funktioniert
-- [ ] Playwright-Tests laufen zusätzlich mit einem Mobil-Viewport
-- [ ] Im Browser geprüft (Chrome DevTools mit Mobil-Emulation oder Playwright)
+- [x] Bei 375 px Breite gibt es kein horizontales Scrollen
+- [x] Im Notebook schaltet man über Tabs zwischen Dateien und Chat um. Der Viewer füllt den Bildschirm, das Kreuz oder „Zurück“ führt dorthin zurück, wo man herkam
+- [x] Bedienelemente sind mindestens 44 × 44 px groß. Das Eingabefeld bleibt bei geöffneter Tastatur sichtbar
+- [x] Ein Upload über die Dateiauswahl des Handys funktioniert
+- [x] Playwright-Tests laufen zusätzlich mit einem Mobil-Viewport
+- [x] Im Browser geprüft (Chrome DevTools mit Mobil-Emulation oder Playwright)
 
 ### US-016: Deployment und Testzugang
 **Beschreibung:** Als Prüfer möchte ich die laufende App mit einem Testzugang öffnen.

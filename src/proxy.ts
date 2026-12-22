@@ -10,6 +10,9 @@ const LOGIN = "/login";
  * damit geschützt, ohne dass jemand daran denken muss.
  */
 export async function proxy(request: NextRequest) {
+  if (isFromOtherSite(request))
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+
   const changed: Parameters<SetAllCookies>[0] = [];
   const auth = new SupabaseAuth(
     {
@@ -30,6 +33,16 @@ export async function proxy(request: NextRequest) {
   // Weder CDN noch Browser heben etwas auf. Sonst zeigt der Zurück-Button nach dem Logout die alte Seite.
   response.headers.set("Cache-Control", "private, no-store");
   return response;
+}
+
+/**
+ * SameSite=Lax schickt das Cookie auch mit, wenn die Anfrage von einer anderen Subdomain kommt. Server
+ * Actions prüft Next.js selbst, Route Handler nicht. Der Header fehlt nur außerhalb von Browsern, und dort
+ * gibt es kein fremdes Cookie zu missbrauchen.
+ */
+function isFromOtherSite({ method, headers }: NextRequest) {
+  const site = headers.get("sec-fetch-site") ?? "same-origin";
+  return !["GET", "HEAD"].includes(method) && site !== "same-origin";
 }
 
 function respond(request: NextRequest, signedIn: boolean) {

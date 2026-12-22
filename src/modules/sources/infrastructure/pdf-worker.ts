@@ -1,7 +1,9 @@
 import { parentPort, workerData } from "node:worker_threads";
 import {
   getDocument,
+  OPS,
   type PDFDocumentProxy,
+  type PDFPageProxy,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
 import * as pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
 
@@ -22,7 +24,9 @@ const MIN_LETTERS = 50;
 const MAX_CHARS_PER_PAGE = 100_000;
 
 // Sonst lädt pdf.js seinen Worker zur Laufzeit nach und findet ihn im gebauten Server nicht.
-Object.assign(globalThis, { pdfjsWorker });
+// Der Schalter aus `patches/` lässt pdf.js nur die Text-Operatoren sammeln. Mit allen Pfaden reißen Karten
+// und Pläne die Grenzen für Zeit und Speicher.
+Object.assign(globalThis, { pdfjsWorker, pdfjsTextOperatorsOnly: true });
 
 async function read() {
   const pdf = await getDocument({
@@ -30,6 +34,8 @@ async function read() {
     verbosity: 0,
     disableFontFace: true,
     useSystemFonts: false,
+    // Zum Zählen des Textes braucht es keine Bilder.
+    maxImageSize: 0,
     // Ohne diese Tabellen liefern viele japanische, chinesische und koreanische PDFs keinen Text.
     // Ein Pfad ab dem Projekt, den `next.config.ts` mit ins Server-Bundle nimmt.
     cMapUrl: `${process.cwd()}/node_modules/pdfjs-dist/cmaps/`,
@@ -45,12 +51,14 @@ async function read() {
   const pages: string[] = [];
   let broken: unknown;
   for (let number = 1; number <= pageCount; number++) {
-    const text = await textOf(pdf, number).catch((error: unknown) => {
-      broken ??= error;
-      return "";
-    });
-    chars += text.length;
-    if (text.length > MAX_CHARS_PER_PAGE || chars > maxChars)
+    const { text, drawn } = await readPage(pdf, number).catch(
+      (error: unknown) => {
+        broken ??= error;
+        return { text: "", drawn: 0 };
+      },
+    );
+    chars += drawn;
+    if (drawn > MAX_CHARS_PER_PAGE || chars > maxChars)
       return { error: "too_complex" };
     pages.push(text);
     hasText ||= text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
@@ -60,13 +68,35 @@ async function read() {
   return { pageCount, hasText, text: pages.join("\n\n") };
 }
 
-async function textOf(pdf: PDFDocumentProxy, number: number) {
+async function readPage(pdf: PDFDocumentProxy, number: number) {
   const page = await pdf.getPage(number);
   const { items } = await page.getTextContent();
+  const drawn = await countDrawn(page);
   page.cleanup();
-  return items
-    .map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : ""))
-    .join("");
+  return {
+    text: items
+      .map((item) =>
+        "str" in item ? item.str + (item.hasEOL ? "\n" : "") : "",
+      )
+      .join(""),
+    drawn,
+  };
+}
+
+/**
+ * Zählt alle Zeichen, die die Seite zeichnet. `getTextContent` lässt Text neben dem sichtbaren Bereich weg,
+ * Google indexiert ihn aber mitunter, und das kostet.
+ */
+async function countDrawn(page: PDFPageProxy) {
+  const { fnArray, argsArray } = await page.getOperatorList();
+  let drawn = 0;
+  fnArray.forEach((operator, index) => {
+    if (operator !== OPS.showText) return;
+    // Zahlen dazwischen sind Abstände.
+    for (const glyph of argsArray[index][0] as ({ unicode: string } | number)[])
+      if (typeof glyph === "object") drawn += glyph.unicode.length;
+  });
+  return drawn;
 }
 
 parentPort?.postMessage(

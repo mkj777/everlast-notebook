@@ -12,6 +12,12 @@ const MODEL = "gemini-3.5-flash-lite";
 const ANSWER_MS = 45_000;
 const RETRY_AFTER_MS = 2_000;
 
+/**
+ * Eine Frage soll nicht beliebig viel kosten. Die längste Antwort der Messung, eine Liste mit 45 Einträgen,
+ * hatte 2.700 Tokens.
+ */
+const MAX_OUTPUT_TOKENS = 4096;
+
 const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
 const UNAVAILABLE = 503;
@@ -68,7 +74,7 @@ export class GeminiAnswerModel implements AnswerModel {
     { store, sourceIds, overview, turns }: Input,
     signal: AbortSignal,
   ) {
-    const { steps } = await this.ai.interactions.create(
+    const { steps, status } = await this.ai.interactions.create(
       {
         model: MODEL,
         // Sonst speichert Google Frage und Antwort einen Tag lang.
@@ -95,17 +101,24 @@ export class GeminiAnswerModel implements AnswerModel {
               .join(" OR "),
           },
         ],
-        generation_config: { thinking_level: "low" },
+        generation_config: {
+          thinking_level: "low",
+          max_output_tokens: MAX_OUTPUT_TOKENS,
+        },
       },
       { signal, maxRetries: 0 },
     );
-    return read(
+    const found = read(
       steps
         .flatMap((step) =>
           step.type === "model_output" ? (step.content ?? []) : [],
         )
         .filter((block) => block.type === "text"),
     );
+    // Am Limit bricht der Text mitten im Satz ab. Das soll man sehen.
+    return found && status === "incomplete"
+      ? { ...found, text: `${found.text.trimEnd()} …` }
+      : found;
   }
 }
 

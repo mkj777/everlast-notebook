@@ -13,6 +13,7 @@ export type SourceError =
   /** Der Server hat die Verarbeitung nicht zu Ende gebracht. */
   | "interrupted"
   | "import_limit"
+  | "import_unavailable"
   | "import_timeout"
   | "import_failed";
 
@@ -20,6 +21,7 @@ export type SourceError =
 const RETRYABLE: readonly SourceError[] = [
   "interrupted",
   "import_limit",
+  "import_unavailable",
   "import_timeout",
   "import_failed",
 ];

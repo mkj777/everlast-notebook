@@ -44,11 +44,25 @@ it("schickt die source_id mit und wartet, bis das Dokument durchsuchbar ist", as
   });
 });
 
-const refuse = (status: number) => () =>
-  json({ error: { code: status, message: "Nein" } }, { status });
+const refuse =
+  (status: number, message = "Nein") =>
+  () =>
+    json({ error: { code: status, message } }, { status });
+const SPENDING_CAP = "Your project has exceeded its monthly spending cap.";
+const NO_CREDITS = "Your prepayment credits are depleted.";
 
 it.each([
   ["Kontingent erschöpft", [refuse(429)], "limit"],
+  ["Guthaben leer", [refuse(402)], "unavailable"],
+  ["Ausgabenlimit erreicht", [refuse(429, SPENDING_CAP)], "unavailable"],
+  [
+    "Guthaben beim Verarbeiten aufgebraucht",
+    [
+      started,
+      uploaded({ done: true, error: { code: 8, message: NO_CREDITS } }),
+    ],
+    "unavailable",
+  ],
   [
     "Kontingent beim Verarbeiten erschöpft",
     [started, uploaded({ done: true, error: { code: 8 } })],

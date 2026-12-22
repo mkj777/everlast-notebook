@@ -96,6 +96,11 @@ export const PROBLEMS: Record<
     title: "Das Kontingent für die Suche ist gerade aufgebraucht",
     help: "An der Datei liegt es nicht. Versuch es in ein paar Minuten erneut.",
   },
+  import_unavailable: {
+    short: "KI nicht verfügbar",
+    title: "Die KI ist gerade nicht verfügbar",
+    help: "An der Datei liegt es nicht. Sie bleibt hier, versuch es später noch einmal.",
+  },
   import_timeout: {
     short: "Hat zu lange gedauert",
     title: "Die Verarbeitung hat zu lange gedauert",
@@ -124,7 +129,7 @@ export const PROBLEMS: Record<
   user_storage_full: {
     short: "Kein Platz mehr",
     title: "Dein Speicherplatz ist voll",
-    help: "Alle deine Notebooks zusammen dürfen 100 MB haben. Entferne Dateien, die du nicht mehr brauchst, auch fehlgeschlagene.",
+    help: "Alle deine Notebooks zusammen dürfen 300 MB haben. Entferne Dateien, die du nicht mehr brauchst, auch fehlgeschlagene.",
   },
   app_storage_full: {
     short: "Kein Platz mehr",

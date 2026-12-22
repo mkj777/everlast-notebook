@@ -160,6 +160,8 @@ const PROBLEMS: Record<AnswerError | ChatRefusal, string> = {
   user_limit:
     "Du hast gerade viele Fragen gestellt. Versuch es in einer Minute erneut.",
   overloaded: "Die KI ist gerade überlastet. Versuch es gleich erneut.",
+  unavailable:
+    "Die KI ist gerade nicht verfügbar. Das liegt nicht an dir. Versuch es später noch einmal.",
   timeout: "Die Antwort hat zu lange gedauert. Versuch es erneut.",
   failed: "Das hat nicht geklappt. Versuch es erneut.",
   interrupted: "Die Antwort wurde abgebrochen. Versuch es erneut.",

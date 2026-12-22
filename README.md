@@ -2,7 +2,7 @@
 
 Ein kleiner NotebookLM-Klon: PDFs in Notebooks hochladen, Fragen stellen, Antworten mit Zitaten bekommen, die direkt an die Stelle in der Quelle springen.
 
-Im Aufbau. Was geplant ist, steht im [PRD](tasks/prd-everlast-notebook.md), die Architektur in [ADR 003](docs/decisions/003-architecture.md).
+Im Aufbau. Was geplant ist, steht im [PRD](tasks/prd-everlast-notebook.md), die Architektur in [ADR 003](docs/decisions/003-architecture.md), die Gestaltung im [Design-System](docs/design-system.md) und in den [Design-Tokens](docs/design-tokens.md).
 
 ## Lokal starten
 
@@ -15,6 +15,8 @@ pnpm exec supabase start
 cp .env.example .env.local   # Werte aus: pnpm exec supabase status
 pnpm dev
 ```
+
+Alle Design-Tokens zeigt dann <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
 
 ## Prüfen
 

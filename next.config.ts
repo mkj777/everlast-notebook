@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
   // Beides wird in der nächsten Hauptversion von Next.js Standard. Von Anfang an
@@ -18,4 +19,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return nextConfig;
+  // Nur `next dev` kennt `page.dev.tsx` als Seite. Im Produktions-Build fehlt die Route ganz.
+  return {
+    ...nextConfig,
+    pageExtensions: ["dev.tsx", "tsx", "ts", "jsx", "js"],
+  };
+}

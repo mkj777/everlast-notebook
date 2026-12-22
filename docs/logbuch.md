@@ -9,7 +9,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 ### Die Kennzahlen hätten sich leicht verdoppelt
 
 - **Problem:** Das README soll zeigen, wie viel Arbeit der Agenten hier drinsteckt. Einfach alle Transkripte zusammenzuzählen ergibt zu viel.
-- **Ursache:** Drei Konfigurationsordner zeigen auf dieselben Dateien, fortgesetzte Sessions kopieren ihren alten Verlauf, und eine Antwort steht in mehreren Zeilen, jede mit allen Tokens.
+- **Ursache:** Mehrere Konfigurationsordner zeigen auf dieselben Dateien, fortgesetzte Sessions kopieren ihren alten Verlauf, und eine Antwort steht in mehreren Zeilen, jede mit allen Tokens.
 - **Lösung:** Jede Datei, jeder Eintrag und jede Anfrage zählt einmal. Als Gegenprobe dient die Kostensumme, die Claude Code selbst pro Session führt: Sie lag für 45 Sessions bei 245 $, unsere für 48 bei 253 $.
 - **Beleg:** `tests/scripts/stats.test.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
 

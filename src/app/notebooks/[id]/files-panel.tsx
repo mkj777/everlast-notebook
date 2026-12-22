@@ -17,6 +17,7 @@ export function FilesPanel({
   onAdd,
   onOpen,
   onRemove,
+  profile,
 }: {
   /** Überschrift oder das Feld, in dem man sie ändert. */
   title: ReactNode;
@@ -29,6 +30,8 @@ export function FilesPanel({
   onAdd: (files: File[]) => void;
   onOpen: (file: FileEntry) => void;
   onRemove: (file: FileEntry) => void;
+  /** Sitzt unten links und bleibt stehen, wenn die Kacheln scrollen. */
+  profile: ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const empty = files.length === 0;
@@ -101,6 +104,7 @@ export function FilesPanel({
           ))}
         </ul>
       )}
+      <div className="mt-auto flex p-3">{profile}</div>
       {/* Kacheln ändern sich still. Ein Screenreader erfährt hier, was fertig oder gescheitert ist. */}
       <div role="status" className="sr-only">
         {files

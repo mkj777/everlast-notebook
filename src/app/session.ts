@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -7,9 +7,10 @@ import {
   createSessionClient,
   SupabaseAuth,
 } from "@/modules/identity/infrastructure/supabase-auth";
+import { clientIp } from "./client-ip";
 
 export async function getAuth() {
-  return new SupabaseAuth(await sessionCookies());
+  return new SupabaseAuth(await sessionCookies(), clientIp(await headers()));
 }
 
 /** Datenbank und Storage mit den Rechten des angemeldeten Nutzers. */

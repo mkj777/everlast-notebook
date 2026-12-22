@@ -106,6 +106,7 @@ const ICON_VARIANTS = {
   /** Auf einer Fläche, die selbst schon auf die Maus reagiert. */
   bare: "-outline-offset-2 border-transparent text-ink-muted hover:text-ink active:text-ink",
   primary: `${VARIANTS.primary} ${DISABLED}`,
+  standard: VARIANTS.standard,
 };
 
 type IconButtonProps = Omit<
@@ -121,7 +122,7 @@ type IconButtonProps = Omit<
   inToast?: boolean;
 };
 
-/** Nur für Schließen, Entfernen, Senden, Blättern und das Menü „Optionen“. Alles andere ist beschriftet. */
+/** Nur für Schließen, Entfernen, Senden, Blättern, das Menü „Optionen“ und das Profil. Alles andere ist beschriftet. */
 export function IconButton({
   label,
   variant = "quiet",

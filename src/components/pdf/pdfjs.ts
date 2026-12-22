@@ -64,9 +64,8 @@ const MAX_IMAGE_PIXELS = 75_000_000;
  */
 const MAX_CANVAS_PIXELS = 2 ** 24;
 
-/** Öffnet ein PDF mit allen Seiten. Ihre Größe steht damit fest, bevor die erste zu sehen ist. */
-export async function openPdf(file: Blob): Promise<Pdf> {
-  const task = getDocument({
+async function load(file: Blob) {
+  return getDocument({
     data: await file.arrayBuffer(),
     BinaryDataFactory: BundledAssets,
     useWorkerFetch: false,
@@ -75,6 +74,11 @@ export async function openPdf(file: Blob): Promise<Pdf> {
     canvasMaxAreaInBytes: MAX_CANVAS_PIXELS * 4,
     verbosity: 0,
   });
+}
+
+/** Öffnet ein PDF mit allen Seiten. Ihre Größe steht damit fest, bevor die erste zu sehen ist. */
+export async function openPdf(file: Blob): Promise<Pdf> {
+  const task = await load(file);
   const close = () => void task.destroy();
   try {
     const document = await task.promise;
@@ -103,6 +107,43 @@ function paint(page: PDFPageProxy, canvas: HTMLCanvasElement, width: number) {
   canvas.height = Math.round(viewport.height);
   const task = page.render({ canvas, viewport });
   return { done: task.promise, cancel: () => task.cancel() };
+}
+
+/** Ein PDF kann endlos zeichnen lassen und dabei immer mehr Speicher belegen (Audit 2, Fund 5). */
+const DRAW_MS = 5_000;
+
+/** Zeichnet nur die erste Seite, ohne sie anzuzeigen. Was unter `maxHeight` liegt, fehlt. */
+export async function drawFirstPage(
+  file: Blob,
+  size: { width: number; maxHeight: number },
+): Promise<HTMLCanvasElement> {
+  const task = await load(file);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooSlow = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("Die erste Seite braucht zu lange")),
+      DRAW_MS,
+    );
+  });
+  try {
+    return await Promise.race([draw(), tooSlow]);
+  } finally {
+    clearTimeout(timer);
+    // Beendet auch, was noch zeichnet.
+    await task.destroy();
+  }
+
+  async function draw() {
+    const page = await (await task.promise).getPage(1);
+    const viewport = page.getViewport({
+      scale: size.width / page.getViewport({ scale: 1 }).width,
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = Math.min(Math.ceil(viewport.height), size.maxHeight);
+    await page.render({ canvas, viewport }).promise;
+    return canvas;
+  }
 }
 
 /** Legt den Text unsichtbar über die Seite: zum Markieren, Kopieren und für Screenreader. */

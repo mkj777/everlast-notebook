@@ -61,6 +61,8 @@ Die Schwere ist gemeint wie in [Audit 1](audit-01-auth.md). Bei 3, 4 und 5 schad
 
 Ein PDF mit 2 KB kann 100 Millionen Rechtecke zeichnen lassen. Die Seite wird nie fertig, und der Speicher des Tabs wächst um einige hundert MB pro Sekunde. Die App bleibt dabei bedienbar, und Schließen beendet die Arbeit sofort. Das hält ein Test mit `verschachtelt.pdf` fest. Eine Grenze dafür bietet pdf.js nicht. Der Server müsste jede Seite zur Probe zeichnen, das wäre selbst ein Angriffsweg.
 
+**Nachtrag zu #51:** Die Übersicht zeigt seitdem die erste Seite jeder Datei. Auch sie zeichnet der Browser und nicht der Server, höchstens 5 s lang und höchstens dreimal pro Datei. Mit `verschachtelt.pdf` belegte Chrome dabei bis zum Abbruch nach 6 s rund 1,4 GB und lief danach normal weiter.
+
 ### 6. Ein angemeldeter Nutzer kann die Verarbeitung für andere verzögern (niedrig)
 
 Ein Server liest höchstens zwei PDFs zugleich, damit der Speicher reicht. Vier Bomben vor einer harmlosen Datei hielten sie 10 s auf. Im schlimmsten Fall sind es 20 s je zwei Dateien, bei höchstens 100 Uploads pro Stunde und Nutzer. Wer zu lange wartet, bekommt „Verarbeitung abgebrochen“ und kann es wiederholen. Wie oft jemand wiederholt, ist nicht begrenzt. Konten legt nur der Betreiber an. Vor einer offenen Registrierung braucht es eine Warteschlange mit einem Anteil pro Nutzer.

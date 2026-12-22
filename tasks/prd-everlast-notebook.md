@@ -14,7 +14,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 | Architektur | Domain-Driven Design: Fachbereiche mit einer Fachschicht ohne Framework-Imports, Ports zu Supabase und Gemini |
 | UI | Base UI (headless) und Tailwind CSS v4, eigenes Design-System mit Tailwind-Design-Tokens |
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
-| Hosting | Vercel (Hobby) |
+| Hosting | Vercel (seit dem 22.12.2026 Pro, vorher Hobby) |
 | KI | Google Gemini API mit `gemini-3.5-flash-lite`, seit dem 22.12.2026 mit Abrechnung (Tier 1), siehe `docs/decisions/002-llm-provider.md` |
 | Suche in den Quellen | Eigene Suche mit pgvector in Supabase und Embeddings von Gemini, bis 30 Dateien pro Notebook (US-024). Bis zum 22.12.2026 war es Gemini File Search (US-010). Siehe `docs/decisions/001-retrieval.md` |
 
@@ -71,7 +71,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Nutzer möchte ich ein Notebook anlegen, um Quellen zu einem Thema zu sammeln.
 
 **Akzeptanzkriterien:**
-- [x] Die Startseite zeigt die eigenen Notebooks, die zuletzt geänderten zuerst, mit Titel, Anzahl der Quellen und Datum der letzten Änderung
+- [x] Die Startseite zeigt die eigenen Notebooks, die zuletzt benutzten zuerst (umbenannt, eine Datei hinzugefügt oder gefragt), mit Titel, Anzahl der Quellen und Datum der letzten Benutzung
 - [x] „Neues Notebook“ legt ein Notebook mit dem Titel „Unbenanntes Notebook“ an und öffnet es
 - [x] Ohne Notebooks zeigt die Startseite einen Leerzustand mit einem Hinweis auf den ersten Schritt
 - [x] Typecheck und Lint sind grün
@@ -364,6 +364,20 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
+### US-025: Übersicht mit Deckblättern
+**Beschreibung:** Als Nutzer möchte ich in der Übersicht auf einen Blick erkennen, welches Notebook welches ist und woran ich zuletzt gearbeitet habe.
+
+**Akzeptanzkriterien:**
+- [x] Jedes Notebook zeigt die erste Seite seiner Dateien. Das zuletzt benutzte ist größer und zeigt die letzte Frage
+- [x] Ein Deckblatt sieht nur, wem die Datei gehört, speichern kann es nur der Server. Mit der Datei, dem Notebook und dem Nutzer verschwindet es
+- [x] Fehlt das Bild oder lässt sich die Seite nicht zeichnen, steht dort das Datei-Icon. Der Upload hängt nicht davon ab
+- [x] Dateien von früher bekommen ihr Bild, sobald jemand die Übersicht öffnet
+- [x] Die Übersicht passt mit keinem, einem und vielen Notebooks und mit sehr langen Titeln, am Desktop und bei 375 px
+- [x] Das Skeleton liegt genau dort, wo die Kacheln erscheinen
+- [x] Anlegen, Öffnen, Umbenennen und Löschen gehen wie bisher, auch mit der Tastatur
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
+
 ## 4. Funktionale Anforderungen
 
 - FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Ohne Session sind nur `/login` und genau `/` erreichbar. `/` zeigt dann die Landingpage, mit Session die Notebooks.
@@ -388,7 +402,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Einzige Ausnahme ist die Gemini API, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Seit dem 22.12.2026 läuft die App in einem vorhandenen Vercel-Team mit Pro-Tarif, weil das Tageslimit für Deployments erreicht war. Sie kommt weiter mit den Grenzen von Hobby aus. Die zweite Ausnahme ist die Gemini API, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
 - Mehr als 30 Dateien pro Notebook. Eine eigene Suche gehört seit dem 22.12.2026 dazu (US-024), eine zusätzliche Suche nach Stichwörtern nicht: Sie fand in der Messung nichts, was die Suche nach Bedeutung nicht auch fand
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
@@ -430,6 +444,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 - `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (altes Dokument bei Google, nur noch zum Löschen), created_at
 - `passages`: source_id, position, page, content, embedding. Die Abschnitte für die Suche. Nur ein Zwischenspeicher: Fehlen sie, entstehen sie neu aus dem PDF
 - `summaries`: source_id, status, started_at, content, topic. Eigene Tabelle, damit Dateien auch ohne sie funktionieren
+- `covers`: source_id, image (JPEG der ersten Seite), attempts, started_at. Eigene Tabelle, damit die Übersicht auch ohne sie funktioniert
 - `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: source_id, page, quoted_text), created_at
 
 Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich die Suche später ändert.

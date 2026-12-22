@@ -113,7 +113,7 @@ Eine Utility setzt Größe, Zeilenhöhe und, wo angegeben, Laufweite und Schnitt
 | `--text-title` | `1.1875rem` | `text-title` | 19 px. Überschrift in der Kopfzeile, Titel eines Notebooks, eines Dialogs und einer Meldung |
 | `--text-title--line-height` | `1.3` | `text-title` | |
 | `--text-title--font-weight` | `600` | `text-title` | |
-| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite, zurzeit auf der Landingpage und beim Login |
+| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite, auf der Landingpage, beim Login und ab `tablet` beim zuletzt benutzten Notebook |
 | `--text-display--line-height` | `1.15` | `text-display` | |
 | `--text-display--letter-spacing` | `-0.02em` | `text-display` | |
 | `--text-display--font-weight` | `600` | `text-display` | |

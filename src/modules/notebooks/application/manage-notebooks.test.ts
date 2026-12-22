@@ -6,6 +6,7 @@ import {
   listNotebooks,
   renameNotebook,
 } from "./manage-notebooks";
+import type { ListedNotebook } from "./ports";
 
 const MINE = "mein-notebook";
 const FOREIGN = "fremdes-notebook";
@@ -68,19 +69,63 @@ it("legt ein Notebook mit dem Standardtitel an", async () => {
   expect(w.own.create).toHaveBeenCalledWith("Unbenanntes Notebook");
 });
 
-it("listet die zuletzt geänderten zuerst", async () => {
-  const at = (id: string, day: number) => ({
-    id,
-    title: id,
-    sourceCount: 0,
-    changedAt: new Date(2026, 11, day),
+const day = (number: number) => new Date(2026, 11, number);
+const listed = (id: string, change: Partial<ListedNotebook> = {}) => ({
+  id,
+  title: id,
+  changedAt: day(1),
+  sources: [],
+  lastQuestion: null,
+  ...change,
+});
+const covers = (list: () => Promise<Set<string>>) => ({
+  list,
+  listGivenUp: async () => new Set<string>(),
+  read: vi.fn(),
+});
+
+it("listet die zuletzt benutzten zuerst: umbenannt, Datei hinzugefügt oder gefragt", async () => {
+  w.own.list.mockResolvedValue([
+    listed("alt"),
+    listed("gefragt", { lastQuestion: { text: "Wann?", askedAt: day(4) } }),
+    listed("umbenannt", { changedAt: day(2) }),
+    listed("ergänzt", {
+      sources: [{ id: "a", ready: true, createdAt: day(3) }],
+    }),
+  ]);
+  const notebooks = await listNotebooks({
+    own: w.own,
+    covers: covers(async () => new Set(["a"])),
   });
-  w.own.list.mockResolvedValue([at("alt", 1), at("neu", 3), at("mittel", 2)]);
-  expect((await listNotebooks(w.own)).map(({ id }) => id)).toEqual([
-    "neu",
-    "mittel",
+  expect(notebooks.map(({ id }) => id)).toEqual([
+    "gefragt",
+    "ergänzt",
+    "umbenannt",
     "alt",
   ]);
+  expect(notebooks[0]).toEqual({
+    id: "gefragt",
+    title: "gefragt",
+    sourceCount: 0,
+    usedAt: day(4),
+    lastQuestion: "Wann?",
+    covers: [],
+  });
+  expect(notebooks[1]?.covers).toEqual([{ sourceId: "a", image: "ready" }]);
+});
+
+it("zeigt die Notebooks auch, wenn die Deckblätter nicht zu lesen sind", async () => {
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  w.own.list.mockResolvedValue([
+    listed("meins", {
+      sources: [{ id: "a", ready: true, createdAt: day(1) }],
+    }),
+  ]);
+  const notebooks = await listNotebooks({
+    own: w.own,
+    covers: covers(() => Promise.reject(new Error("Tabelle fehlt"))),
+  });
+  expect(notebooks[0]?.covers).toEqual([{ sourceId: "a", image: "due" }]);
 });
 
 it("benennt um und bereinigt den Titel", async () => {

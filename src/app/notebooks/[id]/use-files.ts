@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PDF_LIMITS } from "@/modules/sources/domain/limits";
 import { hasPdfSignature } from "@/modules/sources/domain/pdf-signature";
 import type { Source } from "@/modules/sources/domain/source";
+import { ensureCover, isKeptForCover, keepForCover } from "../cover-api";
 import {
   isBusy,
   isSummarizing,
@@ -71,6 +72,12 @@ export function useFiles(notebookId: string, initial: Source[]) {
         );
       });
   }, [sources, change]);
+
+  // Erst wenn der Server die Datei geprüft hat. Wer vorher zur Übersicht wechselt, bekommt das Bild dort.
+  useEffect(() => {
+    for (const { id, state } of sources)
+      if (state.status === "ready" && isKeptForCover(id)) void ensureCover(id);
+  }, [sources]);
 
   const polling = sources.some((file) => isBusy(file) || isSummarizing(file));
   useEffect(() => {
@@ -176,6 +183,7 @@ export function useFiles(notebookId: string, initial: Source[]) {
       sending.current.add(source.id);
       await sendFile(uploadUrl, file, controller.signal);
       sending.current.delete(source.id);
+      keepForCover(source.id, file);
       // Ohne `await`: Wiederholungen halten die nächsten Uploads nicht auf.
       void startUploaded(source.id);
     } catch (error) {

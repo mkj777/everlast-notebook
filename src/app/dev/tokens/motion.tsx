@@ -185,9 +185,11 @@ function Loading() {
         </Button>
       </div>
       <Scene loading={loading} />
-      <div className="mx-auto w-full max-w-reading px-4 py-8">
+      <div className="px-4 pt-8">
         <NotebooksSkeleton />
-        <div className="mt-8 grid gap-8">
+      </div>
+      <div className="mx-auto w-full max-w-reading px-4 py-8">
+        <div className="grid gap-8">
           <SummarySkeleton />
           <TopicSkeleton />
         </div>

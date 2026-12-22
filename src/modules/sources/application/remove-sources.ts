@@ -16,6 +16,8 @@ export async function removeSource(
   await index.remove({ ...source, sourceId });
   await files.remove([source.path]);
   await records.remove(sourceId);
+  // Ein laufender Import kann bis eben fertig geworden sein, ohne dass er selbst aufräumt. Ab jetzt tut er es.
+  if (!source.document) await index.remove({ ...source, sourceId });
   return true;
 }
 

@@ -20,6 +20,31 @@ it.each([
   await expect(checkPdf(await upload(name), reader)).resolves.toEqual(expected);
 });
 
+/** Eine Seite in einer japanischen Schrift, deren Zeichen erst die CMap `UniJIS-UCS2-H` übersetzt. */
+function japanesePdf() {
+  const content = `BT /F1 12 Tf 20 100 Td <${"65E5".repeat(60)}> Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type0 /BaseFont /HeiseiMin-W3 /Encoding /UniJIS-UCS2-H /DescendantFonts [6 0 R] >>",
+    "<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HeiseiMin-W3 /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 2 >> >>",
+  ];
+  const body = objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join("");
+  return new Blob([`%PDF-1.7\n${body}trailer\n<< /Root 1 0 R >>\n%%EOF`]);
+}
+
+it(
+  "liest Text, für den es eine CMap braucht",
+  { timeout: 20_000 },
+  async () => {
+    await expect(checkPdf(japanesePdf(), reader)).resolves.toEqual({
+      pageCount: 1,
+    });
+  },
+);
+
 it("ein PDF über 20 MB wird gar nicht erst geöffnet", async () => {
   const good = await upload("gut.pdf");
   const tooLarge = new Blob([good, " ".repeat(PDF_LIMITS.maxBytes)]);

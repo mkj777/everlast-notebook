@@ -290,6 +290,18 @@ describe("Löschen", () => {
     expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
   });
 
+  it("entfernt auch ein Dokument, dessen Import während des Löschens fertig wird", async () => {
+    const { id } = w.addSource({}, pdf);
+    const started = (await startProcessing(id, w.deps))!;
+    const removeFiles = w.files.remove;
+    vi.spyOn(w.files, "remove").mockImplementationOnce(async (paths) => {
+      await processSource(started, w.deps);
+      await removeFiles(paths);
+    });
+    await removeSource(id, w.deps);
+    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+  });
+
   it("behält die Quelle, wenn das Dokument sich nicht löschen lässt", async () => {
     const { id } = w.addSource({}, pdf);
     await run(id);

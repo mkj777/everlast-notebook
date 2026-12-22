@@ -4,7 +4,7 @@ Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](de
 
 ## Idee
 
-Jede Ansicht hat denselben [Rahmen](#rahmen): oben links steht, wo man ist und wie man zurückkommt, oben rechts, was man hinzufügen kann, und das Profil. Darunter liegt nur die Arbeit. Im Notebook sind das Dateien, Chat und Dokument nebeneinander. Der Aufbau ist vertraut, damit niemand ihn lernen muss. Drei Dinge machen ihn aus:
+Jede Ansicht hat denselben [Rahmen](#rahmen): oben links steht, wo man ist und wie man zurückkommt, oben rechts das Profil und, wo es sonst nirgends steht, was man hinzufügen kann. Darunter liegt nur die Arbeit. Im Notebook sind das Dateien, Chat und Dokument nebeneinander. Der Aufbau ist vertraut, damit niemand ihn lernen muss. Drei Dinge machen ihn aus:
 
 - **Dateien liegen da wie Dateien.** Kacheln mit großem Icon direkt auf dem Grund, statt einer Liste in einem Kasten. Man sieht, was in die Antworten einfließt.
 - **Belege stehen unter jeder Antwort.** Man prüft sie, ohne das Dokument zu öffnen.
@@ -44,7 +44,7 @@ Daran erkennt man einen Verstoß:
 | --- | --- |
 | Links außen | Der Weg zurück: Zeichen und „Notebooks“, auf dem Handy ein Pfeil. In der Übersicht nur das Zeichen, dort geht es nicht weiter hoch |
 | Daneben | Wo man ist: die Überschrift der Seite. Im Notebook sein Titel, dahinter das Menü mit allem, was das ganze Notebook betrifft: „Umbenennen“, „Verlauf leeren“, „Löschen“ |
-| Rechts | Hinzufügen: „Notebook“ oder „Datei“. Gibt es noch nichts, steht der Button groß in der Mitte und hier nicht |
+| Rechts | Hinzufügen: „Notebook“ oder „Datei“. Gibt es noch nichts, steht der Button groß in der Mitte und hier nicht. „Datei“ steht nur hier, wenn die Dateien gerade nicht zu sehen sind: auf dem Handy im Chat, auf dem Tablet neben einem offenen Dokument. Sonst steht es [bei den Dateien](#dateien) |
 | Rechts außen | Das [Profil](#profil). Ohne Anmeldung stattdessen „Anmelden“ |
 
 - **Ein Titel, eine Zeile:** Lange Titel werden gekürzt. Ganz steht er im Feld zum Umbenennen und in der Übersicht.
@@ -59,7 +59,7 @@ Alle Icons kommen aus [Lucide](https://lucide.dev/icons/) und stehen in `src/com
 
 | Icon | Handlung oder Zustand | Allein oder mit Text |
 | --- | --- | --- |
-| `Plus` | Hinzufügen | Mit einem Wort: „Notebook“, „Datei“. Im Notebook auf dem Handy allein |
+| `Plus` | Hinzufügen | Mit einem Wort: „Notebook“, „Datei“. Unter den Dateien „Datei hinzufügen“. Im Chat auf dem Handy allein |
 | `ArrowLeft` | Zurück | Allein |
 | `X` | Schließen | Allein |
 | `ArrowUp` | Frage senden | Allein |
@@ -186,17 +186,17 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 | `desktop`, ab 1200 px | Dateien (`rail`), Chat und Dokument. Ist keines offen, bekommt der Chat den Platz, sein Text bleibt in der Lesespalte (`reading`) |
 
 ```text
-375 px               768 px, Dokument zu          1200 px, Dokument offen
-← Titel …      +  ○  N Notebooks/Titel… +Datei ○  N Notebooks / Titel …         +Datei  ○
+375 px, Chat         768 px, Dokument zu          1200 px, Dokument offen
+← Titel …      +  ○  N Notebooks/Titel…        ○  N Notebooks / Titel …                 ○
 ┌─────────────────┐  ┌────┐┌────┐ ┌────────────┐  ┌────┐┌────┐┌────────────┐┌───────────┐
 │ Dateien │  Chat │  │    ││    │ │      Frage │  │    ││    ││      Frage ││ Name  ˄˅ ×│
 └─────────────────┘  └────┘└────┘ │ Antwort 1  │  └────┘└────┘│ Antwort 1  ││ ┌───────┐ │
 ┌─────────────────┐  ┌────┐┌────┐ │ [1 Beleg ] │  ┌────┐┌────┐│ [1 Beleg ] ││ │       │ │
 │           Frage │  │    ││    │ │            │  │    ││    ││            ││ │       │ │
 │ Antwort 1       │  └────┘└────┘ │            │  └────┘└────┘│            ││1│ ▓▓▓▓  │ │
-│ [1 Beleg      ] │               │            │              │            ││ │       │ │
-│                 │               │            │              │            ││ │       │ │
-│                 │               │            │              │            ││ └───────┘ │
+│ [1 Beleg      ] │  ┌╌╌╌╌╌╌╌╌╌╌┐ │            │  ┌╌╌╌╌╌╌╌╌╌╌┐│            ││ │       │ │
+│                 │  │ +  Datei │ │            │  │ +  Datei ││            ││ │       │ │
+│                 │  └╌╌╌╌╌╌╌╌╌╌┘ │            │  └╌╌╌╌╌╌╌╌╌╌┘│            ││ └───────┘ │
 │ [Feld        ↑] │               │ [Feld   ↑] │              │ [Feld   ↑] ││           │
 └─────────────────┘               └────────────┘              └────────────┘└───────────┘
 ```
@@ -220,7 +220,8 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 
 - **Kachel:** Icon, Name, darunter der Umfang. Das Format steht schon auf dem Icon, ein Screenreader hört es trotzdem. Zwei nebeneinander, direkt auf dem Grund. Die ganze Kachel öffnet die Datei.
 - **Icon:** Ein Blatt mit farbigem Band, darauf `PDF`, `DOCX`, `MD` oder `TXT`. Die Farben sind die gewohnten: PDF rot, Word blau, die anderen neutral.
-- **Hinzufügen:** Steht im [Rahmen](#rahmen) oben rechts und bleibt auch bei vielen Dateien sichtbar. Dateien lassen sich auf die ganze Seite ziehen, um die Kacheln erscheint dabei ein Rahmen in `accent`.
+- **Hinzufügen:** Direkt unter den Kacheln liegt ein Streifen mit gestricheltem Rahmen (`line-strong`): „Datei hinzufügen“, darunter „oder PDFs hierher ziehen“. Ohne Maus fehlt die zweite Zeile. Er scrollt nicht mit und bleibt so auch bei vielen Dateien sichtbar. Gestrichelt ist nur er, denn dort liegt noch nichts. Ablegen kann man auf der ganzen Seite, um die Dateien erscheint dabei ein Rahmen in `accent`.
+- **Voll:** Bei 30 Dateien steht statt des Streifens, dass nichts mehr hineinpasst und was hilft. Der Button im Rahmen und der grüne Rahmen beim Ziehen fehlen dann auch.
 - **Entfernen:** Papierkorb in der Ecke der Kachel, bei Maus und Fokus. Auf Touchgeräten und bei einer fehlgeschlagenen Datei ist er immer da. Vor dem Löschen fragt die App nach.
 - **Formate:** Hochladen lassen sich vorerst nur PDFs. Word, Markdown und Text sind gestaltet und kommen mit [#32](https://github.com/mkj777/everlast-notebook/issues/32). Bis dahin zeigt der Leerzustand nur das PDF-Icon.
 
@@ -328,5 +329,6 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Steht unten über dem Eingabefeld. Fehler stehen am Ort des Geschehens, nicht im Toast |
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |
 | Dateikachel mit Status | eigenes Markup | siehe [Dateien](#dateien) |
+| Streifen „Datei hinzufügen“ | `Button` | `AddFiles`, siehe [Dateien](#dateien) |
 
 Aus dem Chat (#7) kommen `chat.tsx` (Frage, keine Treffer, Fehler, Eingabefeld) und `cited-answer.tsx` (Antwort mit Marken und Belegen) dazu. Aus dem Viewer (#9) kommen `document-header.tsx` (Name, Seite, Blättern, Schließen) und `pdf/` (Seiten, Stellen, pdf.js).

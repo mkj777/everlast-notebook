@@ -1,6 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { expect, type FileChooser, type Locator } from "@playwright/test";
-import { admin, createNotebook, fixture, test, type Page } from "./notebook";
+import {
+  addReadySource,
+  admin,
+  createNotebook,
+  fixture,
+  test,
+  type Page,
+} from "./notebook";
 
 const tile = (page: Page, name: string | RegExp) =>
   page
@@ -112,6 +119,37 @@ test("mehrere Dateien ablegen, jede sagt, was ihr fehlt und was hilft", async ({
   await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
 });
 
+test("liegt schon etwas da, geht es bei den Dateien weiter: Klick und Ablegen", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addReadySource(user.id, notebookId);
+  await page.goto(`/notebooks/${notebookId}`);
+  const area = page.getByRole("tabpanel", { name: "Dateien" });
+  const add = area.getByRole("button", { name: "Datei hinzufügen" });
+  await expect(add).toContainText("oder PDFs hierher ziehen");
+  // Nur dort, nicht noch einmal in der Kopfzeile.
+  await expect(
+    page.getByRole("button", { name: "Datei hinzufügen" }),
+  ).toHaveCount(1);
+
+  await choose(page, fixture("gut.pdf"));
+  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
+  await drop(add, ["scan.pdf"]);
+  await expect(tile(page, /^scan/)).toContainText("Kein lesbarer Text", READ);
+
+  // Auf dem Tablet verdeckt das Dokument die Dateien. Dann steht der Button in der Kopfzeile.
+  await page.setViewportSize({ width: 800, height: 900 });
+  await tile(page, /^gut/)
+    .getByRole("button", { name: /^gut PDF/ })
+    .click();
+  await expect(area).toBeHidden();
+  await choose(page, fixture("kein-pdf.pdf"));
+  await page.getByRole("button", { name: "Schließen" }).click();
+  await expect(tile(page, /^kein-pdf/)).toContainText("Kein PDF");
+});
+
 test("zu groß: gar nicht erst hochladen", async ({ page, notebookId }) => {
   await page.goto(`/notebooks/${notebookId}`);
   const pdf = await readFile(fixture("gut.pdf"));
@@ -166,6 +204,14 @@ test("die 31. Datei: Was noch passt, kommt an, der Rest sagt, was hilft", async 
     "In ein Notebook passen höchstens 30 Dateien",
   );
 
+  // Voll: Nichts lädt mehr zum Hinzufügen ein. Wer trotzdem etwas ablegt, erfährt, warum es nicht geht.
+  const add = page.getByRole("button", { name: "Datei hinzufügen" });
+  const full = page.getByText("Mehr als 30 Dateien passen nicht hinein.");
+  await expect(full).toBeInViewport();
+  await expect(add).toHaveCount(0);
+  await drop(full, ["scan.pdf"]);
+  await expect(tile(page, /^scan/)).toContainText("Mehr als 30 Dateien");
+
   // Eine entfernte Datei macht Platz.
   await tile(page, /^Beleg 1 /).hover();
   await page.getByRole("button", { name: "Beleg 1 entfernen" }).click();
@@ -174,6 +220,8 @@ test("die 31. Datei: Was noch passt, kommt an, der Rest sagt, was hilft", async 
     .getByRole("button", { name: "Datei entfernen" })
     .click();
   await expect(tile(page, /^Beleg 1 /)).toHaveCount(0);
+  await expect(full).toHaveCount(0);
+  await expect(add).toBeFocused();
   await choose(page, fixture("gut.pdf"));
   await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
 });
@@ -266,11 +314,20 @@ test(
     await page.goto(`/notebooks/${notebookId}`);
     await choose(page, fixture("scan.pdf"));
     await expect(tile(page, /^scan/)).toContainText("Kein lesbarer Text");
+    // Ohne Maus gibt es nichts zu ziehen.
+    const add = page.getByRole("button", { name: "Datei hinzufügen" });
+    await expect(add).toHaveCount(1);
+    await expect(page.getByText("hierher ziehen")).toBeHidden();
+    await choose(page, fixture("kein-pdf.pdf"));
+    await expect(tile(page, /^kein-pdf/)).toContainText("Kein PDF");
     await page.getByRole("button", { name: /^scan Kein/ }).click();
     await expect(page.getByRole("tabpanel", { name: "Dateien" })).toBeHidden();
     await expect(page.getByText("Diese Datei enthält keinen")).toBeVisible();
     await page.getByRole("button", { name: "Zurück zu den Dateien" }).click();
     await page.getByRole("tab", { name: "Chat" }).click();
+    // Im Chat sind die Dateien nicht zu sehen, hinzufügen kann man trotzdem.
+    await expect(add).toHaveCount(1);
+    await add.click({ trial: true });
     const question = page.getByRole("textbox", { name: "Frage" });
     await expect(question).toBeDisabled();
     await expect(question).toHaveAttribute(

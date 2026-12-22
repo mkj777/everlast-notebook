@@ -6,6 +6,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Previews verbrauchten das Limit für die echte App
+
+- **Problem:** Nach dem Merge von PR #67 ging die neue Version nicht live. Vercel lehnte das Deployment ab, für 24 Stunden.
+- **Ursache:** Der Gratis-Tarif erlaubt 100 Deployments am Tag. Jeder Push jedes Agenten baute eine Preview, und mit mehreren Agenten gleichzeitig war das Limit am Abend erreicht. Die Previews selbst brauchte niemand (siehe „Previews zeigen einen Serverfehler, mit Absicht“).
+- **Lösung:** Nur noch `main` baut bei Vercel. Ob ein Branch baut, prüft die CI, die läuft ohnehin bei jedem Push.
+- **Beleg:** `vercel.json`, [Limits von Vercel](https://vercel.com/docs/limits)
+
 ### Die Grenzen zählten nicht das, was sie begrenzen sollten
 
 - **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.
@@ -134,7 +141,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 - **Problem:** Jede Vorschau eines Pull Requests auf Vercel antwortete mit „Internal Server Error“.
 - **Ursache:** Previews bekommen keine Umgebungsvariablen. Sonst hätte jeder Branch Zugang zur echten Datenbank.
-- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten.
+- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten. Seit dem Abend des 22.12. gibt es keine Previews mehr, siehe oben.
 - **Beleg:** Abschnitt „Deployment“ im [README](../README.md#deployment)
 
 ### ⭐ Ein Halbsatz im Prompt kostete die Zitate

@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ProfileButton } from "@/app/profile-button";
+import { NotebookMenu } from "@/app/notebooks/notebook-menu";
+import { AppHeader } from "@/components/app-header";
+import { Button, IconButton } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
+import { Files as FilesIcon, MessageCircle, Plus } from "@/components/icons";
 import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
 import { Chat } from "./chat";
@@ -23,6 +28,7 @@ export function Scene({ loading = false }: { loading?: boolean }) {
   const [removing, setRemoving] = useState<SourceFile>();
   const [confirming, setConfirming] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const askToRemove = (target: SourceFile) => {
     setRemoving(target);
     setConfirming(true);
@@ -39,12 +45,53 @@ export function Scene({ loading = false }: { loading?: boolean }) {
     <Tabs
       value={area}
       onValueChange={setArea}
-      className="flex h-dvh max-h-[60rem] min-h-[40rem] flex-col gap-2 p-2"
+      className="flex h-dvh max-h-[60rem] min-h-[40rem] flex-col p-2"
     >
+      <AppHeader
+        landing={false}
+        className={area === "document" ? "max-tablet:hidden" : ""}
+        actions={
+          <>
+            <div className="max-tablet:hidden">
+              <Button
+                ref={addButton}
+                icon={<Plus />}
+                aria-label="Datei hinzufügen"
+                onClick={workspace.add}
+              >
+                Datei
+              </Button>
+            </div>
+            <div className="tablet:hidden">
+              <IconButton
+                label="Datei hinzufügen"
+                variant="standard"
+                onClick={workspace.add}
+              >
+                <Plus />
+              </IconButton>
+            </div>
+            <ProfileButton email="lena@example.com" />
+          </>
+        }
+      >
+        <h1 className="truncate text-title tablet:px-2">Arbeitszeit</h1>
+        <NotebookMenu
+          title="Arbeitszeit"
+          button={menuButton}
+          onRename={() => showToast("Umbenannt")}
+          onClear={() => showToast("Verlauf geleert")}
+          onDelete={() => showToast("Notebook gelöscht")}
+        />
+      </AppHeader>
       {area !== "document" && (
-        <TabList label="Bereich" className="tablet:hidden">
-          <Tab value="files">Dateien</Tab>
-          <Tab value="chat">Chat</Tab>
+        <TabList label="Bereich" className="mb-2 tablet:hidden">
+          <Tab value="files" icon={<FilesIcon />}>
+            Dateien
+          </Tab>
+          <Tab value="chat" icon={<MessageCircle />}>
+            Chat
+          </Tab>
         </TabList>
       )}
       <div
@@ -53,12 +100,11 @@ export function Scene({ loading = false }: { loading?: boolean }) {
         <TabArea
           value="files"
           label="Dateien"
-          className={`${PANEL} ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
+          className={`min-h-0 flex-col ${visible.files} ${area === "document" ? "" : "tablet:flex"} desktop:flex`}
         >
           <Files
             loading={loading}
             workspace={workspace}
-            addButton={addButton}
             onRemove={askToRemove}
             onOpen={(id) => {
               workspace.openFile(id);

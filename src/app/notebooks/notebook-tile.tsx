@@ -1,6 +1,7 @@
-import { FileText, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { IconText } from "@/components/icon-text";
+import { FileText, MessageCircle } from "@/components/icons";
 import { Mark } from "@/components/mark";
 import type { NotebookSummary } from "@/modules/notebooks/domain/notebook";
 import { CoverSheet } from "./cover-sheet";
@@ -56,12 +57,13 @@ export function NotebookTile({
 
   const footer = (
     <div className="flex min-h-target items-center gap-3 text-caption text-ink-muted">
-      <span className="flex items-center gap-1 tabular-nums">
-        <FileText aria-hidden className="size-4" />
-        {sourceCount}
-        <span className="sr-only">
-          {sourceCount === 1 ? " Datei" : " Dateien"}
-        </span>
+      <span className="tabular-nums">
+        <IconText icon={FileText} small>
+          {sourceCount}
+          <span className="sr-only">
+            {sourceCount === 1 ? " Datei" : " Dateien"}
+          </span>
+        </IconText>
       </span>
       <span className="min-w-0 flex-1 truncate">
         <span className="sr-only">Zuletzt benutzt: </span>
@@ -103,11 +105,12 @@ export function NotebookTile({
         <div className="flex min-w-0 flex-1 flex-col gap-3 pt-4 pb-2 tablet:pt-6 tablet:pb-3">
           {heading}
           {lastQuestion && (
-            <p className="flex gap-2 text-label text-ink-muted">
-              <MessageCircle aria-hidden className="mt-mark size-4 shrink-0" />
-              <span className="sr-only">Letzte Frage:</span>
-              <span className="line-clamp-2 wrap-anywhere">{lastQuestion}</span>
-            </p>
+            <div className="text-label text-ink-muted">
+              <IconText icon={MessageCircle}>
+                <span className="sr-only">Letzte Frage: </span>
+                <span className="line-clamp-2">{lastQuestion}</span>
+              </IconText>
+            </div>
           )}
           <div className="mt-auto">{footer}</div>
         </div>

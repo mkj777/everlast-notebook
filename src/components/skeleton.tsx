@@ -68,12 +68,24 @@ function Line({
 
 const NAMES = ["80%", "95%", "65%", "85%", "70%", "90%"];
 
-/** Kacheln wie `FileTile`, für das Raster unter der Kopfzeile. */
+/** Der Titel in der Kopfzeile. */
+export function TitleSkeleton() {
+  return (
+    <Loading
+      label="Notebook wird geladen"
+      className="w-full max-w-popover tablet:px-2"
+    >
+      <Line size="title" width="60%" />
+    </Loading>
+  );
+}
+
+/** Kacheln wie `FileTile`, direkt auf dem Grund. */
 export function FilesSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading
       label="Dateien werden geladen"
-      className="grid grid-cols-2 content-start gap-2 p-3 pt-0"
+      className="grid grid-cols-2 content-start gap-2"
     >
       {Array.from({ length: count }, (_, index) => (
         <div

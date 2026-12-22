@@ -3,6 +3,8 @@
 import { useActionState, ViewTransition } from "react";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/field";
+import { IconText } from "@/components/icon-text";
+import { TriangleAlert } from "@/components/icons";
 import { Mark } from "@/components/mark";
 import type { LoginState } from "./actions";
 
@@ -60,7 +62,11 @@ export function LoginForm({
           />
           {/* Der Platz ist immer da, damit der Button beim Fehler nicht wegrutscht. */}
           <p role="alert" className="-my-2 min-h-[2lh] text-label text-danger">
-            {message && <span className="block animate-appear">{message}</span>}
+            {message && (
+              <span className="block animate-appear">
+                <IconText icon={TriangleAlert}>{message}</IconText>
+              </span>
+            )}
           </p>
           <Button type="submit" variant="primary" busy={pending}>
             Anmelden

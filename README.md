@@ -44,7 +44,7 @@ In Vercel sind die vier Variablen aus [`.env.example`](.env.example) gesetzt, nu
 
 Previews von Pull Requests bekommen keine Variablen und damit keinen Zugang zur echten Datenbank. Sie zeigen nur, ob der Build klappt. `pnpm build` bricht ab, wenn ein geheimer Schlüssel im Client-Bundle steht, auch auf Vercel.
 
-**Migrationen** spielt die [GitHub-Integration von Supabase](https://supabase.com/docs/guides/deployment/branching/github-integration) beim Merge auf `main` ein, gleichzeitig mit dem Deployment auf Vercel. Für einen Moment kann deshalb alter Code auf die neue Datenbank treffen und neuer Code auf die alte. Eine Migration ergänzt also erst nur, Altes fällt in einem späteren PR weg. Sie wird außerdem in einem eigenen PR gemergt. Code, der sie braucht, folgt erst, wenn sie in der Cloud ist (Befehl unten). Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
+**Migrationen** spielt die [GitHub-Integration von Supabase](https://supabase.com/docs/guides/deployment/branching/github-integration) beim Merge auf `main` ein, gleichzeitig mit dem Deployment auf Vercel. Für einen Moment kann deshalb alter Code auf die neue Datenbank treffen und neuer Code auf die alte. Eine Migration ergänzt also erst nur, Altes fällt in einem späteren PR weg. Neuer Code kommt kurz auch ohne sie zurecht, sonst wird die Migration vorher in einem eigenen PR gemergt. Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
 
 Ob in der Cloud etwas fehlt, zeigt dieser Befehl, nach einmal `pnpm exec supabase login`:
 

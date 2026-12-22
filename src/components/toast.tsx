@@ -40,7 +40,7 @@ function Toasts() {
         <Toast.Title className="flex-1 py-2 text-label font-medium wrap-anywhere" />
         <Toast.Close
           render={
-            <IconButton label="Meldung schließen" variant="bare">
+            <IconButton label="Meldung schließen" variant="bare" inToast>
               <Close />
             </IconButton>
           }

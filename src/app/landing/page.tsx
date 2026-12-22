@@ -1,8 +1,8 @@
-import { FileText, MessageCircle, TextQuote } from "lucide-react";
+import { TextQuote } from "lucide-react";
 import type { StaticImageData } from "next/image";
-import { ViewTransition } from "react";
+import { AppHeader } from "@/components/app-header";
 import { ButtonLink } from "@/components/button";
-import { Mark } from "@/components/mark";
+import { FileText, MessageCircle } from "@/components/icons";
 import app from "./app.webp";
 
 const STEPS = [
@@ -19,15 +19,16 @@ export default function LandingPage() {
   const image = app as StaticImageData;
   return (
     <div className="flex min-h-dvh flex-col p-safe">
-      <header className="flex min-h-[3.75rem] items-center gap-3 rounded-panel bg-surface p-2 pl-4">
-        <ViewTransition name="mark" share="mark" default="none">
-          <Mark landing className="size-8" />
-        </ViewTransition>
-        <span className="mr-auto text-label font-medium">
-          everlast-notebook
-        </span>
-        <ButtonLink href="/login">Anmelden</ButtonLink>
-      </header>
+      <AppHeader
+        home
+        actions={
+          <ButtonLink href="/login" variant="primary">
+            Anmelden
+          </ButtonLink>
+        }
+      >
+        <span className="text-label font-medium">everlast-notebook</span>
+      </AppHeader>
       <main className="@container flex flex-1 flex-col gap-10 px-2 pt-10 tablet:gap-12 tablet:px-16 tablet:pt-16">
         <div className="grid grid-cols-1 gap-8 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end desktop:gap-24">
           <div className="grid gap-4">

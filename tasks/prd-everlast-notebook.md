@@ -327,7 +327,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 
 **Akzeptanzkriterien:**
 - [x] Der Workflow `.github/workflows/claude-review.yml` folgt der Vorlage aus shellrunner
-- [x] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Pro PR gibt es höchstens ein Review
+- [x] Er reagiert auf `opened` und `ready_for_review` und überspringt Entwürfe. Von selbst gibt es pro PR höchstens ein Review, ein weiteres startet nur das Label `review-again`
 - [x] PRs aus Forks und von Bots bekommen kein Review
 
 ### US-023: Zusammenfassung und Titel nach dem Hochladen

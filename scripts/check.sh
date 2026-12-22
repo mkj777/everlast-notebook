@@ -15,7 +15,8 @@ step "Workflows (actionlint mit shellcheck)"
 # MSYS_NO_PATHCONV: Git Bash unter Windows soll die Pfade im Container nicht umschreiben.
 MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT_IMAGE" -color
 
-step "Fixer-Skripte des Review-Workflows"
+step "Skripte des Review-Workflows"
+bash .github/scripts/review.test.sh
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
     # Der Test legt Dateien an, deren Namen Windows nicht erlaubt (Anführungszeichen, Zeilenumbruch).

@@ -1,0 +1,73 @@
+name: Fixer tests
+
+# Builds and runs code of the pull request and of the fixer, called by claude-review.yml. It gets no secret, and its token may only read.
+on:
+  workflow_call:
+    inputs:
+      head:
+        description: The reviewed commit
+        type: string
+        required: true
+      patch:
+        description: The changes of the fixer in base64
+        type: string
+        required: true
+    outputs:
+      passed:
+        description: true or false; empty if the tests did not run to their end
+        value: ${{ jobs.test.outputs.passed }}
+      ran:
+        description: What ran, one line each
+        value: ${{ jobs.test.outputs.ran }}
+      log:
+        description: The output of what failed
+        value: ${{ jobs.test.outputs.log }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      passed: ${{ steps.test.outputs.passed }}
+      ran: ${{ steps.test.outputs.ran }}
+      log: ${{ steps.test.outputs.log }}
+    steps:
+      # The scripts come from the same merge commit as this workflow, not from the branch, which may still have older ones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: mv workflow/.github/scripts "$RUNNER_TEMP/scripts" && rm -rf workflow
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.head }}
+          persist-credentials: false
+
+      - name: Apply the patch
+        id: patch
+        env:
+          PATCH: ${{ inputs.patch }}
+        run: |
+          printf '%s\n' "$PATCH" > "$RUNNER_TEMP/patch"
+          PATCH_FILE="$RUNNER_TEMP/patch" bash "$RUNNER_TEMP/scripts/fixer-test.sh" prepare >> "$GITHUB_OUTPUT"
+
+      # The same setup as in ci.yml.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+        if: steps.patch.outputs.code == 'true'
+
+      - name: Test
+        id: test
+        env:
+          CODE: ${{ steps.patch.outputs.code }}
+        run: bash "$RUNNER_TEMP/scripts/fixer-test.sh" run >> "$GITHUB_OUTPUT"

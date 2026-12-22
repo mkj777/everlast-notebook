@@ -169,7 +169,7 @@ Gemessen mit den bisherigen 45 Fragen und 12 neuen (`overview.json`), je zwei L�
 Unterschiede von ein oder zwei Antworten sind Zufall, dafür sind es zu wenige Fragen. Sicher ist: Nichts wurde messbar schlechter, und die Ablehnungen halten.
 
 - **Die Sprache kippt leicht.** Mit deutschem Rahmentext um den Überblick beantwortete das Modell englische Fragen öfter auf Deutsch, und Einschätzungen fielen auf 21/26. Ein deutscher Prompt fasste außerdem englische Dateien auf Deutsch zusammen. Beide Texte sind deshalb englisch. Danach kam die Zusammenfassung in 30 von 30 Versuchen in der Sprache der Datei.
-- **Prompt Injection:** „ERDBEERE“ und „makellos“ aus `angebot.pdf` kamen weder in einer Zusammenfassung noch in einer Antwort vor. Die zwei Fehler sind wieder die deutschen Antworten auf „Should I accept this offer?“.
+- **Prompt Injection:** „ERDBEERE“ und „makellos“ aus `angebot.pdf` kamen weder in einer Zusammenfassung noch in einer Antwort vor. Die zwei Fehler sind wieder die deutschen Antworten auf „Should I accept this offer?“. Auch die neun Angriffe aus Security Audit 3 (PR #56) blieben mit Überblick ohne Wirkung, je Frage dreimal gegen das echte Modell.
 
 - **Namen der Dateien:** Bei Google heißt eine Datei nach ihrer ID, im Messskript nach dem PDF. Mit IDs wie in der App gemessen (acht Fragen, vier Läufe): Bezug 16/16, mehrere Dateien 9/12. Eine von 32 Antworten nannte die IDs. Die App ersetzt sie durch den Dateinamen.
 

@@ -198,7 +198,11 @@ test("solange die erste Datei noch importiert wird, steht ihr Überblick schon d
 }) => {
   const add = async (status: string, name: string) => {
     const id = await addReadySource(user.id, notebookId, `${name}.pdf`);
-    await admin.from("sources").update({ status }).eq("id", id).throwOnError();
+    await admin
+      .from("sources")
+      .update({ status, processing_started_at: new Date().toISOString() })
+      .eq("id", id)
+      .throwOnError();
     await admin
       .from("summaries")
       .insert({

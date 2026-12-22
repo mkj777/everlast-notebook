@@ -167,5 +167,3 @@ export function useFiles(notebookId: string, initial: Source[]) {
     },
   };
 }
-
-export type Files = ReturnType<typeof useFiles>;

@@ -70,7 +70,7 @@ export function ChatPanel({
         role="log"
         aria-label="Verlauf"
         tabIndex={0}
-        className="relative flex flex-1 flex-col overflow-y-auto px-4 py-6 -outline-offset-2 tablet:p-8"
+        className="relative flex flex-1 flex-col overflow-y-auto px-4 pt-2 pb-6 -outline-offset-2 tablet:px-8 tablet:pb-8"
       >
         {entries.length === 0 ? (
           <EmptyState

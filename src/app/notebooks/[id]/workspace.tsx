@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent } from "react";
+import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
 import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
@@ -12,7 +13,7 @@ import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
 import type { Source } from "@/modules/sources/domain/source";
 import { ChatPanel } from "./chat-panel";
-import { DocumentPanel } from "./document-panel";
+import { DocumentPanel, type OpenCitation } from "./document-panel";
 import { displayName, type FileEntry } from "./file-entry";
 import { FilesPanel } from "./files-panel";
 import { useFiles } from "./use-files";
@@ -42,8 +43,17 @@ export function Workspace({
   const [area, setArea] = useState<Area>(
     initialExchanges.length > 0 ? "chat" : "files",
   );
-  const [openId, setOpenId] = useState<string>();
-  const open = files.find(({ id }) => id === openId);
+  const {
+    file: open,
+    citation,
+    from,
+    panel,
+    scroller,
+    openFile,
+    openCitation,
+    step,
+    close,
+  } = useDocument(files, setArea);
   // Ist die offene Datei weg, bleibt auf dem Handy sonst ein leerer Bildschirm.
   const shown = area === "document" && !open ? "files" : area;
 
@@ -146,13 +156,10 @@ export function Workspace({
                 />
               }
               files={files}
-              openId={openId}
+              openId={open?.id}
               addButton={addButton}
               onAdd={(added) => void add(added)}
-              onOpen={({ id }) => {
-                setOpenId(id);
-                setArea("document");
-              }}
+              onOpen={({ id }) => openFile(id)}
               onRemove={askToRemove}
             />
           </TabArea>
@@ -165,19 +172,29 @@ export function Workspace({
               notebookId={notebook.id}
               initialExchanges={initialExchanges}
               files={files}
+              citation={citation}
+              onCitation={openCitation}
             />
           </TabArea>
           {open && (
             <section
+              ref={panel}
               aria-label="Dokument"
+              tabIndex={-1}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") close();
+              }}
               className={`${PANEL} ${visible("document")} desktop:flex`}
             >
               <DocumentPanel
                 file={open}
-                onClose={() => {
-                  setOpenId(undefined);
-                  setArea("files");
-                }}
+                citation={citation}
+                back={
+                  from === "chat" ? "Zurück zum Chat" : "Zurück zu den Dateien"
+                }
+                scroller={scroller}
+                onCitation={step}
+                onClose={close}
                 onRemove={() => askToRemove(open)}
                 onRetry={() => void retry(open.id)}
               />
@@ -195,6 +212,57 @@ export function Workspace({
       <ConfirmDialog {...notebookRemoval.dialog} finalFocus={menuButton} />
     </main>
   );
+}
+
+type OpenDocument = {
+  id: string;
+  citation?: OpenCitation;
+  /** Der Bereich, aus dem es geöffnet wurde. Dorthin führt Schließen zurück. */
+  from: "files" | "chat";
+};
+
+/** Welche Datei offen ist, an welchem Zitat, und wohin der Fokus beim Öffnen und Schließen geht. */
+function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
+  const [open, setOpen] = useState<OpenDocument>();
+  const file = files.find(({ id }) => id === open?.id);
+  const panel = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+
+  function show(next: OpenDocument) {
+    opener.current = document.activeElement;
+    // Der Fokus kann erst hin, wenn der Bereich zu sehen ist.
+    flushSync(() => {
+      setOpen(next);
+      setArea("document");
+    });
+    // Mit Pfeiltasten lässt sich gleich scrollen. Eine Datei, die nicht bereit ist, scrollt nicht.
+    (scroller.current ?? panel.current)?.focus({ preventScroll: true });
+  }
+
+  const fileOf = ({ citations, number }: OpenCitation) =>
+    citations[number - 1]!.sourceId;
+
+  return {
+    file,
+    citation: file && open?.citation,
+    from: open?.from,
+    panel,
+    scroller,
+    openFile: (id: string) => show({ id, from: "files" }),
+    openCitation: (citation: OpenCitation) =>
+      show({ id: fileOf(citation), citation, from: "chat" }),
+    /** Zur nächsten Stelle derselben Datei. Der Fokus bleibt auf dem Knopf. */
+    step: (citation: OpenCitation) =>
+      setOpen((before) => before && { ...before, citation }),
+    close() {
+      flushSync(() => {
+        setOpen(undefined);
+        setArea(open?.from ?? "files");
+      });
+      if (opener.current instanceof HTMLElement) opener.current.focus();
+    },
+  };
 }
 
 /** Fragt nach, entfernt und zeigt einen Fehler im Dialog. */

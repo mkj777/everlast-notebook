@@ -6,11 +6,11 @@
 
 ## Ergebnis
 
-Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüssel oder zu einer Antwort, die ein Angreifer über ein PDF bestimmt. Vier Schwächen sind behoben. Die wichtigste: Ein kleines PDF konnte beim Indexieren fast beliebig viel kosten, auch noch mit der Grenze aus [Audit 2](audit-02-uploads.md). Vier Punkte sind bewusst akzeptiert, darunter einer mit mittlerer Schwere: Wer den Testzugang hat, kann das Ausgabenlimit bei Google aufbrauchen.
+Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüssel oder zu einer Antwort, die ein Angreifer über ein PDF bestimmt. Von vier Schwächen sind drei behoben und eine zum Teil. Die wichtigste: Ein kleines PDF konnte beim Indexieren fast beliebig viel kosten, auch noch mit der Grenze aus [Audit 2](audit-02-uploads.md). Vier Punkte sind bewusst akzeptiert, darunter einer mit mittlerer Schwere: Wer den Testzugang hat, kann das Ausgabenlimit bei Google aufbrauchen.
 
 | Nr. | Fund | Schwere | Status |
 | --- | --- | --- | --- |
-| 1 | Text neben der Seite umgeht die Grenze für die Textmenge und löst hohe Kosten aus | mittel | behoben, [`2eaf24f`](https://github.com/mkj777/everlast-notebook/commit/2eaf24f) |
+| 1 | Text neben der Seite umgeht die Grenze für die Textmenge und löst hohe Kosten aus | mittel | teilweise behoben, [`2eaf24f`](https://github.com/mkj777/everlast-notebook/commit/2eaf24f), Rest akzeptiert |
 | 2 | Keine Content-Security-Policy, andere Seiten können die App einbetten | niedrig | behoben, [`2930c04`](https://github.com/mkj777/everlast-notebook/commit/2930c04) |
 | 3 | Eine Antwort darf beliebig lang werden | niedrig | behoben, [`288a5eb`](https://github.com/mkj777/everlast-notebook/commit/288a5eb) |
 | 4 | Bekannte Schwachstelle in `zod`, und niemand hätte es gemerkt | niedrig | behoben, [`e370ba2`](https://github.com/mkj777/everlast-notebook/commit/e370ba2) |
@@ -30,6 +30,7 @@ Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüsse
 - **Nachgestellt:** Ein PDF mit 192 KB und einer Million Zeichen auf einer Seite, die meisten davon unterhalb des Seitenrands. Die Prüfung aus Audit 2 nimmt eine so gebaute Datei an. Beim echten Import beantwortete das Modell die Frage nach dem allerletzten Satz richtig, Google hatte also auch diesen Text indexiert. Bei einer kleineren Testdatei fehlte solcher Text im Index, verlassen kann man sich darauf also nicht.
 - **Fix:** Gezählt wird jedes Zeichen, das die Seite zeichnet, egal wo. Die Grenzen selbst sind die aus Audit 2.
 - **Folge:** Damit pdf.js dabei nicht auch jede Linie einer Karte sammelt, gibt es einen Patch mit einer Zeile (`patches/`). Er wirkt nur in dieser Prüfung und muss bei jedem Update von pdf.js mit. Ohne ihn lehnte die App große Pläne mit wenig Text ab.
+- **Akzeptierter Rest:** pdf.js und Google verzeihen verschiedene Fehler. Fehlt einer Schrift im PDF die Angabe ihrer Art, zählt pdf.js auf der Seite 0 Zeichen, Google las den Text im Versuch trotzdem. Wer das kennt, umgeht die Grenze weiter. Dagegen hülfe nur, jede Datei mit einer fehlerhaften Seite abzulehnen, und das träfe auch echte Dokumente. Es braucht ein Konto, und den Schaden begrenzt wie bei Fund 5 das Ausgabenlimit.
 - **Test:** `worker-pdf-reader.test.ts` („zählt auch Text neben der Seite“ und „viel Vektorgrafik mit wenig Text“)
 
 ### 2. Keine Content-Security-Policy, andere Seiten können die App einbetten (niedrig)
@@ -66,6 +67,7 @@ Das Limit von 30 Fragen pro Minute lässt sich nicht umgehen (siehe unten), begr
 | normale Fragen | 0,1 bis 0,2 Cent | 2 bis 4 $ |
 | Fragen, die auf Kosten zielen, jede mit zweitem Versuch | rund 3,5 Cent | rund 60 $ |
 | größtmögliche PDFs, 100 pro Stunde | rund 15 Cent | 15 $ |
+| PDFs, die die Zählung umgehen (Rest von Fund 1) | 4 bis 5 $ | gestoppt vom Limit bei Google |
 
 Google selbst stoppt bei [10 $ in zehn Minuten und 250 $ im Monat](https://ai.google.dev/gemini-api/docs/rate-limits). Ist das Limit erreicht, bleibt alles Gespeicherte lesbar, aber niemand kann mehr fragen oder hochladen. Die App sagt das verständlich.
 

@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 import { AppHeader } from "@/components/app-header";
 import { ButtonLink } from "@/components/button";
-import { FileText, MessageCircle, TextQuote } from "@/components/icons";
+import { MessageCircle, Plus, TextQuote } from "@/components/icons";
 import app from "./app.webp";
 
 const STEPS = [
-  { icon: FileText, text: "PDF hochladen" },
+  { icon: Plus, text: "PDF hochladen" },
   { icon: MessageCircle, text: "Frage stellen" },
   { icon: TextQuote, text: "Vom Zitat zur Stelle springen" },
 ];

@@ -8,8 +8,8 @@ import { dayLabel } from "./day-label";
 import { NotebookMenu } from "./notebook-menu";
 import { TitleField } from "./title-field";
 
-/** Maße, die auch `NotebooksSkeleton` benutzt. */
-export const TILE = "relative overflow-hidden rounded-panel bg-surface";
+/** Ändert sich hier ein Maß, ändert es sich auch in `NotebooksSkeleton`. */
+const TILE = "relative overflow-hidden rounded-panel bg-surface";
 
 /**
  * Ein Notebook in der Übersicht. Das zuletzt benutzte (`latest`) ist größer und zeigt die letzte Frage. Der
@@ -43,7 +43,7 @@ export function NotebookTile({
     </div>
   ) : (
     <h2
-      className={`wrap-anywhere hyphens-auto ${latest ? "line-clamp-4 text-title tablet:text-display" : "line-clamp-2 text-label font-medium tablet:text-title"}`}
+      className={`shrink-0 wrap-anywhere hyphens-auto ${latest ? "line-clamp-3 text-title tablet:line-clamp-4 tablet:text-display" : "line-clamp-2 text-label font-medium tablet:text-title"}`}
     >
       <Link
         href={`/notebooks/${id}`}

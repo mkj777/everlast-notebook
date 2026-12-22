@@ -92,7 +92,7 @@ export async function listNotebooks(page: Page) {
   return Promise.all(
     links.map(async (link) => ({
       id: NOTEBOOK_PATH.exec((await link.getAttribute("href")) ?? "")![1]!,
-      title: await link.locator("span").first().innerText(),
+      title: await link.innerText(),
     })),
   );
 }

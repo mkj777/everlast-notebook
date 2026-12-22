@@ -70,7 +70,7 @@ test("anlegen öffnet das Notebook, auch bei Doppelklick nur eines", async ({
   expect(count).toBe(1);
 });
 
-test("die Liste zeigt nur eigene Notebooks, die zuletzt geänderten zuerst", async ({
+test("die Übersicht zeigt nur eigene Notebooks, das zuletzt benutzte zuerst und mit seiner letzten Frage", async ({
   page,
   user,
 }) => {
@@ -80,14 +80,35 @@ test("die Liste zeigt nur eigene Notebooks, die zuletzt geänderten zuerst", asy
   });
   await createNotebook(stranger.data.user!.id, "Geheim");
   const first = await createNotebook(user.id, "Älter");
-  await createNotebook(user.id, "Neuer");
+  const second = await createNotebook(user.id, "Neuer");
   await page.goto("/");
   const titles = page.getByRole("listitem").getByRole("link");
-  await expect(titles).toHaveText([/^Neuer/, /^Älter/]);
+  await expect(titles).toHaveText(["Neuer", "Älter"]);
 
   await addSource(first, user.id);
   await page.reload();
-  await expect(titles).toHaveText([/^Älter1 Datei, geändert am /, /^Neuer/]);
+  await expect(titles).toHaveText(["Älter", "Neuer"]);
+  await expect(row(page, "Älter")).toContainText("1 Datei");
+  await expect(row(page, "Älter")).toContainText("Heute");
+
+  // Auch eine Frage zählt. Ein anderes Notebook zeigt seine nicht.
+  for (const [notebook, content] of [
+    [first, "Wo steht das?"],
+    [second, "Wie lange gilt der Vertrag?"],
+  ])
+    await admin
+      .from("messages")
+      .insert({
+        notebook_id: notebook,
+        user_id: user.id,
+        role: "user",
+        content,
+      })
+      .throwOnError();
+  await page.reload();
+  await expect(titles).toHaveText(["Neuer", "Älter"]);
+  await expect(row(page, "Neuer")).toContainText("Wie lange gilt der Vertrag?");
+  await expect(page.getByText("Wo steht das?")).toBeHidden();
   await admin.auth.admin.deleteUser(stranger.data.user!.id);
 });
 

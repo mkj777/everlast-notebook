@@ -123,7 +123,7 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 | Grund | `canvas` | Hinter den Bereichen, sichtbar in den Abständen |
 | Bereich | `surface rounded-panel` | Dateien, Chat, Dokument, Dialog, Login |
 | Element | `surface-raised rounded-control` | Kachel, Feld, Standardbutton. Unter der Maus `surface-hover` |
-| Papier | `paper rounded-paper` | Seite des geöffneten Dokuments. Was darauf steht, steht so in der Datei |
+| Papier | `paper rounded-paper` | Seite des geöffneten Dokuments, Deckblatt in der Übersicht. Was darauf steht, steht so in der Datei |
 
 **Weiße PDF-Seiten** wirken in einer dunklen App grell. Der Viewer legt sie deshalb mit `mix-blend-multiply` auf `bg-paper`. Weiß wird dadurch wärmer und etwas dunkler, Schrift bleibt schwarz.
 
@@ -156,8 +156,12 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 
 ## Notebooks
 
-- **Liste:** Eine Zeile pro Notebook in der Lesespalte, die zuletzt geänderten zuerst: Titel, darunter Zahl der Dateien und Datum. Die ganze Zeile öffnet das Notebook. „Neues Notebook“ steht neben der Überschrift, im Leerzustand darunter.
-- **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Liste und im Notebook.
+- **Übersicht:** Eine Kachel pro Notebook, das zuletzt benutzte zuerst. Benutzt heißt: umbenannt, eine Datei hinzugefügt oder gefragt. Oben liegen die Deckblätter, darunter Titel, Zahl der Dateien und Tag („Heute“, „Gestern“, „19. Dez.“). Die ganze Kachel öffnet das Notebook.
+- **Das zuletzt benutzte** ist doppelt so breit und zeigt die letzte Frage. Ist es das einzige, bekommt es die ganze Breite.
+- **Raster:** Auf dem Handy zwei Spalten, darüber so viele, wie hineinpassen, mindestens 15 rem breit, ab 1200 px 18 rem. Alle Kacheln einer Zeile sind gleich hoch. Ein langer Titel wird gekürzt, die Kachel wächst nicht.
+- **Deckblatt:** Das Bild der ersten Seite auf `paper`, oben abgerundet, unten angeschnitten. Höchstens zwei pro Notebook, zuerst die ältesten mit Bild. Das zweite schaut am Rand hervor und sagt: Hier ist mehr. Kein Stapel, kein Schatten.
+- **Ohne Bild** liegt dort ein dunkles Blatt mit dem Datei-Icon: solange es entsteht, bei einer fehlgeschlagenen Datei und wenn sich die Seite nicht zeichnen lässt. Hell wird das Blatt erst mit dem Bild. Ein Notebook ohne Dateien zeigt das Zeichen in `quiet`.
+- **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Übersicht und im Notebook.
 - **Umbenennen:** Das Feld ersetzt den Titel an seiner Stelle. Enter oder Verlassen speichert, Escape bricht ab. Im Notebook öffnet es auch ein Klick auf den Titel. Bei einem Fehler bleibt es offen, die Meldung steht darunter.
 - **Name von selbst:** „Unbenanntes Notebook“ heißt nach der ersten Datei, sobald sie zusammengefasst ist. Der Titel wechselt ohne Hinweis. Ein selbst vergebener Name bleibt immer.
 - **Löschen:** Der Dialog nennt Titel und Zahl der Dateien. Klappt es nicht, bleibt er offen und das Notebook erhalten.
@@ -213,7 +217,7 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 
 | Rolle | Klasse |
 | --- | --- |
-| Login, Liste der Notebooks | `text-display`, einmal pro Seite |
+| Login, Übersicht: Überschrift und zuletzt benutztes Notebook (ab `tablet`) | `text-display` |
 | Titel des Notebooks, eines Dialogs, einer Meldung | `text-title` |
 | Frage, Antwort, Text im Feld | `text-body`, ist Standard |
 | Dateiname, Button, Tab, Menü | `text-label font-medium` |

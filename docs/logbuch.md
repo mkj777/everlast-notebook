@@ -6,6 +6,15 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Das Bild der ersten Seite zeichnet der Browser, nicht der Server
+
+- **Problem:** Die Übersicht soll die erste Seite jeder Datei zeigen. Naheliegend wäre, sie beim Verarbeiten auf dem Server zu zeichnen.
+- **Warum nicht:** Der Server liest fremde PDFs bisher nur, Bilder entpackt er nicht. Zum Zeichnen bräuchte er eine weitere Bibliothek mit nativem Code, und Audit 2 nennt genau das einen Angriffsweg: Eine Datei mit 2 KB kann endlos zeichnen lassen, und das träfe alle.
+- **Lösung:** Der Browser hat pdf.js für den Viewer schon dabei. Er zeichnet das Bild, sobald der Server die Datei geprüft hat, und schickt ein JPEG mit höchstens 64 KB. Schlimmstenfalls schadet eine präparierte Datei nur dem Tab dessen, der sie hochgeladen hat. Nach 5 Sekunden bricht er ab, nach drei Versuchen bleibt es beim Icon.
+- **Nebenbei gelöst:** Dateien von früher brauchen kein Skript. Fehlt ein Bild, zeichnet es der nächste Besuch der Übersicht.
+- **Ablage in der Datenbank statt im Storage:** Dort verschwindet es von selbst mit Datei, Notebook und Konto. Im Storage bliebe es beim Löschen eines Kontos liegen, wie heute die PDFs (Audit 2, Fund 7). Der Preis ist Platz: höchstens 1.200 Bilder und 80 MB, pro Konto die Hälfte.
+- **Beleg:** `tests/integration/covers.test.ts`, `tests/e2e/covers.spec.ts`, [#51](https://github.com/mkj777/everlast-notebook/issues/51)
+
 ### ⭐ Erst die fertige Suche, dann gezielt eine eigene
 
 - **Problem:** Bei Fragen über mehrere Dateien fehlten Belege, oder die App antwortete gar nicht. „Was haben die beiden gemeinsam?“ gelang nur manchmal.

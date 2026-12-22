@@ -110,7 +110,7 @@ function paint(page: PDFPageProxy, canvas: HTMLCanvasElement, width: number) {
 }
 
 /** Ein PDF kann endlos zeichnen lassen und dabei immer mehr Speicher belegen (Audit 2, Fund 5). */
-const DRAW_MS = 6_000;
+const DRAW_MS = 5_000;
 
 /** Zeichnet nur die erste Seite, ohne sie anzuzeigen. Was unter `maxHeight` liegt, fehlt. */
 export async function drawFirstPage(

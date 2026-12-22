@@ -363,6 +363,20 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
+### US-025: Übersicht mit Deckblättern
+**Beschreibung:** Als Nutzer möchte ich in der Übersicht auf einen Blick erkennen, welches Notebook welches ist und woran ich zuletzt gearbeitet habe.
+
+**Akzeptanzkriterien:**
+- [x] Jedes Notebook zeigt die erste Seite seiner Dateien. Das zuletzt benutzte ist größer und zeigt die letzte Frage
+- [x] Ein Deckblatt sieht nur, wem die Datei gehört, speichern kann es nur der Server. Mit der Datei, dem Notebook und dem Nutzer verschwindet es
+- [x] Fehlt das Bild oder lässt sich die Seite nicht zeichnen, steht dort das Datei-Icon. Der Upload hängt nicht davon ab
+- [x] Dateien von früher bekommen ihr Bild, sobald jemand die Übersicht öffnet
+- [x] Die Übersicht passt mit keinem, einem und vielen Notebooks und mit sehr langen Titeln, am Desktop und bei 375 px
+- [x] Das Skeleton liegt genau dort, wo die Kacheln erscheinen
+- [x] Anlegen, Öffnen, Umbenennen und Löschen gehen wie bisher, auch mit der Tastatur
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
+
 ## 4. Funktionale Anforderungen
 
 - FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Alle Seiten außer `/login` (und gegebenenfalls `/signup`) verlangen eine Session.
@@ -429,6 +443,7 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 - `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (altes Dokument bei Google, nur noch zum Löschen), created_at
 - `passages`: source_id, position, page, content, embedding. Die Abschnitte für die Suche. Nur ein Zwischenspeicher: Fehlen sie, entstehen sie neu aus dem PDF
 - `summaries`: source_id, status, started_at, content, topic. Eigene Tabelle, damit Dateien auch ohne sie funktionieren
+- `covers`: source_id, image (JPEG der ersten Seite), attempts, started_at. Eigene Tabelle, damit die Übersicht auch ohne sie funktioniert
 - `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: source_id, page, quoted_text), created_at
 
 Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich die Suche später ändert.

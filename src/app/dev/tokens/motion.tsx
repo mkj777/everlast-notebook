@@ -55,7 +55,7 @@ function Sizes() {
   const [run, setRun] = useState(0);
   return (
     <>
-      <div className="flex items-end justify-center gap-10 self-center">
+      <div className="flex items-end justify-center gap-4 self-center tablet:gap-10">
         <Mark key={run} draw className="size-[10rem]" />
         <Mark className="size-12" />
         <Mark className="size-8" />

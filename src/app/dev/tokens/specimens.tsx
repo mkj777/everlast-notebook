@@ -107,7 +107,7 @@ function Specimen({ token: { name } }: { token: Token }) {
   if (name === "--animate-busy")
     return (
       <div
-        className="size-6 rounded-panel bg-busy"
+        className="size-6 rounded-panel bg-accent"
         style={{ animation: value }}
       />
     );

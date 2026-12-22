@@ -11,6 +11,8 @@ type FieldProps = {
   label: string;
   /** Was los ist und was hilft. Färbt den Rahmen und steht unter dem Feld. */
   error?: string;
+  /** Der Fehler steht woanders, zum Beispiel unter dem Formular. Färbt nur den Rahmen. */
+  invalid?: boolean;
   /** Was man vor dem Ausfüllen wissen muss, oder warum das Feld gesperrt ist. */
   hint?: string;
 };
@@ -18,13 +20,14 @@ type FieldProps = {
 function Frame({
   label,
   error,
+  invalid = Boolean(error),
   hint,
   disabled,
   children,
 }: FieldProps & { disabled?: boolean; children: ReactNode }) {
   return (
     <Field.Root
-      invalid={Boolean(error)}
+      invalid={invalid}
       disabled={disabled}
       className="grid grid-cols-1 content-start gap-2"
     >
@@ -51,12 +54,19 @@ function Frame({
 export function TextField({
   label,
   error,
+  invalid,
   hint,
   disabled,
   ...props
 }: Omit<ComponentProps<"input">, "className"> & FieldProps) {
   return (
-    <Frame label={label} error={error} hint={hint} disabled={disabled}>
+    <Frame
+      label={label}
+      error={error}
+      invalid={invalid}
+      hint={hint}
+      disabled={disabled}
+    >
       <Input {...props} className={CONTROL} />
     </Frame>
   );
@@ -66,13 +76,20 @@ export function TextField({
 export function TextArea({
   label,
   error,
+  invalid,
   hint,
   disabled,
   rows = 3,
   ...props
 }: Omit<ComponentProps<"textarea">, "className"> & FieldProps) {
   return (
-    <Frame label={label} error={error} hint={hint} disabled={disabled}>
+    <Frame
+      label={label}
+      error={error}
+      invalid={invalid}
+      hint={hint}
+      disabled={disabled}
+    >
       <Field.Control
         render={<textarea {...props} rows={rows} />}
         className={`${CONTROL} field-sizing-content resize-none`}

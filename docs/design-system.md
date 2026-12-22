@@ -1,6 +1,6 @@
 # Design-System
 
-Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren, darunter steht jede Basis-Komponente in ihren Zuständen.
+Regeln für jede Oberfläche der App. Die Werte stehen in den [Design-Tokens](design-tokens.md). Wie alles zusammen aussieht, zeigt die Musterseite: `pnpm dev` starten, `/dev/tokens` öffnen. Dort lässt sich die App-Ansicht ausprobieren, darunter stehen das Zeichen, jede Animation zum Abspielen und jede Basis-Komponente in ihren Zuständen.
 
 ## Idee
 
@@ -18,7 +18,7 @@ Sie stammen aus einem Vergleich von elf Seiten am 21.12.2026 (Henge, Vipp, Buste
 
 | Beobachtung | Regel hier |
 | --- | --- |
-| Farbe sitzt auf kleinen Flächen: roter Punkt bei Leica, rote Knöpfe bei Teenage Engineering | Kräftiges Grün gibt es nur an Zitaten, an der Hauptaktion und als Rahmen um das, was offen ist oder den Fokus hat. Der Knopf zum Senden wird erst grün, wenn etwas im Feld steht |
+| Farbe sitzt auf kleinen Flächen: roter Punkt bei Leica, rote Knöpfe bei Teenage Engineering | Kräftiges Grün gibt es nur an Zitaten, an der Hauptaktion, im Zeichen und als Rahmen um das, was offen ist oder den Fokus hat. Der Knopf zum Senden wird erst grün, wenn etwas im Feld steht |
 | Vier bis 63 Wörter pro Bildschirmhöhe bei Teenage Engineering, Vipp, Henge und Linear | Jedes Wort braucht einen Grund, siehe [Text](#text) |
 | Linear: Struktur spürt man, man sieht sie nicht | Bereiche trennen sich durch Helligkeit und 8 px Abstand, nicht durch Linien |
 | Linear richtet Beschriftungen, Symbole und Buttons streng aneinander aus | Kopfzeilen sind 60 px hoch, Kacheln und Papier beginnen auf derselben Höhe |
@@ -32,6 +32,76 @@ Daran erkennt man einen Verstoß:
 - eine dritte Fläche in einer Kachel
 - Versalien, eine kleine Zeile über einer Überschrift, ein farbiger Strich am linken Rand
 - ein Bedienelement, das man erst durch Ausprobieren findet
+- ein drehender Kreis, Punkte oder ein Lichtstreifen als Ladeanzeige
+
+## Zeichen
+
+Zwei Linien, Frage und Quelle, schwingen von außen ein und treffen sich an der belegten Stelle. Zusammen ergeben sie ein N wie Notebook. Die Frage ist hell, die Quelle grün, wie im Rest der App.
+
+- **Bau:** Beide Linien sind dieselbe Kurve, um 180° gedreht. In der Mitte gehen sie ohne Knick ineinander über. Davon leben die Animationen: Eine Linie kann auf der Bahn der anderen weiterlaufen.
+- **Dateien:** `src/components/mark-path.ts` enthält die Kurven, `mark.tsx` das Zeichen in der App, `mark.svg` das Icon im Browser-Tab. Es hat einen dunklen Grund, damit die helle Linie auch in einem hellen Tab zu sehen ist.
+- **Größe:** ab 16 px. Freiraum ringsum mindestens eine Strichstärke.
+
+| Ton | Farben | Wo |
+| --- | --- | --- |
+| `duo` | `ink` und `accent` | Kopfzeile, Warten, Auftakt |
+| `mono` | Schriftfarbe, die Quelle schwächer | Im Button |
+| `quiet` | `surface-hover` und `accent-soft` | Groß auf der Login-Seite, solange nichts passiert |
+
+| Zustand | Bedeutung |
+| --- | --- |
+| `still` | Die Linien treffen sich |
+| `busy` | Sie suchen: laufen auf die andere Seite und zurück |
+| `apart` | Sie finden nicht zusammen, zum Beispiel bei falschem Passwort |
+| `gone` | Fertig: Sie ziehen sich in die Mitte zurück und machen Platz |
+
+## Bewegung
+
+Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niemand wartet auf eine Animation: Auch wenn sie noch läuft, ist die Seite schon bedienbar.
+
+| Anlass | Was sich bewegt | Dauer | Verlauf |
+| --- | --- | --- | --- |
+| Maus, Fokus | Farbe | `quick` | `enter` |
+| Klick auf einen Button | Er gibt 2 % nach | `quick` | `enter` |
+| Dialog, Menü | Öffnen und Schließen | `move` | `enter`, `exit` |
+| Erstes Öffnen der App | Auftakt: Linien laufen von den Rändern herein, 100 ms versetzt, dann fliegt das Zeichen an seinen Platz | 1,3 s und 560 ms | eigener, dann `flow` |
+| Warten | Linien laufen in einer Schleife hin und zurück, die zweite 320 ms später | 3,6 s je Runde | `flow` |
+| Antwort ist da | Linien ziehen sich in die Mitte zurück, die Antwort blendet ein | `move`, dann 480 ms | `flow`, `enter` |
+| Zitat geöffnet | Grün zieht sich über die Stelle | 480 ms | `enter` |
+| Anmelden | siehe [Login und Logout](#login-und-logout) | | |
+
+- **Auftakt:** Einmal pro Sitzung eines Tabs, auf der ersten Seite. Klick, Taste oder Eingabe überspringen ihn. Er landet auf dem Zeichen mit `landing`. Ist keins zu sehen, blendet er aus.
+- **Aus der Schleife heraus:** Endet das Warten, laufen die Linien von dort weiter, wo sie gerade sind. Es gibt keinen Sprung zurück an den Anfang.
+- **Überlappen:** Zwei Dinge starten nie gleichzeitig und warten nie ganz aufeinander.
+- **Womit:** Reines CSS und SVG. Bewegt werden `transform`, `opacity` und der Versatz der gestrichelten Linie. Nur das Ende der Schleife braucht die Web Animations API.
+- **Seitenwechsel:** `<ViewTransition>` von React, wenn ein Element auf beiden Seiten vorkommt.
+
+## Laden
+
+| Was lädt | Anzeige |
+| --- | --- |
+| Ein Bereich, dessen Aufbau feststeht | Skeleton aus `skeleton.tsx`: Notebooks, Dateien, Chatverlauf, Dokument |
+| Die Antwort auf eine Frage | `Waiting` mit Zeichen und Text |
+| Eine Aktion | Zeichen im Button, der Name bleibt stehen |
+| Eine Datei wird verarbeitet | Ihr Icon atmet, der Status steht darunter |
+
+- **Maße:** Ein Skeleton hat die Abstände, Zeilenhöhen und Radien des echten Inhalts. Der Balken ist so hoch wie die Buchstaben, die Zeile so hoch wie die Zeile. Ändert sich eine Komponente, ändert sich ihr Skeleton mit.
+- **Kurz laden zeigt nichts:** Die Umrisse blenden erst nach 120 ms ein.
+- **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild.
+- **Kopfzeilen bleiben stehen.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt.
+
+## Login und Logout
+
+Zwei Bereiche wie in der App: links das große Zeichen, rechts das Formular. Auf dem Handy liegt das Zeichen darüber.
+
+| Zustand | Formular | Zeichen |
+| --- | --- | --- |
+| Ruhe | | `quiet`, ruht |
+| Klick, lädt | Button zeigt das Zeichen, der Name bleibt | wird hell und sucht |
+| Falsches Passwort | Beide Felder mit Rahmen in `danger`, eine Meldung darunter. Ihr Platz ist immer frei, nichts rutscht | verblasst, die Linien finden nicht zusammen |
+| Erfolg | Die Startseite ist sofort da | wandert in ihre Kopfzeile |
+
+Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
 
 ## Flächen
 
@@ -126,7 +196,7 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 | Zustand | Aussehen |
 | --- | --- |
 | Leer | Datei-Icons, ein Satz, die Hauptaktion „Hinzufügen“ in `accent`. Der ganze Bereich nimmt Dateien an |
-| Lädt | Drei Punkte in `busy` und „Sucht in 3 Dateien“, an der Stelle der Antwort. `role="status"` |
+| Lädt | Das Zeichen sucht, daneben „Sucht in 3 Dateien“, an der Stelle der Antwort. `role="status"`. Alles Weitere unter [Laden](#laden) |
 | Fehler | Text in `danger`: was los ist und was hilft. Bei Vorübergehendem darunter „Erneut versuchen“. Steht dort, wo er auftrat. `role="alert"` |
 | Keine Treffer | „Dazu steht nichts in deinen Dateien.“ und was man tun kann, in `ink-muted`. Es ist kein Fehler und deshalb nicht rot |
 
@@ -140,7 +210,7 @@ Ein gesperrtes Element sagt, warum. Beispiel: Ohne bereite Datei steht im Eingab
 - **Größe:** Jedes Bedienelement hat eine Klickfläche von mindestens 44 × 44 px (`min-h-target`, `size-target`).
 - **Tastatur:** Verhalten kommt von Base UI. Was die Maus beim Überfahren zeigt, zeigt auch der Fokus. Scrollende Bereiche sind mit Tab erreichbar.
 - **Erzwungene Farben** (Windows-Kontrastdesigns): Flächenfarben fallen weg. Kacheln, gefüllte Buttons, Sprechblasen und Marken haben deshalb einen durchsichtigen Rahmen (`border border-transparent`), der dann sichtbar wird. Die offene Datei wird unterstrichen.
-- **Bewegung:** `prefers-reduced-motion` wirkt über die Tokens und braucht in Komponenten keinen eigenen Code.
+- **Bewegung:** `prefers-reduced-motion` wirkt über die Tokens und braucht in Komponenten keinen eigenen Code. Das Zeichen steht dann still, der Text daneben sagt, was passiert. Der Auftakt zeigt das fertige Zeichen und blendet aus.
 
 ## Nur dunkel
 
@@ -157,7 +227,7 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 
 | Komponente | Grundlage in Base UI | Varianten und Zustände |
 | --- | --- | --- |
-| Button | `Button` | Hauptaktion (`accent`), Standard (`surface-raised`), auf Flächen ohne Kontrast mit Rahmen (`line-strong`), Löschen (`danger`), nur Symbol. Lädt: Breite und Name bleiben, davor die drei Punkte |
+| Button | `Button` | Hauptaktion (`accent`), Standard (`surface-raised`), auf Flächen ohne Kontrast mit Rahmen (`line-strong`), Löschen (`danger`), nur Symbol. Lädt: Breite und Name bleiben, davor das Zeichen |
 | Textfeld, Textarea | `Field`, `Input` | `surface-raised rounded-control` mit Rahmen `line-strong`, mit Fokus `accent`, bei Fehler `danger` mit Text darunter. Label darüber. Nur das Eingabefeld im Chat hat stattdessen ein `aria-label` |
 | Dialog | `Dialog` | `max-w-dialog bg-surface p-8 rounded-panel shadow-popup z-dialog`, Hintergrund `overlay` |
 | Bestätigungsdialog | `AlertDialog` | Nennt, was verloren geht. Fokus zuerst auf „Abbrechen“ |

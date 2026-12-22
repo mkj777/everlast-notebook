@@ -36,7 +36,6 @@
   --color-citation-paper: #cfe3bd;
 
   /* Farben: Zustände */
-  --color-busy: #86b86b;
   --color-danger: #ee917e;
   --color-danger-hover: #f4ac9d;
 
@@ -106,12 +105,25 @@
   /* Bewegung */
   --transition-duration-quick: 120ms;
   --transition-duration-move: 240ms;
+  --transition-duration-flow: 480ms;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.6, 0, 1, 0.6);
+  --ease-flow: cubic-bezier(0.6, 0, 0.25, 1);
   --default-transition-duration: var(--transition-duration-quick);
   --default-transition-timing-function: var(--ease-enter);
   --animate-mark: mark 480ms var(--ease-enter) both;
   --animate-busy: busy 1.4s ease-in-out infinite;
+  --animate-arrive: arrive 1200ms cubic-bezier(0.33, 0.1, 0.08, 1) both;
+  --animate-land: land 560ms var(--ease-flow) both;
+  --animate-part: part 720ms var(--ease-exit) both;
+  --animate-draw: draw 960ms var(--ease-enter) both;
+  --animate-seek:
+    seek 3.6s var(--ease-flow) infinite,
+    seek-length 1.8s var(--ease-flow) infinite;
+  --animate-appear: appear 480ms var(--ease-enter) both;
+  --animate-leave: leave 480ms var(--ease-flow) both;
+  --animate-cover: cover 240ms var(--ease-enter) both;
+  --animate-skeleton: skeleton 2.4s ease-in-out infinite;
 
   /* Breakpoints */
   --breakpoint-tablet: 48rem;
@@ -122,6 +134,7 @@
   --z-index-dialog: 20;
   --z-index-popup: 30;
   --z-index-toast: 40;
+  --z-index-intro: 50;
 
   /* Der Marker zieht von links nach rechts über die Stelle. */
   @keyframes mark {
@@ -139,6 +152,81 @@
       opacity: 0.35;
     }
   }
+
+  /*
+   * Auftakt: Eine Linie von 120 Einheiten läuft über den Anlauf von 190.6 Einheiten ins
+   * Zeichen. Sie beginnt knapp außerhalb des Bildschirms, sonst bliebe er auf dem Handy erst
+   * leer. Der Beginn ist auf 160 px Kantenlänge gerechnet, siehe intro.tsx.
+   */
+  @keyframes arrive {
+    from {
+      stroke-dashoffset: clamp(-30px, 11.5vw - 71px, 120px);
+    }
+    to {
+      stroke-dashoffset: -190.6;
+    }
+  }
+
+  /* Das Zeichen fliegt an seinen Platz auf der Seite. Den Ort setzt intro-script.ts. */
+  @keyframes land {
+    to {
+      transform: var(--land, none);
+    }
+  }
+
+  /* Abmelden: der Weg zurück, die Linien verlassen das Zeichen nach außen. */
+  @keyframes part {
+    from {
+      stroke-dashoffset: -190.6;
+    }
+    to {
+      stroke-dashoffset: 120;
+    }
+  }
+
+  /* Beide Linien wachsen von außen zur Mitte. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 50;
+    }
+  }
+
+  /* Suche: hinüber auf die Bahn der anderen Linie und zurück, dabei kürzer. */
+  @keyframes seek {
+    50% {
+      stroke-dashoffset: -50;
+    }
+  }
+  @keyframes seek-length {
+    50% {
+      stroke-dasharray: 28 200;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 var(--spacing-2);
+    }
+  }
+
+  @keyframes cover {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes skeleton {
+    50% {
+      opacity: 0.45;
+    }
+  }
 }
 
 /* Weniger Bewegung gilt überall, ohne dass eine Komponente daran denken muss. */
@@ -146,8 +234,17 @@
   :root {
     --transition-duration-quick: 0ms;
     --transition-duration-move: 0ms;
+    --transition-duration-flow: 0ms;
     --animate-mark: none;
     --animate-busy: none;
+    --animate-arrive: none;
+    --animate-land: none;
+    --animate-part: none;
+    --animate-draw: none;
+    --animate-seek: none;
+    --animate-appear: none;
+    --animate-skeleton: none;
+    --animate-cover: none;
   }
 }
 
@@ -185,4 +282,26 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
+
+/* Das Zeichen wandert nach dem Anmelden vom Login in die Kopfzeile, siehe login-form.tsx. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.mark) {
+  animation-duration: var(--transition-duration-flow);
+  animation-timing-function: var(--ease-flow);
+}
+/* Das große Bild fliegt und wird erst am Ziel getauscht. Das kleine wäre vergrößert unscharf. */
+::view-transition-old(.mark),
+::view-transition-new(.mark) {
+  animation-duration: var(--transition-duration-quick);
+  animation-delay: calc(
+    var(--transition-duration-flow) - var(--transition-duration-quick)
+  );
+  animation-fill-mode: both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--transition-duration-move);
 }

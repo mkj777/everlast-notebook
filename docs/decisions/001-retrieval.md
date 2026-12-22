@@ -103,10 +103,10 @@ Das Modell bekommt die letzten fünf beantworteten Fragen, von jeder Antwort hö
 
 Der Verlauf ist nie ein Beleg. Auch bei einer Folgefrage zählen nur Zitate, die File Search zu dieser Antwort liefert.
 
-Geprüft mit acht echten Anfragen an das BDSG, je eine pro Fall. Das ist eine Stichprobe, keine Messreihe:
+Geprüft mit wenigen echten Anfragen an das BDSG. Das ist eine Stichprobe, keine Messreihe:
 - Bis zu drei Codewörter im Verlauf hielten das Modell nicht davon ab, die nächste Frage richtig und mit Zitat zu beantworten (3 von 3).
 - Nach „Wie hoch ist der Mindestlohn?“ ohne Treffer blieb „Und wie hoch ist er in Österreich?“ ohne Treffer, obwohl es davor um etwas anderes ging.
-- „Und wie oft kann die Person danach noch einmal gewählt werden?“ fand nach der Frage zur Amtszeit die richtige Seite.
+- In der App, nach der Frage zur Videoüberwachung: „Und wann müssen die Daten gelöscht werden?“ fand mit Verlauf zweimal von zwei die Löschregel für Videodaten (§ 4, Seite 7). Ohne Verlauf kam zweimal von zwei die allgemeine Regel.
 
 ### Limits und Kosten
 

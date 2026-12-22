@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gästemappe: Das Ferienhaus am See</title>
+    <style>
+      @font-face {
+        font-family: "Hanken Grotesk";
+        src: url("../../src/app/fonts/hanken-grotesk-latin-wght-normal.woff2");
+        font-weight: 100 900;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #1d2a26;
+        --muted: #5c6b65;
+        --green: #2f5d4a;
+        --soft: #e8efe9;
+        --line: #cfdad2;
+      }
+      body {
+        color: var(--ink);
+        font:
+          400 11pt/1.55 "Hanken Grotesk",
+          sans-serif;
+        print-color-adjust: exact;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        padding: 24mm 24mm 26mm;
+        overflow: hidden;
+        break-after: page;
+      }
+      .page:last-child {
+        break-after: auto;
+      }
+      h1 {
+        font-size: 44pt;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin-bottom: 8mm;
+        padding-bottom: 4mm;
+        border-bottom: 0.6mm solid var(--green);
+        color: var(--green);
+        font-size: 25pt;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        margin: 6.5mm 0 1.5mm;
+        font-size: 13pt;
+        font-weight: 650;
+      }
+      p + p {
+        margin-top: 2.5mm;
+      }
+      ol,
+      ul {
+        padding-left: 6mm;
+      }
+      li {
+        margin-top: 1.2mm;
+      }
+      li::marker {
+        color: var(--green);
+        font-weight: 650;
+      }
+      .note {
+        margin-top: 7mm;
+        padding: 4.5mm 5.5mm;
+        border-radius: 3mm;
+        background: var(--soft);
+      }
+      table {
+        width: 100%;
+        margin-top: 2mm;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 2.3mm 0;
+        border-bottom: 0.2mm solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-size: 9.5pt;
+        font-weight: 600;
+      }
+      td + td,
+      th + th {
+        padding-left: 6mm;
+      }
+      td:last-child {
+        font-weight: 600;
+      }
+      footer {
+        position: absolute;
+        right: 24mm;
+        bottom: 12mm;
+        left: 24mm;
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 9pt;
+      }
+      .cover {
+        padding: 0;
+        background: var(--soft);
+      }
+      .cover svg {
+        display: block;
+        width: 210mm;
+        height: 184mm;
+      }
+      .cover div {
+        padding: 16mm 24mm 0;
+      }
+      .cover .intro {
+        max-width: 135mm;
+        margin-top: 7mm;
+        font-size: 13pt;
+      }
+      .cover .example {
+        max-width: 135mm;
+        margin-top: 7mm;
+        color: var(--muted);
+        font-size: 9.5pt;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page cover">
+      <svg
+        viewBox="0 0 210 158"
+        preserveAspectRatio="xMinYMax slice"
+        aria-hidden="true"
+      >
+        <rect width="210" height="158" fill="#f3dfc1" />
+        <circle cx="152" cy="46" r="17" fill="#e9a663" />
+        <path
+          d="M0 82 38 50l26 22 32-34 38 38 26-18 50 34v66H0z"
+          fill="#9db8a8"
+        />
+        <path d="M0 98 30 80l40 16 44-20 46 20 50-14v40H0z" fill="#5f8a75" />
+        <rect y="112" width="210" height="46" fill="#7fb0b5" />
+        <path
+          d="M118 122h54M134 129h28M20 140h46M84 147h70M36 151h20"
+          stroke="#cfe3e2"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+        <path d="M0 108q50-7 104 6-40 8-104 6z" fill="#2f5d4a" />
+        <path d="M34 84h40v26H34z" fill="#f7f3ea" />
+        <path d="M29 86 54 66l25 20z" fill="#8a4b38" />
+        <path d="M65 68h5v10h-5z" fill="#6f3a2b" />
+        <path d="M49 95h9v15h-9z" fill="#2f5d4a" />
+        <path d="M38 92h7v8h-7zM62 92h8v8h-8z" fill="#e9a663" />
+        <path
+          d="M92 114h34v2.4H92zM98 116h1.6v9H98zM110 116h1.6v9h-1.6zM122 116h1.6v9H122z"
+          fill="#8a6a4d"
+        />
+        <path d="M14 110V92M22 111V88" stroke="#5b4636" stroke-width="1.6" />
+        <path d="m14 70 7 26H7zM22 62l8 30H14z" fill="#234838" />
+      </svg>
+      <div>
+        <h1>Das Ferienhaus am See</h1>
+        <p class="intro">
+          Gästemappe mit allem, was ihr für euren Aufenthalt wissen müsst:
+          Anreise, Sauna und Ofen, Hausordnung, Preise und Abreise.
+        </p>
+        <p class="example">
+          Ein erfundenes Beispiel. Haus, Preise und Regeln gibt es nicht.
+        </p>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>Ankommen</h2>
+      <p>
+        Schön, dass ihr da seid. Das Haus hat drei Schlafzimmer für höchstens
+        sechs Personen, eine Küche, ein Wohnzimmer mit Kaminofen, zwei Bäder und
+        eine Sauna im Garten. Zum Steg am See sind es achtzig Meter.
+      </p>
+      <h3>Anreise und Schlüssel</h3>
+      <p>
+        Ihr könnt am Anreisetag ab 16 Uhr ins Haus. Der Schlüssel liegt im
+        Schlüsselkasten rechts neben der Haustür. Den vierstelligen Code bekommt
+        ihr am Tag vor der Anreise per Nachricht. Kommt ihr später als 22 Uhr
+        an, geht bitte leise ins Haus, die Nachbarn schlafen dann schon.
+      </p>
+      <h3>Parken</h3>
+      <p>
+        Vor dem Haus ist Platz für zwei Autos. Weitere Autos parken auf dem
+        Wanderparkplatz am Ende der Straße, von dort lauft ihr fünf Minuten. Der
+        Weg zum See ist Rettungsweg und muss immer frei bleiben.
+      </p>
+      <h3>WLAN</h3>
+      <p>
+        Name und Passwort stehen auf dem Kärtchen am Kühlschrank. Das WLAN
+        reicht bis auf die Terrasse, am Steg ist es zu schwach. Geht nichts
+        mehr, zieht den Stecker des Routers im Flur und steckt ihn nach zehn
+        Sekunden wieder ein.
+      </p>
+      <h3>Heizung und warmes Wasser</h3>
+      <p>
+        Jeder Raum hat ein eigenes Thermostat. Stufe 3 entspricht etwa 20 Grad.
+        Nachts zwischen 23 und 6 Uhr senkt sich die Heizung von selbst ab. Der
+        Speicher reicht für etwa fünf Duschen hintereinander, danach braucht er
+        eine Stunde.
+      </p>
+      <footer><span>Gästemappe</span><span>2</span></footer>
+    </section>
+
+    <section class="page">
+      <h2>Sauna und Kaminofen</h2>
+      <h3>Die Sauna anheizen</h3>
+      <ol>
+        <li>Prüft, dass nichts auf dem Saunaofen liegt.</li>
+        <li>Schaltet den roten Hauptschalter außen neben der Saunatür ein.</li>
+        <li>Stellt am Drehregler 80 Grad ein, nie mehr als 90 Grad.</li>
+        <li>Wartet 45 Minuten, bis die Sauna warm ist.</li>
+      </ol>
+      <p style="margin-top: 3mm">
+        Nach drei Stunden schaltet sich der Ofen von selbst ab. Dreht danach
+        trotzdem den Hauptschalter aus und lasst die Tür zum Trocknen offen.
+      </p>
+      <h3>Regeln in der Sauna</h3>
+      <p>
+        Kinder unter 12 Jahren dürfen die Sauna nur zusammen mit einem
+        Erwachsenen benutzen. Für Kinder unter 6 Jahren ist sie nicht geeignet.
+        Legt immer ein großes Handtuch unter. Für den Aufguss nehmt ihr nur
+        Wasser und das Konzentrat aus dem Regal, höchstens zwei Kellen auf
+        einmal. Alkohol ist in der Sauna verboten. Die Sauna ist bis 22 Uhr
+        erlaubt.
+      </p>
+      <h3>Der Kaminofen im Wohnzimmer</h3>
+      <p>
+        Öffnet zuerst den Luftschieber unter der Scheibe ganz. Schichtet zwei
+        Scheite, legt einen Anzünder darauf und zündet ihn von oben an. Brennt
+        das Holz gut, schiebt ihr den Luftschieber halb zu. Legt nie mehr als
+        zwei Scheite nach. Verbrennt kein Papier, keinen Karton und keinen Müll,
+        sonst verrußt die Scheibe.
+      </p>
+      <p class="note">
+        Asche bleibt über Nacht im Ofen und kommt erst kalt in den Metalleimer
+        auf der Terrasse. Heiße Asche gehört nie in die Mülltonne.
+      </p>
+      <footer><span>Gästemappe</span><span>3</span></footer>
+    </section>
+
+    <section class="page">
+      <h2>Hausordnung</h2>
+      <h3>Ruhezeiten</h3>
+      <p>
+        Von 22 bis 7 Uhr ist Nachtruhe, auch auf der Terrasse und am Steg. Musik
+        im Freien ist nicht erlaubt, weil der See den Schall weit trägt. Feiern
+        mit mehr als acht Personen sind im Haus nicht möglich.
+      </p>
+      <h3>Hunde und andere Tiere</h3>
+      <p>
+        Bis zu zwei Hunde sind willkommen. Meldet sie bitte schon bei der
+        Buchung an. Hunde dürfen nicht in die Schlafzimmer, nicht in die Sauna
+        und nicht auf die Sofas. Im Garten und auf dem Weg zum See gehören sie
+        an die Leine, denn am Ufer brüten Vögel. Beutel für den Hundekot hängen
+        am Gartentor. Andere Haustiere sind nicht erlaubt.
+      </p>
+      <h3>Rauchen</h3>
+      <p>
+        Im ganzen Haus wird nicht geraucht, auch nicht am offenen Fenster. Auf
+        der Terrasse steht ein Aschenbecher mit Deckel.
+      </p>
+      <h3>Steg, Boot und Baden</h3>
+      <p>
+        Baden und Bootfahren geschieht auf eigene Gefahr. Am Steg gibt es keine
+        Aufsicht, und nach drei Metern wird das Wasser tief. Kinder dürfen nur
+        zusammen mit einem Erwachsenen auf den Steg. Das Ruderboot gehört zum
+        Haus und kostet nichts. Schwimmwesten in allen Größen hängen im
+        Schuppen, im Boot trägt jeder eine. Den Schlüssel für das Schloss findet
+        ihr am Haken neben der Terrassentür.
+      </p>
+      <h3>Grillen</h3>
+      <p>
+        Der Gasgrill steht auf der Terrasse. Offenes Feuer im Garten ist
+        verboten, auch Feuerschalen. Dreht nach dem Grillen die Gasflasche zu
+        und bürstet den Rost ab, solange er noch warm ist.
+      </p>
+      <footer><span>Gästemappe</span><span>4</span></footer>
+    </section>
+
+    <section class="page">
+      <h2>Preise und Zusatzkosten</h2>
+      <p>
+        Der Preis pro Nacht gilt für das ganze Haus, egal ob ihr zu zweit oder
+        zu sechst kommt. Strom, Wasser, Heizung, WLAN und das Ruderboot sind
+        darin enthalten. Bettwäsche und Handtücher liegen bereit.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Was</th>
+            <th>Wie es berechnet wird</th>
+            <th>Preis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Haus, November bis März</td>
+            <td>pro Nacht</td>
+            <td>120 Euro</td>
+          </tr>
+          <tr>
+            <td>Haus, April bis Oktober</td>
+            <td>pro Nacht</td>
+            <td>165 Euro</td>
+          </tr>
+          <tr>
+            <td>Endreinigung</td>
+            <td>einmal pro Aufenthalt</td>
+            <td>80 Euro</td>
+          </tr>
+          <tr>
+            <td>Hund</td>
+            <td>pro Hund und Nacht</td>
+            <td>9 Euro</td>
+          </tr>
+          <tr>
+            <td>Sauna</td>
+            <td>pro Saunagang von drei Stunden</td>
+            <td>12 Euro</td>
+          </tr>
+          <tr>
+            <td>Kaminholz</td>
+            <td>pro Korb, der erste ist frei</td>
+            <td>8 Euro</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Bezahlen</h3>
+      <p>
+        Mit der Buchung zahlt ihr 30 Prozent an, den Rest spätestens 14 Tage vor
+        der Anreise. Saunagänge und Holz tragt ihr in die Liste neben der
+        Saunatür ein. Wir rechnen sie nach der Abreise ab.
+      </p>
+      <h3>Kaution</h3>
+      <p>
+        Die Kaution beträgt 200 Euro. Ihr bekommt sie innerhalb von sieben Tagen
+        nach der Abreise zurück, wenn nichts fehlt oder beschädigt ist. Geht
+        etwas kaputt, sagt es uns bitte gleich. Ein zerbrochenes Glas berechnen
+        wir nicht.
+      </p>
+      <h3>Stornieren</h3>
+      <p>
+        Bis 30 Tage vor der Anreise storniert ihr kostenlos. Danach behalten wir
+        die Anzahlung. Ab sieben Tagen vor der Anreise fällt der volle Preis an,
+        außer es findet sich jemand anderes für das Haus.
+      </p>
+      <footer><span>Gästemappe</span><span>5</span></footer>
+    </section>
+
+    <section class="page">
+      <h2>Abreise und Notfälle</h2>
+      <h3>Am Abreisetag</h3>
+      <p>Bitte verlasst das Haus bis 10 Uhr. Vorher erledigt ihr noch das:</p>
+      <ol>
+        <li>Spülmaschine ausräumen und den Kühlschrank leeren.</li>
+        <li>Bettwäsche abziehen und mit den Handtüchern ins Bad legen.</li>
+        <li>Müll trennen und in die Tonnen hinter dem Schuppen bringen.</li>
+        <li>Alle Thermostate auf Stufe 1 drehen und die Fenster schließen.</li>
+        <li>Hauptschalter der Sauna und Gasflasche am Grill prüfen.</li>
+        <li>Den Schlüssel in den Kasten legen und den Code verdrehen.</li>
+      </ol>
+      <p style="margin-top: 3mm">
+        Staubsaugen und Wischen müsst ihr nicht, das gehört zur Endreinigung.
+        Für zurückgelassene Dinge gibt es eine Fundkiste, wir heben sie drei
+        Monate lang auf.
+      </p>
+      <h3>Müll</h3>
+      <p>
+        Die graue Tonne ist für Restmüll, die blaue für Papier, die gelbe für
+        Verpackungen und die braune für Küchenabfälle. Glas bringt ihr zum
+        Container am Wanderparkplatz, werktags zwischen 8 und 20 Uhr.
+      </p>
+      <h3>Wenn etwas passiert</h3>
+      <p>
+        Bei Feuer, Unfall oder Lebensgefahr wählt ihr die 112. Der Feuerlöscher
+        hängt im Flur neben der Küchentür, der Verbandskasten liegt im Schrank
+        darunter. Der Hauptwasserhahn sitzt im Keller links hinter der Treppe,
+        der Sicherungskasten gleich daneben.
+      </p>
+      <p class="note">
+        Fällt etwas aus, schreibt uns zuerst eine Nachricht. Zwischen 8 und 20
+        Uhr antworten wir innerhalb einer Stunde. Kommt gut nach Hause!
+      </p>
+      <footer><span>Gästemappe</span><span>6</span></footer>
+    </section>
+  </body>
+</html>

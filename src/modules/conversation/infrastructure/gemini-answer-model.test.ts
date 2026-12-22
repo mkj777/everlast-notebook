@@ -4,16 +4,14 @@ import { GeminiAnswerModel } from "./gemini-answer-model";
 afterEach(() => vi.unstubAllGlobals());
 
 /** Beantwortet Anfragen der Reihe nach, die letzte Antwort gilt für alle weiteren. */
-function google(...answers: Array<(init?: RequestInit) => Promise<Response>>) {
+function google(...answers: Array<() => Promise<Response>>) {
   const bodies: unknown[] = [];
   vi.stubGlobal(
     "fetch",
     async (input: Request | string, init?: RequestInit) => {
       const request = new Request(input, init);
       bodies.push(await request.clone().json());
-      return (answers.length > 1 ? answers.shift()! : answers[0]!)({
-        signal: request.signal,
-      });
+      return (answers.length > 1 ? answers.shift()! : answers[0]!)();
     },
   );
   return bodies;
@@ -161,14 +159,7 @@ it.each([
   expect(bodies).toHaveLength(1);
 });
 
-it("wartet nicht ewig", async () => {
-  google(
-    (init) =>
-      new Promise((_resolve, reject) =>
-        init!.signal!.addEventListener("abort", () =>
-          reject(init!.signal!.reason),
-        ),
-      ),
-  );
+it("wartet nicht ewig, auch wenn der Abbruch nicht bei der Anfrage ankommt", async () => {
+  google(() => new Promise(() => {}));
   await expect(ask(50)).rejects.toMatchObject({ failure: "timeout" });
 });

@@ -31,24 +31,36 @@ export class GeminiAnswerModel implements AnswerModel {
   async answer(input: { store: string; sourceIds: string[]; turns: Turn[] }) {
     // Gilt für beide Versuche zusammen.
     const signal = AbortSignal.timeout(this.timing.answerMs);
+    // Das SDK kann das Signal bei einer Garbage Collection verlieren, dann hinge die Anfrage weiter.
+    const expired = new Promise<never>((_resolve, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason)),
+    );
     try {
-      const first = await this.request(input, signal).catch((error) => {
-        // „High demand“ ist meist nach Sekunden vorbei.
-        if (error?.status !== UNAVAILABLE) throw error;
-        return "unavailable" as const;
-      });
-      if (first === "unavailable")
-        await new Promise((resolve) =>
-          setTimeout(resolve, this.timing.retryAfterMs),
-        );
-      // Manchmal fehlen einer richtigen Antwort alle Zitate. Ohne Beleg zeigt die App sie nicht.
-      else if (!first || first.citations.length > 0) return first;
-      return await this.request(input, signal);
+      return await Promise.race([this.withSecondTry(input, signal), expired]);
     } catch (error) {
       throw new AnswerModelError(signal.aborted ? "timeout" : classify(error), {
         cause: error,
       });
     }
+  }
+
+  private async withSecondTry(
+    input: { store: string; sourceIds: string[]; turns: Turn[] },
+    signal: AbortSignal,
+  ) {
+    const first = await this.request(input, signal).catch((error) => {
+      // „High demand“ ist meist nach Sekunden vorbei.
+      if (error?.status !== UNAVAILABLE) throw error;
+      return "unavailable" as const;
+    });
+    if (first === "unavailable")
+      await new Promise((resolve) =>
+        setTimeout(resolve, this.timing.retryAfterMs),
+      );
+    // Manchmal fehlen einer richtigen Antwort alle Zitate. Ohne Beleg zeigt die App sie nicht.
+    else if (!first || first.citations.length > 0) return first;
+    signal.throwIfAborted();
+    return this.request(input, signal);
   }
 
   private async request(

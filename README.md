@@ -62,6 +62,7 @@ Der Befehl übernimmt die Versionen aus den Dateinamen und braucht einmal `pnpm 
 Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht nennt die Funde mit Schwere und Status, und auch, was in Ordnung war:
 
 - [Audit 1: Login, Sessions und Zugriffsschutz](docs/security/audit-01-auth.md)
+- [Audit 2: Uploads, Storage und PDF-Verarbeitung](docs/security/audit-02-uploads.md)
 
 ## Prüfen
 

@@ -19,8 +19,9 @@ export function controlIntro(replay: string, farewell: string) {
   if (!overlay) return;
   const skips = ["pointerdown", "keydown", "input"];
 
+  // Danach ist die Seite schon zu sehen und bedienbar, da gibt es nichts mehr zu überspringen.
   const skip = () => {
-    if (root.dataset.intro !== "calm") root.dataset.intro = "skip";
+    if (root.dataset.intro === "play") root.dataset.intro = "skip";
   };
 
   const end = () => {
@@ -33,7 +34,10 @@ export function controlIntro(replay: string, farewell: string) {
     const mark = overlay.querySelector("svg")!.getBoundingClientRect();
     const target = [
       ...document.querySelectorAll<SVGElement>('[data-mark="landing"]'),
-    ].find((element) => element.getBoundingClientRect().width > 0);
+    ].find((element) => {
+      const { top, bottom, width } = element.getBoundingClientRect();
+      return width > 0 && bottom > 0 && top < innerHeight;
+    });
     if (target) {
       const { left, top, width } = target.getBoundingClientRect();
       const x = left + width / 2 - mark.left - mark.width / 2;

@@ -24,9 +24,11 @@ export function Waiting({
   if (busy && !waited) setWaited(true);
 
   return (
-    <div className="grid grid-cols-1 items-start *:col-start-1 *:row-start-1">
+    <div className="relative">
       {waited && (
-        <div className="pointer-events-none flex items-center gap-3 text-ink-muted">
+        <div
+          className={`flex items-center gap-3 text-ink-muted ${busy ? "" : "pointer-events-none absolute"}`}
+        >
           <Mark state={busy ? "busy" : "gone"} className="size-8" />
           <p role="status" className={busy ? "animate-appear" : "hidden"}>
             {busy && label}

@@ -2,7 +2,7 @@ import { controlIntro, FAREWELL, REPLAY } from "./intro-script";
 import { Strands } from "./strands";
 
 /**
- * Der Auftakt: Einmal pro Browser-Sitzung laufen zwei Linien von den Rändern herein, werden
+ * Der Auftakt: Einmal pro Sitzung eines Tabs laufen zwei Linien von den Rändern herein, werden
  * zum Zeichen, und das fliegt an seinen Platz auf der Seite (`<Mark landing />`). Die Seite
  * lädt dahinter schon. Klick, Taste oder Eingabe überspringen ihn.
  *

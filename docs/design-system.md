@@ -70,7 +70,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 | Zitat geöffnet | Grün zieht sich über die Stelle | 480 ms | `enter` |
 | Anmelden | siehe [Login und Logout](#login-und-logout) | | |
 
-- **Auftakt:** Einmal pro Browser-Sitzung, auf der ersten Seite. Klick, Taste oder Eingabe überspringen ihn. Er landet auf dem Zeichen mit `landing`. Hat eine Seite keins, blendet er aus.
+- **Auftakt:** Einmal pro Sitzung eines Tabs, auf der ersten Seite. Klick, Taste oder Eingabe überspringen ihn. Er landet auf dem Zeichen mit `landing`. Ist keins zu sehen, blendet er aus.
 - **Aus der Schleife heraus:** Endet das Warten, laufen die Linien von dort weiter, wo sie gerade sind. Es gibt keinen Sprung zurück an den Anfang.
 - **Überlappen:** Zwei Dinge starten nie gleichzeitig und warten nie ganz aufeinander.
 - **Womit:** Reines CSS und SVG. Bewegt werden `transform`, `opacity` und der Versatz der gestrichelten Linie. Nur das Ende der Schleife braucht die Web Animations API.

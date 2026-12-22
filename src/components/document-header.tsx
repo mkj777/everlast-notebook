@@ -1,8 +1,11 @@
 import { IconButton } from "./button";
 import { FileIcon, type Format } from "./file-icon";
-import { ChevronDown, ChevronUp, Close } from "./icons";
+import { ArrowLeft, ChevronDown, ChevronUp, X } from "./icons";
 
-/** Kopf des geöffneten Dokuments: Name, wo man gerade ist, Blättern zwischen den Stellen, Schließen. */
+/**
+ * Kopf des geöffneten Dokuments: Name, wo man gerade ist, Blättern zwischen den Stellen, Schließen. Auf dem
+ * Handy füllt das Dokument den Bildschirm. Dort ersetzt er die Kopfzeile der App, und der Pfeil führt zurück.
+ */
 export function DocumentHeader({
   name,
   format,
@@ -20,14 +23,19 @@ export function DocumentHeader({
   /** Ziffern der Stellen in dieser Datei. */
   passages?: number[];
   current?: number;
-  /** Wohin Schließen auf dem Handy führt, wo das Dokument den Bildschirm füllt. */
+  /** Wohin der Pfeil auf dem Handy führt. */
   back: string;
   onPassage?: (number: number) => void;
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2 py-2 pr-2 pl-4 tablet:pl-6">
-      <FileIcon format={format} className="w-6 shrink-0" />
+    <div className="flex min-h-[3.75rem] shrink-0 items-center px-1 py-2 tablet:gap-2 tablet:pr-2 tablet:pl-6">
+      <div className="tablet:hidden">
+        <IconButton label={back} onClick={onClose}>
+          <ArrowLeft />
+        </IconButton>
+      </div>
+      <FileIcon format={format} className="w-6 max-tablet:hidden" />
       <div className="mr-auto grid min-w-0">
         <h2 className="truncate text-label font-medium">{name}</h2>
         {info && (
@@ -39,14 +47,9 @@ export function DocumentHeader({
       {passages.length > 0 && onPassage && (
         <Steps numbers={passages} current={current} onStep={onPassage} />
       )}
-      <div className="tablet:hidden">
-        <IconButton label={back} onClick={onClose}>
-          <Close />
-        </IconButton>
-      </div>
       <div className="max-tablet:hidden">
         <IconButton label="Dokument schließen" onClick={onClose}>
-          <Close />
+          <X />
         </IconButton>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { IconButton } from "./button";
 import { FileIcon, type Format } from "./file-icon";
-import { Trash } from "./icons";
+import { IconText } from "./icon-text";
+import { Trash2, TriangleAlert } from "./icons";
 
 /** Eine Datei als Kachel, Eintrag einer `<ul>`. Die ganze Kachel öffnet sie. */
 export function FileTile({
@@ -15,7 +16,7 @@ export function FileTile({
   /** Ohne Endung, das Format steht auf dem Icon. */
   name: string;
   format: Format;
-  /** Format und Umfang, oder was gerade mit der Datei los ist. */
+  /** Umfang, oder was gerade mit der Datei los ist. */
   info: string;
   /** Lädt hoch oder wird verarbeitet, oder ist gescheitert. Ohne Angabe: bereit. */
   state?: "busy" | "failed";
@@ -42,7 +43,15 @@ export function FileTile({
           <span
             className={`text-caption ${state === "failed" ? "text-danger" : "text-ink-muted"}`}
           >
-            {info}
+            {/* Zu sehen ist das Format auf dem Icon. */}
+            {!state && <span className="sr-only">{format}, </span>}
+            {state === "failed" ? (
+              <IconText icon={TriangleAlert} small>
+                {info}
+              </IconText>
+            ) : (
+              info
+            )}
           </span>
         </span>
       </button>
@@ -55,7 +64,7 @@ export function FileTile({
           variant="bare"
           onClick={onRemove}
         >
-          <Trash />
+          <Trash2 />
         </IconButton>
       </div>
     </li>

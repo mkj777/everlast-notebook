@@ -3,13 +3,12 @@ import { ProfileButton } from "./profile-button";
 import { requireUser } from "./session";
 
 /**
- * Gehört auf jede Seite nach dem Login. Der Button wartet auf nichts, nur die E-Mail-Adresse
- * kommt nach.
+ * Steht nach dem Login auf jeder Seite ganz rechts in der Kopfzeile. Der Button wartet auf nichts, nur die
+ * E-Mail-Adresse kommt nach.
  */
-export function Profile({ align }: { align: "start" | "end" }) {
+export function Profile() {
   return (
     <ProfileButton
-      align={align}
       email={
         <Suspense fallback={<span className="invisible">E-Mail</span>}>
           <Email />

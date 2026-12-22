@@ -3,6 +3,7 @@ import { Button } from "@/components/button";
 import { DocumentHeader } from "@/components/document-header";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
+import { RotateCw, Trash2 } from "@/components/icons";
 import { PdfView } from "@/components/pdf/pdf-view";
 import type { Citation } from "@/modules/conversation/domain/exchange";
 import { canRetry, type SourceError } from "@/modules/sources/domain/source";
@@ -125,11 +126,11 @@ function Condition({
       title={title}
       action={
         canRetry(error as SourceError) ? (
-          <Button variant="outline" onClick={onRetry}>
+          <Button variant="outline" icon={<RotateCw />} onClick={onRetry}>
             Erneut versuchen
           </Button>
         ) : (
-          <Button variant="outline" onClick={onRemove}>
+          <Button variant="outline" icon={<Trash2 />} onClick={onRemove}>
             Datei entfernen
           </Button>
         )

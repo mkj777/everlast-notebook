@@ -16,6 +16,8 @@ it.each([
   ["scan.pdf", { error: "no_text" }],
   ["301-seiten.pdf", { error: "too_many_pages" }],
   ["speicherbombe.pdf", { error: "too_complex" }],
+  ["spaete-bombe.pdf", { error: "too_complex" }],
+  ["textflut.pdf", { error: "too_complex" }],
 ])("%s ergibt %o", { timeout: 20_000 }, async (name, expected) => {
   await expect(checkPdf(await upload(name), reader)).resolves.toEqual(expected);
 });
@@ -60,6 +62,27 @@ it.each([
 ])("ein echtes PDF: %s", async (name, pageCount) => {
   const pdf = await openAsBlob(`tests/fixtures/retrieval/${name}`);
   await expect(checkPdf(pdf, reader)).resolves.toEqual({ pageCount });
+});
+
+it("zählt den Text aller Seiten zusammen", async () => {
+  const pdf = await upload("301-seiten.pdf");
+  const read = (maxChars: number) =>
+    reader.read(pdf, { ...PDF_LIMITS, maxPages: 301, maxChars });
+  await expect(read(20_000)).resolves.toEqual({ error: "too_complex" });
+  await expect(read(30_000)).resolves.toEqual({
+    pageCount: 301,
+    hasText: true,
+  });
+});
+
+it("eine kaputte Seite macht die übrigen nicht unlesbar", async () => {
+  const good = await (await upload("spaete-bombe.pdf")).text();
+  // Seite 2 verweist jetzt auf einen Inhalt, den es nicht gibt.
+  const pdf = new Blob([good.replace("/Contents 6 0 R", "/Contents (x) R")]);
+  await expect(reader.read(pdf, PDF_LIMITS)).resolves.toEqual({
+    pageCount: 2,
+    hasText: true,
+  });
 });
 
 it("bricht nach Ablauf der Zeit ab", async () => {

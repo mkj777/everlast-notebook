@@ -15,6 +15,8 @@ export type TextRange = {
 const SEED = 8;
 /** Weiter weg vom erwarteten Platz ist ein kurzer Treffer Zufall. */
 const NEAR = 300;
+/** Zeichen für Zeichen geprüft: `[…]*$` bräuchte bei langen Punktreihen quadratisch viel Zeit. */
+const PUNCTUATION = /[^\p{L}\p{N}\s]/u;
 /** Ist weniger vom Satz zu finden, wäre die Markierung geraten. */
 const MIN_FOUND = 0.6;
 
@@ -186,12 +188,23 @@ function toRanges(
     const text = pages.find(({ page }) => page === range.page)!.items[
       range.item
     ]!;
-    range.start -= /[^\p{L}\p{N}\s]*$/u.exec(
-      text.slice(0, range.start),
-    )![0].length;
-    range.end += /^[^\p{L}\p{N}\s]*/u.exec(text.slice(range.end))![0].length;
+    // Ganze Zeichen: Die Hälfte eines Surrogatpaars sähe wie ein Satzzeichen aus.
+    let before;
+    while ((before = charBefore(text, range.start)) && PUNCTUATION.test(before))
+      range.start -= before.length;
+    while (range.end < text.length) {
+      const after = String.fromCodePoint(text.codePointAt(range.end)!);
+      if (!PUNCTUATION.test(after)) break;
+      range.end += after.length;
+    }
   }
   return ranges;
+}
+
+/** Das Zeichen, das vor `index` endet, auch wenn es aus zwei UTF-16-Einheiten besteht. */
+function charBefore(text: string, index: number): string {
+  const pair = text.slice(Math.max(0, index - 2), index);
+  return pair.codePointAt(0)! > 0xffff ? pair : pair.slice(-1);
 }
 
 /** Geht der Satz auf der nächsten Seite weiter, zitiert die Suche die Fuß- und Kopfzeile dazwischen mit. */

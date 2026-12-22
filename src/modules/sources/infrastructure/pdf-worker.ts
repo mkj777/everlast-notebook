@@ -1,15 +1,25 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import {
+  getDocument,
+  type PDFDocumentProxy,
+} from "pdfjs-dist/legacy/build/pdf.mjs";
 import * as pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
 
 /**
  * Läuft in einem eigenen Thread, den `WorkerPdfReader` jederzeit beenden kann. Importiert nichts aus dem
  * Projekt, denn in Tests lädt Node die Datei direkt.
  */
-const { data, maxPages } = workerData as { data: Uint8Array; maxPages: number };
+const { data, maxPages, maxChars } = workerData as {
+  data: Uint8Array;
+  maxPages: number;
+  maxChars: number;
+};
 
 /** Ein Scan trägt oft einen kurzen Stempel oder eine Seitenzahl als Text. Das reicht nicht für Zitate. */
 const MIN_LETTERS = 50;
+
+/** So viel Text auf einer einzigen Seite hat kein Dokument. Der Browser müsste ihn beim Ansehen ganz durchsuchen. */
+const MAX_CHARS_PER_PAGE = 100_000;
 
 // Sonst lädt pdf.js seinen Worker zur Laufzeit nach und findet ihn im gebauten Server nicht.
 Object.assign(globalThis, { pdfjsWorker });
@@ -28,16 +38,31 @@ async function read() {
   const pageCount = pdf.numPages;
   if (pageCount > maxPages) return { pageCount, hasText: false };
 
+  // Eine Seite mit Text genügt, gelesen werden trotzdem alle: Auf jeder kann eine Bombe stecken, und nach
+  // dieser Prüfung öffnen Google und der Browser die Datei.
+  let hasText = false;
+  let chars = 0;
+  let broken: unknown;
   for (let number = 1; number <= pageCount; number++) {
-    const page = await pdf.getPage(number);
-    const { items } = await page.getTextContent();
-    const text = items.map((item) => ("str" in item ? item.str : "")).join("");
-    // Eine Seite mit Text genügt. Bei den meisten PDFs ist nach der ersten Schluss.
-    if (text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS)
-      return { pageCount, hasText: true };
-    page.cleanup();
+    const text = await textOf(pdf, number).catch((error: unknown) => {
+      broken ??= error;
+      return "";
+    });
+    chars += text.length;
+    if (text.length > MAX_CHARS_PER_PAGE || chars > maxChars)
+      return { error: "too_complex" };
+    hasText ||= text.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_LETTERS;
   }
-  return { pageCount, hasText: false };
+  // Eine kaputte Seite stört nicht, solange andere lesbar sind.
+  if (!hasText && broken) throw broken;
+  return { pageCount, hasText };
+}
+
+async function textOf(pdf: PDFDocumentProxy, number: number) {
+  const page = await pdf.getPage(number);
+  const { items } = await page.getTextContent();
+  page.cleanup();
+  return items.map((item) => ("str" in item ? item.str : "")).join("");
 }
 
 parentPort?.postMessage(

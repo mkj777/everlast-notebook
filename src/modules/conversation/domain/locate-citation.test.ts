@@ -99,6 +99,22 @@ describe("Text, den die Suche anders liest als pdf.js", () => {
     ]);
   });
 
+  it("Buchstaben aus zwei UTF-16-Einheiten am Rand zählen nicht als Satzzeichen", () => {
+    const sentence = "Die Kaution wird verzinst.";
+    const items = [`𝑎𝑏𝑐𝑑𝑒(${sentence})𝑥𝑦𝑧𝑤`];
+    expect(marked(quote(sentence), [{ page: 1, items }])).toEqual([
+      `(${sentence})`,
+    ]);
+  });
+
+  it("eine sehr lange Punktreihe davor hält die Suche nicht auf", () => {
+    const sentence = "Die Kaution wird verzinst.";
+    const page = { page: 1, items: [`${".".repeat(90_000)} x${sentence}`] };
+    const start = performance.now();
+    expect(marked(quote(sentence), [page])).toEqual([sentence]);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
   it("markiert nichts, wenn der Satz nicht dasteht", () => {
     const items = ["Die Frist beträgt zwei Wochen ab Zugang der Kündigung."];
     const pages = [{ page: 1, items }];

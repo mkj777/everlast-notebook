@@ -1,12 +1,14 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import {
   NO_MATCH as NOT_FOUND,
+  NO_MATCH_BEFORE,
   SYSTEM_PROMPT,
 } from "../../src/modules/conversation/infrastructure/answer-prompt.ts";
 import { loadApiKey } from "./key.ts";
 
 export type Mode = "text" | "json";
-export type Turn = { role: "user" | "model"; text: string };
+/** `null`: Die Frage davor blieb ohne Antwort. */
+export type Turn = { role: "user" | "model"; text: string | null };
 export type Citation = { sourceId: string; page: number | null; text: string };
 export type Answer = {
   found: boolean;
@@ -131,7 +133,9 @@ export async function ask(
               turn.role === "user"
                 ? ("user_input" as const)
                 : ("model_output" as const),
-            content: [{ type: "text" as const, text: turn.text }],
+            content: [
+              { type: "text" as const, text: turn.text ?? NO_MATCH_BEFORE },
+            ],
           }),
         ),
         tools: [

@@ -25,7 +25,7 @@
     "id": "nochmal-meinung", "kind": "Einschätzung im Verlauf", "files": ["testaufgabe"],
     "history": [
       { "role": "user", "text": "wie findest du die testaufgabe?" },
-      { "role": "model", "text": "KEINE_PASSENDE_STELLE" }
+      { "role": "model", "text": null }
     ],
     "question": "wie findest du die testaufgabe?", "expected": { "source": "testaufgabe" }
   },
@@ -33,11 +33,11 @@
     "id": "nochmal-dreimal", "kind": "Einschätzung im Verlauf", "files": ["testaufgabe"],
     "history": [
       { "role": "user", "text": "Wie findest du das?" },
-      { "role": "model", "text": "KEINE_PASSENDE_STELLE" },
+      { "role": "model", "text": null },
       { "role": "user", "text": "Was ist daran am schwierigsten?" },
-      { "role": "model", "text": "KEINE_PASSENDE_STELLE" },
+      { "role": "model", "text": null },
       { "role": "user", "text": "Womit sollte ich anfangen?" },
-      { "role": "model", "text": "KEINE_PASSENDE_STELLE" }
+      { "role": "model", "text": null }
     ],
     "question": "Womit sollte ich anfangen?", "expected": { "source": "testaufgabe" }
   },
@@ -45,7 +45,7 @@
     "id": "again-hardest", "kind": "Einschätzung im Verlauf", "files": ["testaufgabe"],
     "history": [
       { "role": "user", "text": "What is the hardest part?" },
-      { "role": "model", "text": "KEINE_PASSENDE_STELLE" }
+      { "role": "model", "text": null }
     ],
     "question": "What is the hardest part?", "expected": { "source": "testaufgabe", "answer": "\\b(the|is|and)\\b" }
   },

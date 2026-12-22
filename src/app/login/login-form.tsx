@@ -7,7 +7,10 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, null);
 
   return (
-    <form action={action} className="mt-8 grid gap-4">
+    <form
+      action={action}
+      className="mt-8 grid gap-4 rounded-panel bg-surface p-8"
+    >
       <label className="grid gap-1">
         E-Mail
         <input
@@ -16,7 +19,7 @@ export function LoginForm() {
           autoComplete="username"
           required
           defaultValue={state?.email}
-          className="border px-3 py-2"
+          className="min-h-target border border-line-strong px-3"
         />
       </label>
       <label className="grid gap-1">
@@ -26,11 +29,16 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="border px-3 py-2"
+          className="min-h-target border border-line-strong px-3"
         />
       </label>
-      <p role="alert">{state?.message}</p>
-      <button disabled={pending} className="border px-3 py-2">
+      <p role="alert" className="text-danger">
+        {state?.message}
+      </p>
+      <button
+        disabled={pending}
+        className="min-h-target border border-line-strong px-3"
+      >
         Anmelden
       </button>
     </form>

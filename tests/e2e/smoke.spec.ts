@@ -13,7 +13,12 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "everlast-notebook" }),
   ).toBeVisible();
-  // Belegt, dass Tailwind die Klassen erzeugt hat: max-w-2xl sind 42rem.
-  await expect(page.getByRole("main")).toHaveCSS("max-width", "672px");
+  // Belegt, dass Tailwind die Klassen aus den Tokens erzeugt hat. Den Wert prüft tests/design.
+  await expect(page.getByRole("main")).not.toHaveCSS("max-width", "none");
   expect(fehler).toEqual([]);
+});
+
+test("Musterseite gibt es nur in der Entwicklung", async ({ page }) => {
+  await signIn(page);
+  expect((await page.request.get("/dev/tokens")).status()).toBe(404);
 });

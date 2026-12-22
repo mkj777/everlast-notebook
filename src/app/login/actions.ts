@@ -11,7 +11,7 @@ export type LoginState = { message: string; email: string } | null;
 const MESSAGES = {
   wrong_credentials: "E-Mail oder Passwort ist falsch.",
   too_many_attempts:
-    "Zu viele Versuche. Bitte in fünf Minuten noch einmal probieren.",
+    "Zu viele Versuche. Versuche es in fünf Minuten noch einmal.",
 };
 
 export async function loginAction(

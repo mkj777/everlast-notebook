@@ -2,7 +2,7 @@
 
 Ein kleiner NotebookLM-Klon: PDFs in Notebooks hochladen, Fragen stellen, Antworten mit Zitaten bekommen, die direkt an die Stelle in der Quelle springen.
 
-Im Aufbau. Was geplant ist, steht im [PRD](tasks/prd-everlast-notebook.md), die Architektur in [ADR 003](docs/decisions/003-architecture.md).
+Im Aufbau. Was geplant ist, steht im [PRD](tasks/prd-everlast-notebook.md), die Architektur in [ADR 003](docs/decisions/003-architecture.md), die Gestaltung im [Design-System](docs/design-system.md) und in den [Design-Tokens](docs/design-tokens.md).
 
 ## Lokal starten
 
@@ -20,6 +20,8 @@ pnpm dev
 Anmelden geht lokal mit `test@example.com` und `nur-lokal-nie-im-deployment`. Dieses Passwort steht öffentlich im Repo und gilt deshalb nie für ein Deployment. Das Skript weigert sich, den Nutzer in einer anderen als der lokalen Supabase anzulegen.
 
 Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
+
+Alle Design-Tokens zeigt nach dem Anmelden <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
 
 ## Prüfen
 

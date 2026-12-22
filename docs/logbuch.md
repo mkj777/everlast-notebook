@@ -1,0 +1,96 @@
+# Logbuch
+
+Was beim Bauen schiefging oder zu entscheiden war, warum, und wie es gelöst ist. Das Neueste steht oben. Die ausführlichen Entscheidungen zur Technik stehen in [`docs/decisions`](decisions), die Funde der Audits in [`docs/security`](security).
+
+Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, die am besten zeigen, wie hier gearbeitet wird.
+
+## 22.12.2026
+
+### ⭐ Der Chat lehnte Fragen nach einer Meinung ab
+
+- **Problem:** Beim ersten Test in der Live-App kam auf „Wie findest du die Testaufgabe?“ die Antwort „Dazu steht nichts in deinen Dateien“. Auf „Siehst du eine Datei?“ kam eine Antwort mit Zitat. Die Datei war also lesbar, aber die App wirkte, als könnte sie nicht damit arbeiten.
+- **Ursache:** Der Prompt erlaubte nur Antworten, die in den Quellen stehen. Das verhindert Erfundenes, aber eine Meinung steht nie wörtlich in einem PDF. Außerdem weiß das Modell vor einer Frage nicht, was im Notebook liegt. „Was ist daran am schwierigsten?“ hat für es keinen Bezug.
+- **Gemessen statt geraten:** Mehr Denkzeit und ein größeres Modell änderten nichts, je 0 von 2. NotebookLM beantwortete dieselbe Frage zum selben PDF und zeigt nach dem Hochladen eine Zusammenfassung. Der Verdacht, dass sie auch dem Modell als Kontext dient, ließ sich für unsere App prüfen:
+
+  | „Was ist daran am schwierigsten?“ | beantwortet |
+  | --- | --- |
+  | bisheriger Prompt | 0 von 2 |
+  | bisheriger Prompt mit Zusammenfassung | 0 von 2 |
+  | neuer Prompt | 0 von 3 |
+  | neuer Prompt mit Zusammenfassung | 3 von 3, mit Zitaten |
+
+- **Lösung:** Der Prompt trennt Tatsachen von Einschätzungen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
+- **Verworfen:** ein teureres Modell, und eine zusätzliche Anfrage, die jede Frage erst einordnet. Beides kostet mehr und war nach den Messwerten nicht nötig.
+- **Beleg:** [#55](https://github.com/mkj777/everlast-notebook/issues/55), [PR #57](https://github.com/mkj777/everlast-notebook/pull/57), [#59](https://github.com/mkj777/everlast-notebook/issues/59)
+
+### Ein Fixer führte nebenbei eine neue Regel ein
+
+- **Problem:** Das Review fand zu Recht eine Lücke in der Beschreibung der Migrationen. Der Fixer schloss sie mit einer Regel, nach der jede Migration einen eigenen PR braucht. Das hätte jede Änderung an der Datenbank auf zwei PRs verteilt.
+- **Lösung:** Beim Gegenlesen aufgefallen und abgeschwächt: Ein eigener PR ist nur nötig, wenn der neue Code nicht kurz ohne die Migration auskommt. Was Agenten ändern, wird gelesen, auch wenn alle Checks grün sind.
+- **Beleg:** [PR #52](https://github.com/mkj777/everlast-notebook/pull/52)
+
+### Das PRD zeigte nicht, was fertig ist
+
+- **Problem:** Haken gab es nur bei einer von 22 Stories, obwohl die meisten fertig waren.
+- **Ursache:** In keinem Auftrag stand, wer sie setzt.
+- **Lösung:** Alle 125 Kriterien mit Code, Tests und PRs abgeglichen, 107 waren erfüllt. Seitdem setzt der PR die Haken, der die Story umsetzt. Die Regel steht in `CLAUDE.md`.
+- **Beleg:** [PR #52](https://github.com/mkj777/everlast-notebook/pull/52)
+
+### Migrationen mussten von Hand in die Cloud
+
+- **Problem:** Jeder Merge auf `main` geht sofort live. Die Migration dazu musste vorher jemand von Hand einspielen, sonst wäre der neue Code auf die alte Datenbank getroffen.
+- **Lösung:** Die GitHub-Integration von Supabase statt einer eigenen Pipeline. Beim ersten Einsatz war die Migration gut eine Minute nach dem Merge angewendet.
+- **Beleg:** [PR #50](https://github.com/mkj777/everlast-notebook/pull/50), Abschnitt „Deployment“ im [README](../README.md#deployment)
+
+### ⭐ Ein Unbekannter hätte allen den Login sperren können
+
+- **Problem:** Im ersten Security Audit gefunden und nachgestellt: Wer ohne Konto viele Anfragen mit erfundenen Session-Cookies schickte, sperrte damit den Login für alle.
+- **Ursache:** Supabase begrenzt Anmeldungen pro IP-Adresse und sah für alle Nutzer nur die unseres Servers.
+- **Lösung:** Der Server gibt die IP des Nutzers weiter. Supabase glaubt sie nur zusammen mit dem geheimen Schlüssel.
+- **Beleg:** [Audit 1, Fund 1](security/audit-01-auth.md), [PR #48](https://github.com/mkj777/everlast-notebook/pull/48)
+
+### Vom Gratis-Tarif zu Gemini mit Abrechnung
+
+- **Problem:** Der Gratis-Tarif erlaubt 15 Anfragen pro Minute für alle zusammen. Testen mehrere Prüfer gleichzeitig, laufen sie in das Limit.
+- **Entscheidung:** Abrechnung einschalten, eine Antwort kostet 0,1 bis 0,2 Cent. Eigene Grenzen pro Nutzer und für alle bleiben als Schutz vor Missbrauch. Ein leeres Guthaben bekommt eine eigene Fehlermeldung.
+- **Beleg:** [ADR 002](decisions/002-llm-provider.md), [PR #50](https://github.com/mkj777/everlast-notebook/pull/50)
+
+### Previews zeigen einen Serverfehler, mit Absicht
+
+- **Problem:** Jede Vorschau eines Pull Requests auf Vercel antwortete mit „Internal Server Error“.
+- **Ursache:** Previews bekommen keine Umgebungsvariablen. Sonst hätte jeder Branch Zugang zur echten Datenbank.
+- **Entscheidung:** So lassen. Die Preview belegt den Build, angesehen wird eine Änderung lokal mit Beispieldaten.
+- **Beleg:** Abschnitt „Deployment“ im [README](../README.md#deployment)
+
+### ⭐ Ein Halbsatz im Prompt kostete die Zitate
+
+- **Problem:** Bei 3 von 13 Testfragen fehlte jedes Zitat, obwohl die Antwort stimmte.
+- **Ursache:** Der Zusatz „Schreibe ohne Markdown“. Vorgaben zur Form lassen das Modell seine Belege vergessen.
+- **Lösung:** Das Modell schreibt, wie es will, und die App räumt die Formatierung weg. Fehlen trotzdem alle Zitate, fragt sie genau einmal nach. Jede Änderung am Prompt wird seitdem mit `scripts/eval` nachgemessen.
+- **Beleg:** [ADR 001](decisions/001-retrieval.md), [PR #44](https://github.com/mkj777/everlast-notebook/pull/44)
+
+### Die ersten Entwürfe der Oberfläche überzeugten nicht
+
+- **Problem:** Zwei Fassungen fielen durch: eine helle, und eine mit Holz und Papierfächern, die zu speziell und umständlich war.
+- **Lösung:** Elf Seiten bekannter Marken verglichen und daraus prüfbare Regeln gemacht, zum Beispiel wo kräftiges Grün stehen darf. Die Regeln gelten für jeden Agenten.
+- **Beleg:** [Design-System](design-system.md), [PR #28](https://github.com/mkj777/everlast-notebook/pull/28)
+
+## 21.12.2026
+
+### Strukturierte Ausgabe und Zitate vertragen sich nicht
+
+- **Problem:** Mit einem festen JSON-Format zitierte das gewählte Modell nur bei 1 von 13 Fragen die richtige Seite. Als Text waren es 12 bis 13.
+- **Lösung:** Normaler Text mit den Zitaten von File Search, dazu ein festes Codewort für „keine passende Stelle“.
+- **Beleg:** [ADR 001](decisions/001-retrieval.md), [PR #24](https://github.com/mkj777/everlast-notebook/pull/24)
+
+### Fertige Suche statt eigener RAG-Pipeline
+
+- **Frage:** PDFs selbst zerlegen, Embeddings berechnen und in Postgres suchen, oder Gemini File Search nutzen?
+- **Entscheidung:** File Search. Was es gut gibt, bauen wir nicht neu. Die Suche steckt hinter einem Interface und bleibt austauschbar. Vor dem Bauen wurde gemessen, ob sie reicht: drei PDFs, 16 Fragen.
+- **Beleg:** [ADR 001](decisions/001-retrieval.md), [PR #24](https://github.com/mkj777/everlast-notebook/pull/24)
+
+### KI-Anbieter: erst Mistral, dann Gemini
+
+- **Frage:** Welcher Anbieter reicht mit einem kleinen Tarif für Antworten und Suche?
+- **Entscheidung:** Gemini. Bei Mistral war unklar, ob der kostenlose Modus die API überhaupt einschließt, und er erlaubte nur eine Anfrage pro Sekunde.
+- **Beleg:** [ADR 002](decisions/002-llm-provider.md), [PR #13](https://github.com/mkj777/everlast-notebook/pull/13)

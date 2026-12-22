@@ -37,7 +37,7 @@ Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüsse
 - **Szenario:** Eine Lücke, über die fremdes Skript in die Seite gelangt, haben wir nicht gefunden. Gäbe es eine, hätte nichts das Skript aufgehalten, und es hätte Daten überallhin schicken können. Außerdem ließ sich die App in eine fremde Seite einbetten, um Klicks umzulenken. Mit Session ging das nur von einer anderen Subdomain aus, sonst schickt der Browser das Cookie nicht mit.
 - **Fix:** Skripte laufen nur aus eigenen Dateien oder mit einem Nonce, der bei jeder Anfrage neu ist. `unsafe-inline` und `unsafe-eval` sind für Skripte nicht erlaubt. Verbindungen gehen nur zur App und zu Supabase, Einbetten ist verboten. Dazu kommt `X-Content-Type-Options: nosniff` für alle Dateien.
 - **Folge:** Mit einem Nonce kann Next.js das HTML nicht vorab erzeugen. Die Login-Seite kommt deshalb nicht mehr aus dem CDN. Beim Wechseln zwischen den Seiten ändert sich nichts.
-- **Test:** `tests/e2e/headers.spec.ts`. Zusätzlich scheitert jetzt jeder Browser-Test, sobald die CSP etwas aufhält. Damit sind Login, Upload, Chat und Viewer abgedeckt. Von Hand liefen sie auch in Firefox und in WebKit, der Engine von Safari.
+- **Test:** `tests/e2e/headers.spec.ts`. Zusätzlich scheitert jetzt jeder Browser-Test, sobald die CSP etwas aufhält. Damit sind Login, Upload, Chat und Viewer abgedeckt. Von Hand liefen sie auch in Firefox und in WebKit, der Engine von Safari. WebKit behält das sichere Session-Cookie über `http://localhost` nicht, deshalb kam die Session dort für Upload, Chat und Viewer aus Chromium.
 
 ### 3. Eine Antwort darf beliebig lang werden (niedrig)
 

@@ -1,4 +1,5 @@
 # Install-Skripte von Abhängigkeiten laufen nur, wenn sie hier erlaubt sind.
 allowBuilds:
+  protobufjs: false
   sharp: false
   unrs-resolver: false

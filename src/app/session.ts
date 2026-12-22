@@ -2,11 +2,24 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
-import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
+import type { CookieMethodsServer } from "@supabase/ssr";
+import {
+  createSessionClient,
+  SupabaseAuth,
+} from "@/modules/identity/infrastructure/supabase-auth";
 
 export async function getAuth() {
+  return new SupabaseAuth(await sessionCookies());
+}
+
+/** Datenbank und Storage mit den Rechten des angemeldeten Nutzers. */
+export async function getSessionClient() {
+  return createSessionClient(await sessionCookies());
+}
+
+async function sessionCookies(): Promise<CookieMethodsServer> {
   const store = await cookies();
-  return new SupabaseAuth({
+  return {
     getAll: () => store.getAll(),
     setAll: (items) => {
       try {
@@ -16,7 +29,7 @@ export async function getAuth() {
         // Server Components dürfen keine Cookies setzen. Dort hat proxy.ts die Session schon erneuert.
       }
     },
-  });
+  };
 }
 
 /**

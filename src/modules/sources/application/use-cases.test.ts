@@ -1,0 +1,307 @@
+import { openAsBlob } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
+import { SearchIndexError } from "@/modules/retrieval/application/search-index";
+import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-index";
+import { abortUpload } from "./abort-upload";
+import { listSources } from "./list-sources";
+import type { OwnSources, SourceRecords, StoredSource } from "./ports";
+import { processSource, startProcessing } from "./process-source";
+import { removeNotebookContents, removeSource } from "./remove-sources";
+import { requestUpload } from "./request-upload";
+
+const MINE = "mein-notebook";
+const FOREIGN = "fremdes-notebook";
+
+/** Datenbank und Storage im Arbeitsspeicher. */
+function world() {
+  const rows = new Map<string, StoredSource>();
+  const blobs = new Map<string, Blob>();
+  const stores = new Map<string, string>();
+  const visible = (row?: StoredSource) =>
+    row?.notebookId === MINE ? { ...row } : null;
+
+  const own: OwnSources = {
+    ownsNotebook: async (id) => id === MINE,
+    list: async (id) =>
+      [...rows.values()].filter((row) => row.notebookId === id && visible(row)),
+    find: async (id) => visible(rows.get(id)),
+    add: async ({ notebookId, filename }) => {
+      if (notebookId !== MINE) return "notebook_not_found";
+      return addSource({ filename });
+    },
+  };
+  const change = (
+    id: string,
+    from: string,
+    change: Partial<StoredSource>,
+  ): boolean => {
+    const row = rows.get(id);
+    if (row?.state.status !== from) return false;
+    rows.set(id, { ...row, ...change });
+    return true;
+  };
+  const records: SourceRecords = {
+    startProcessing: async ({ id, state }) =>
+      change(id, state.status, {
+        state: { status: "processing" },
+        processingStartedAt: new Date(),
+      }),
+    markReady: async (id, result) =>
+      change(id, "processing", { ...result, state: { status: "ready" } }),
+    markFailed: async (id, from, error) =>
+      change(id, from, { state: { status: "failed", error } }),
+    remove: async (id) => void rows.delete(id),
+  };
+  const files = {
+    createUploadUrl: async (path: string) => `https://storage.test/${path}`,
+    read: async (path: string) => blobs.get(path) ?? null,
+    remove: async (paths: string[]) =>
+      paths.forEach((path) => blobs.delete(path)),
+  };
+
+  function addSource(change: Partial<StoredSource> = {}, blob?: Blob) {
+    const id = `quelle-${rows.size + 1}`;
+    const row: StoredSource = {
+      id,
+      notebookId: MINE,
+      filename: "bericht.pdf",
+      pageCount: null,
+      state: { status: "uploading" },
+      createdAt: new Date(),
+      processingStartedAt: null,
+      path: `ich/${MINE}/${id}.pdf`,
+      document: null,
+      ...change,
+    };
+    rows.set(id, row);
+    if (blob) blobs.set(row.path, blob);
+    return row;
+  }
+
+  const search = new FakeSearchIndex();
+  const index = new NotebookIndex(search, {
+    find: async (id) => stores.get(id) ?? null,
+    claim: async (id, store) => {
+      if (!stores.has(id)) stores.set(id, store);
+      return stores.get(id)!;
+    },
+  });
+  const reader = {
+    read: vi.fn().mockResolvedValue({ pageCount: 3, hasText: true }),
+  };
+  const deps = { own, records, files, index, reader };
+  return { ...deps, deps, rows, blobs, stores, search, addSource };
+}
+
+let w: ReturnType<typeof world>;
+let pdf: Blob;
+
+beforeEach(async () => {
+  w = world();
+  pdf = await openAsBlob("tests/fixtures/upload/gut.pdf");
+  // Fehler landen mit ihren Details im Server-Log.
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+const stateOf = (id: string) => w.rows.get(id)?.state;
+const documents = () =>
+  [...w.search.stores.values()].flatMap((store) => [...store.values()]);
+
+async function run(id: string) {
+  const started = await startProcessing(id, w.deps);
+  if (started) await processSource(started, w.deps);
+  return started !== null;
+}
+
+describe("Upload anfordern", () => {
+  it("legt die Quelle an und nennt ihren Platz", async () => {
+    const result = await requestUpload(
+      { notebookId: MINE, filename: "a\u0000b.pdf", sizeBytes: 10 },
+      w.deps,
+    );
+    expect(result).toMatchObject({
+      source: { filename: "a b.pdf", state: { status: "uploading" } },
+      uploadUrl: `https://storage.test/ich/${MINE}/quelle-1.pdf`,
+    });
+  });
+
+  it("lehnt eine zu große Datei ab, ohne etwas anzulegen", async () => {
+    const sizeBytes = 20 * 1024 * 1024 + 1;
+    await expect(
+      requestUpload({ notebookId: MINE, filename: "x", sizeBytes }, w.deps),
+    ).resolves.toEqual({ refused: "too_large" });
+    expect(w.rows.size).toBe(0);
+  });
+
+  it("gibt für ein fremdes Notebook keine URL heraus", async () => {
+    await expect(
+      requestUpload(
+        { notebookId: FOREIGN, filename: "x", sizeBytes: 1 },
+        w.deps,
+      ),
+    ).resolves.toEqual({ refused: "notebook_not_found" });
+  });
+});
+
+describe("Verarbeiten", () => {
+  it("macht eine geprüfte Datei bereit und durchsuchbar", async () => {
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(w.rows.get(id)).toMatchObject({
+      state: { status: "ready" },
+      pageCount: 3,
+      document: expect.stringContaining("/documents/"),
+    });
+    expect(documents()).toEqual([id]);
+  });
+
+  it("nutzt einen Store pro Notebook, auch bei zwei ersten Uploads zugleich", async () => {
+    const sources = [w.addSource({}, pdf), w.addSource({}, pdf)];
+    await Promise.all(sources.map(({ id }) => run(id)));
+    expect(w.search.stores.size).toBe(1);
+    expect(documents().sort()).toEqual(sources.map(({ id }) => id));
+  });
+
+  it("importiert eine abgelehnte Datei nicht und löscht sie", async () => {
+    w.reader.read.mockResolvedValue({ error: "damaged" });
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(stateOf(id)).toEqual({ status: "failed", error: "damaged" });
+    expect(w.search.stores.size).toBe(0);
+    expect(w.blobs.size).toBe(0);
+    // Ein zweiter Versuch hilft hier nicht.
+    await expect(run(id)).resolves.toBe(false);
+  });
+
+  it("meldet einen abgebrochenen Upload, wenn keine Datei da ist", async () => {
+    const { id } = w.addSource();
+    await run(id);
+    expect(stateOf(id)).toEqual({ status: "failed", error: "upload_aborted" });
+  });
+
+  it.each([
+    ["limit", "import_limit"],
+    ["timeout", "import_timeout"],
+    ["failed", "import_failed"],
+  ] as const)(
+    "Import scheitert mit %s: verständlicher Fehler, Wiederholen klappt",
+    async (failure, error) => {
+      const { id } = w.addSource({}, pdf);
+      w.search.importError = new SearchIndexError(failure);
+      await run(id);
+      expect(stateOf(id)).toEqual({ status: "failed", error });
+
+      w.search.importError = undefined;
+      await expect(run(id)).resolves.toBe(true);
+      expect(stateOf(id)).toEqual({ status: "ready" });
+    },
+  );
+
+  it("ersetzt beim Wiederholen ein Dokument, das nach dem Zeitlimit noch ankam", async () => {
+    const { id } = w.addSource({}, pdf);
+    w.search.importError = new SearchIndexError("timeout");
+    await run(id);
+    w.search.importError = undefined;
+    await w.search.importPdf({ store: w.stores.get(MINE)!, sourceId: id });
+
+    await run(id);
+    expect(documents()).toEqual([id]);
+  });
+
+  it("lässt nach einem Absturz einen neuen Versuch zu, vorher nicht", async () => {
+    const minutesAgo = (minutes: number) =>
+      new Date(Date.now() - minutes * 60_000);
+    const state = { status: "processing" } as const;
+    const active = w.addSource(
+      { state, processingStartedAt: minutesAgo(1) },
+      pdf,
+    );
+    const stalled = w.addSource(
+      { state, processingStartedAt: minutesAgo(7) },
+      pdf,
+    );
+    expect((await listSources(MINE, w.deps)).map((s) => s.state)).toEqual([
+      state,
+      { status: "failed", error: "interrupted" },
+    ]);
+    await expect(run(active.id)).resolves.toBe(false);
+    await expect(run(stalled.id)).resolves.toBe(true);
+    expect(stateOf(stalled.id)).toEqual({ status: "ready" });
+  });
+
+  it("ein unerwarteter Fehler lässt die Quelle nicht hängen", async () => {
+    w.reader.read.mockRejectedValue(new Error("Worker weg"));
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    expect(stateOf(id)).toEqual({ status: "failed", error: "interrupted" });
+  });
+
+  it("fasst eine fremde, erfundene oder fertige Quelle nicht an", async () => {
+    const foreign = w.addSource({ notebookId: FOREIGN }, pdf);
+    const ready = w.addSource({ state: { status: "ready" } }, pdf);
+    for (const id of [foreign.id, ready.id, "erfunden"])
+      await expect(run(id)).resolves.toBe(false);
+    expect(stateOf(foreign.id)).toEqual({ status: "uploading" });
+  });
+
+  it("räumt auf, wenn der Nutzer die Quelle währenddessen löscht", async () => {
+    const { id } = w.addSource({}, pdf);
+    w.reader.read.mockImplementation(async () => {
+      await removeSource(id, w.deps);
+      return { pageCount: 3, hasText: true };
+    });
+    await run(id);
+    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+  });
+});
+
+describe("Abbrechen", () => {
+  it("gilt nur für einen eigenen, laufenden Upload", async () => {
+    const mine = w.addSource();
+    const foreign = w.addSource({ notebookId: FOREIGN });
+    const ready = w.addSource({ state: { status: "ready" } });
+    for (const { id } of [mine, foreign, ready]) await abortUpload(id, w.deps);
+    expect([mine, foreign, ready].map(({ id }) => stateOf(id))).toEqual([
+      { status: "failed", error: "upload_aborted" },
+      { status: "uploading" },
+      { status: "ready" },
+    ]);
+  });
+});
+
+describe("Löschen", () => {
+  it("entfernt Dokument, Datei und Quelle", async () => {
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    await expect(removeSource(id, w.deps)).resolves.toBe(true);
+    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+  });
+
+  it("behält die Quelle, wenn das Dokument sich nicht löschen lässt", async () => {
+    const { id } = w.addSource({}, pdf);
+    await run(id);
+    vi.spyOn(w.search, "deleteDocument").mockRejectedValue(
+      new SearchIndexError("failed"),
+    );
+    await expect(removeSource(id, w.deps)).rejects.toThrow("Suchindex");
+    expect(stateOf(id)).toEqual({ status: "ready" });
+  });
+
+  it("räumt vor dem Löschen eines Notebooks Store und Dateien auf", async () => {
+    await run(w.addSource({}, pdf).id);
+    w.addSource({}, pdf);
+    await expect(removeNotebookContents(MINE, w.deps)).resolves.toBe(true);
+    expect([w.search.stores.size, w.blobs.size]).toEqual([0, 0]);
+  });
+
+  it("lässt Fremdes liegen", async () => {
+    const { id } = w.addSource({ notebookId: FOREIGN }, pdf);
+    w.stores.set(FOREIGN, await w.search.createStore());
+    await expect(removeSource(id, w.deps)).resolves.toBe(false);
+    await expect(removeNotebookContents(FOREIGN, w.deps)).resolves.toBe(false);
+    expect([w.rows.size, w.blobs.size, w.search.stores.size]).toEqual([
+      1, 1, 1,
+    ]);
+  });
+});

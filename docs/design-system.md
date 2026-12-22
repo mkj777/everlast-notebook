@@ -142,7 +142,7 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 
 - **Kachel:** Icon, Name, darunter Format und Umfang. Zwei nebeneinander. Die ganze Kachel öffnet die Datei.
 - **Icon:** Ein Blatt mit farbigem Band, darauf `PDF`, `DOCX`, `MD` oder `TXT`. Die Farben sind die gewohnten: PDF rot, Word blau, die anderen neutral.
-- **Hinzufügen:** Steht beschriftet neben dem Titel des Notebooks und bleibt auch bei vielen Dateien sichtbar. Dateien lassen sich auf den ganzen Bereich ziehen.
+- **Hinzufügen:** Steht beschriftet neben dem Titel des Notebooks und bleibt auch bei vielen Dateien sichtbar. Dateien lassen sich auf die ganze Seite ziehen, der Bereich bekommt dabei einen Rahmen in `accent`.
 - **Entfernen:** Papierkorb in der Ecke der Kachel, bei Maus und Fokus. Auf Touchgeräten und bei einer fehlgeschlagenen Datei ist er immer da. Vor dem Löschen fragt die App nach.
 - **Formate:** Hochladen lassen sich vorerst nur PDFs. Word, Markdown und Text sind gestaltet und kommen mit [#32](https://github.com/mkj777/everlast-notebook/issues/32). Bis dahin zeigt der Leerzustand nur das PDF-Icon.
 
@@ -195,7 +195,7 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 
 | Zustand | Aussehen |
 | --- | --- |
-| Leer | Datei-Icons, ein Satz, die Hauptaktion „Hinzufügen“ in `accent`. Der ganze Bereich nimmt Dateien an |
+| Leer | Datei-Icons, ein Satz, die Hauptaktion „Hinzufügen“ in `accent`. Die ganze Seite nimmt Dateien an |
 | Lädt | Das Zeichen sucht, daneben „Sucht in 3 Dateien“, an der Stelle der Antwort. `role="status"`. Alles Weitere unter [Laden](#laden) |
 | Fehler | Text in `danger`: was los ist und was hilft. Bei Vorübergehendem darunter „Erneut versuchen“. Steht dort, wo er auftrat. `role="alert"` |
 | Keine Treffer | „Dazu steht nichts in deinen Dateien.“ und was man tun kann, in `ink-muted`. Es ist kein Fehler und deshalb nicht rot |

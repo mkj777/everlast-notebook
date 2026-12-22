@@ -1,0 +1,74 @@
+import type { UploadRefusal } from "@/modules/sources/application/ports";
+import type { Source } from "@/modules/sources/domain/source";
+
+/** Die Aufrufe aus dem Browser. Ist der Server nicht zu erreichen, werfen sie. */
+
+async function call(path: string, init?: RequestInit) {
+  const response = await fetch(path, init);
+  // Die Session ist abgelaufen. Beim Neuladen führt proxy.ts zum Login.
+  if (response.status === 401) location.reload();
+  return response;
+}
+
+export async function fetchSources(
+  notebookId: string,
+): Promise<Source[] | null> {
+  const response = await call(`/api/notebooks/${notebookId}/sources`);
+  return response.ok ? response.json() : null;
+}
+
+export async function announce(
+  notebookId: string,
+  file: File,
+): Promise<
+  { source: Source; uploadUrl: string } | { refused: UploadRefusal | null }
+> {
+  const response = await call(`/api/notebooks/${notebookId}/sources`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ filename: file.name, sizeBytes: file.size }),
+  });
+  if (response.ok) return response.json();
+  if (response.status === 404) return { refused: "notebook_not_found" };
+  const body = await response.json().catch(() => null);
+  return {
+    refused: REFUSALS.find((refusal) => refusal === body?.error) ?? null,
+  };
+}
+
+const REFUSALS: UploadRefusal[] = [
+  "too_large",
+  "too_many_uploads",
+  "user_storage_full",
+  "app_storage_full",
+];
+
+/** Direkt an Supabase Storage. Eine Funktion auf Vercel nimmt höchstens 4,5 MB an. */
+export async function sendFile(url: string, file: File, signal: AbortSignal) {
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: { "content-type": "application/pdf" },
+    body: file,
+    signal,
+  });
+  if (!response.ok) throw new Error(`Storage antwortet ${response.status}`);
+}
+
+/** Nach dem Upload und für jeden weiteren Versuch. Kommt auch an, wenn die Seite gerade zugeht. */
+export async function startProcessing(sourceId: string) {
+  const response = await call(`/api/sources/${sourceId}/process`, {
+    method: "POST",
+    keepalive: true,
+  });
+  if (!response.ok) throw new Error(`Server antwortet ${response.status}`);
+}
+
+/** Geht auch noch, während die Seite schließt. */
+export const reportAborted = (sourceId: string) =>
+  navigator.sendBeacon(`/api/sources/${sourceId}/abort`);
+
+/** Was schon weg ist, gilt als gelöscht. */
+export async function deleteSource(sourceId: string): Promise<boolean> {
+  const response = await call(`/api/sources/${sourceId}`, { method: "DELETE" });
+  return response.ok || response.status === 404;
+}

@@ -1,9 +1,12 @@
 import { writeFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect as baseExpect } from "@playwright/test";
 import { addPdf } from "./document-setup";
 import { admin, addReadySource, test, type Page } from "./notebook";
 
 const UNNAMED = "Unbenanntes Notebook";
+
+/** Das Beispielmodell braucht bis zu drei Sekunden, und der Browser fragt nur alle zwei nach. */
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 /** Ein PDF mit diesen Zeilen. Die erste nimmt das Beispielmodell als Titel, „langsam“ dauert drei Sekunden. */
 function pdf(name: string, ...lines: string[]) {
@@ -120,7 +123,7 @@ test("wer vorher zurückgeht, sieht den Titel in der Übersicht erscheinen", asy
   await page.goBack();
   const row = page.getByRole("main").getByRole("listitem");
   await expect(row).toContainText(UNNAMED);
-  await expect(row).toContainText("Mietvertrag Seeblick", { timeout: 10_000 });
+  await expect(row).toContainText("Mietvertrag Seeblick");
 });
 
 test("mehrere auf einmal: Der Titel kommt von der ersten Datei, nicht von der schnellsten", async ({
@@ -135,10 +138,8 @@ test("mehrere auf einmal: Der Titel kommt von der ersten Datei, nicht von der sc
       pdf("ordnung", "Hausordnung"),
       pdf("kaputt", "Protokoll", "unlesbar"),
     ]);
-  await expect(overview(page).getByRole("listitem")).toHaveCount(3, {
-    timeout: 15_000,
-  });
-  await expect(loading(page)).toHaveCount(0, { timeout: 15_000 });
+  await expect(overview(page).getByRole("listitem")).toHaveCount(3);
+  await expect(loading(page)).toHaveCount(0);
   // Welche die erste ist, entscheidet der Server beim Anlegen.
   const { data } = await admin
     .from("sources")
@@ -186,9 +187,7 @@ test("ein eigener Name bleibt, auch wenn der automatische dazwischenkommt", asyn
   await title(page).getByRole("button").click();
   await field.fill("Meine Wohnung");
   await field.press("Enter");
-  await expect(overview(page)).toContainText("Es geht um „Mietvertrag“", {
-    timeout: 15_000,
-  });
+  await expect(overview(page)).toContainText("Es geht um „Mietvertrag“");
   await page.reload();
   await expect(title(page)).toHaveText("Meine Wohnung");
 
@@ -198,9 +197,7 @@ test("ein eigener Name bleibt, auch wenn der automatische dazwischenkommt", asyn
   await upload(page, pdf("vertrag", "Mietvertrag", "langsam"));
   await expect(loading(page)).toBeAttached();
   await title(page).getByRole("button").click();
-  await expect(overview(page)).toContainText("Es geht um „Mietvertrag“", {
-    timeout: 15_000,
-  });
+  await expect(overview(page)).toContainText("Es geht um „Mietvertrag“");
   await field.press("Enter");
   await expect(title(page)).toHaveText("Mietvertrag");
   await page.reload();

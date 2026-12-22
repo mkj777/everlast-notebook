@@ -97,6 +97,7 @@ test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async (
 for (const [width, height] of [
   [375, 667],
   [430, 932],
+  [390, 1200],
   [800, 1000],
   [1024, 600],
   [1440, 900],

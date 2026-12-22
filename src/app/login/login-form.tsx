@@ -72,15 +72,17 @@ export function LoginForm({
             </p>
           </form>
         </div>
-        <div className="@container-size relative flex-1">
-          <ViewTransition name="mark" share="mark-grow" default="none">
-            <Mark
-              landing
-              draw={loaded}
-              state={pending ? "busy" : message ? "apart" : "still"}
-              className={`absolute size-(--size) ${BELOW} ${BESIDE}`}
-            />
-          </ViewTransition>
+        <div className="@container-size flex flex-1 flex-col justify-end">
+          <div className={`relative ${SIZE} ${VISIBLE}`}>
+            <ViewTransition name="mark" share="mark-grow" default="none">
+              <Mark
+                landing
+                draw={loaded}
+                state={pending ? "busy" : message ? "apart" : "still"}
+                className={`absolute size-(--size) ${PLACE}`}
+              />
+            </ViewTransition>
+          </div>
         </div>
       </main>
     </div>
@@ -92,16 +94,21 @@ export function LoginForm({
  * links und 3,5 von oben und sind 26 breit. Die Rechnungen richten also die Linien aus, nicht die Box.
  */
 
-/** Unter dem Formular: so breit wie der Inhalt. Auf hohen Handys rückt es nach unten, damit es angeschnitten bleibt. */
-const BELOW =
-  "[--size:calc(100cqw*32/26)] left-[calc(var(--size)*-3/32)] top-[calc(max(0px,100cqh-var(--size)*0.66)-var(--size)*3.5/32)]";
+/** Unter dem Formular so breit wie der Inhalt, daneben etwas höher als der Platz bis zum Rand. */
+const SIZE = "[--size:calc(100cqw*32/26)] tablet:landscape:[--size:138cqh]";
 
 /**
- * Neben dem Formular: oben auf der Höhe der Überschrift, rechts am Rand des Inhalts. Ist es dafür zu breit,
- * schneidet es der rechte Rand an, statt dass es ins Formular ragt.
+ * Unter dem Formular: Höher ist der sichtbare Teil nie. Auf hohen Handys rückt das Zeichen deshalb nach unten und
+ * bleibt angeschnitten. Mit `cqh` ginge es nicht, Chrome rechnet hier mit der Höhe 0.
  */
-const BESIDE =
-  "tablet:landscape:[--size:138cqh] tablet:landscape:left-[calc(max(0px,100cqw-var(--size)*26/32)-var(--size)*3/32)] tablet:landscape:top-[calc(0.75rem-var(--size)*3.5/32)]";
+const VISIBLE = "shrink basis-[calc(var(--size)*0.66)] tablet:landscape:flex-1";
+
+/**
+ * Oben beginnen die Linien neben dem Formular auf der Höhe der Überschrift. Rechts enden sie am Rand des Inhalts.
+ * Sind sie dafür zu breit, schneidet sie das Fenster dort an, statt dass sie ins Formular ragen.
+ */
+const PLACE =
+  "top-[calc(var(--size)*-3.5/32)] left-[calc(var(--size)*-3/32)] tablet:landscape:top-[calc(0.75rem-var(--size)*3.5/32)] tablet:landscape:left-[calc(max(0px,100cqw-var(--size)*26/32)-var(--size)*3/32)]";
 
 const never = () => () => {};
 

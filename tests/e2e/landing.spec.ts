@@ -66,7 +66,7 @@ test("mit der Tastatur zum Login und von dort zu den Notebooks", async ({
   // Zurück geht auch ohne den Browser.
   await page.getByRole("link", { name: "Zurück zur Startseite" }).click();
   await page.waitForURL("/");
-  await expect(page.getByText(HEADLINE)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(HEADLINE);
   await page.getByRole("link", { name: "Anmelden" }).click();
   await page.waitForURL("/login");
   await submitLogin(page);

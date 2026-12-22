@@ -3,7 +3,7 @@ export type Notebook = { id: string; title: string };
 /** Eine Datei in der Übersicht, zu sehen als Bild ihrer ersten Seite oder als Icon. */
 export type NotebookCover = {
   sourceId: string;
-  /** `due`: Das Bild fehlt, lässt sich aber zeichnen. `none`: Die Datei ist nicht bereit. */
+  /** `due`: Das Bild fehlt, lässt sich aber zeichnen. `none`: Die Datei ist nicht bereit oder ließ sich nie zeichnen. */
   image: "ready" | "due" | "none";
 };
 

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CoverRecords, OwnCovers } from "../application/ports";
+import { MAX_COVER_ATTEMPTS } from "../domain/cover";
 
 /** Mit der Session des Nutzers. Row Level Security entscheidet, was er sieht. */
 export class SupabaseOwnCovers implements OwnCovers {
@@ -11,6 +12,17 @@ export class SupabaseOwnCovers implements OwnCovers {
       .from("covers")
       .select("source_id")
       .not("image", "is", null)
+      .overrideTypes<{ source_id: string }[], { merge: false }>()
+      .throwOnError();
+    return new Set(data.map((row) => row.source_id));
+  }
+
+  async listGivenUp(): Promise<Set<string>> {
+    const { data } = await this.session
+      .from("covers")
+      .select("source_id")
+      .is("image", null)
+      .gte("attempts", MAX_COVER_ATTEMPTS)
       .overrideTypes<{ source_id: string }[], { merge: false }>()
       .throwOnError();
     return new Set(data.map((row) => row.source_id));

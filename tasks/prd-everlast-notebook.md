@@ -71,7 +71,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Nutzer möchte ich ein Notebook anlegen, um Quellen zu einem Thema zu sammeln.
 
 **Akzeptanzkriterien:**
-- [x] Die Startseite zeigt die eigenen Notebooks, die zuletzt geänderten zuerst, mit Titel, Anzahl der Quellen und Datum der letzten Änderung
+- [x] Die Startseite zeigt die eigenen Notebooks, die zuletzt benutzten zuerst (umbenannt, eine Datei hinzugefügt oder gefragt), mit Titel, Anzahl der Quellen und Datum der letzten Benutzung
 - [x] „Neues Notebook“ legt ein Notebook mit dem Titel „Unbenanntes Notebook“ an und öffnet es
 - [x] Ohne Notebooks zeigt die Startseite einen Leerzustand mit einem Hinweis auf den ersten Schritt
 - [x] Typecheck und Lint sind grün

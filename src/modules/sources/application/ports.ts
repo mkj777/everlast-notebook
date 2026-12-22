@@ -79,6 +79,8 @@ export interface SummaryRecords {
 export interface OwnCovers {
   /** Zu welchen Quellen es ein Bild gibt. */
   list(): Promise<Set<string>>;
+  /** Bei welchen Quellen alle Versuche verbraucht sind, ohne dass ein Bild entstand. */
+  listGivenUp(): Promise<Set<string>>;
   read(sourceId: string): Promise<Uint8Array<ArrayBuffer> | null>;
 }
 

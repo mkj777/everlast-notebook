@@ -78,7 +78,11 @@ const listed = (id: string, change: Partial<ListedNotebook> = {}) => ({
   lastQuestion: null,
   ...change,
 });
-const covers = (list: () => Promise<Set<string>>) => ({ list, read: vi.fn() });
+const covers = (list: () => Promise<Set<string>>) => ({
+  list,
+  listGivenUp: async () => new Set<string>(),
+  read: vi.fn(),
+});
 
 it("listet die zuletzt benutzten zuerst: umbenannt, Datei hinzugefügt oder gefragt", async () => {
   w.own.list.mockResolvedValue([

@@ -18,13 +18,15 @@ export async function listNotebooks({
   own: OwnNotebooks;
   covers: OwnCovers;
 }): Promise<NotebookSummary[]> {
-  const [notebooks, drawn] = await Promise.all([
+  // Ohne Bilder zeigt die Übersicht Icons.
+  const unread = (error: unknown) => {
+    console.error("Deckblätter nicht gelesen", error);
+    return new Set<string>();
+  };
+  const [notebooks, drawn, givenUp] = await Promise.all([
     own.list(),
-    // Ohne Bilder zeigt die Übersicht Icons.
-    covers.list().catch((error: unknown) => {
-      console.error("Deckblätter nicht gelesen", error);
-      return new Set<string>();
-    }),
+    covers.list().catch(unread),
+    covers.listGivenUp().catch(unread),
   ]);
   return notebooks
     .map(({ id, title, changedAt, sources, lastQuestion }) => ({
@@ -40,7 +42,7 @@ export async function listNotebooks({
         ),
       ),
       lastQuestion: lastQuestion?.text ?? null,
-      covers: pickCovers(sources, drawn),
+      covers: pickCovers(sources, drawn, givenUp),
     }))
     .sort((a, b) => b.usedAt.getTime() - a.usedAt.getTime());
 }

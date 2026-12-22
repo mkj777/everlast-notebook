@@ -19,6 +19,7 @@ function world(status: StoredSource["state"]["status"]) {
     covers: {
       list: async () =>
         new Set([...images].flatMap(([id, image]) => (image ? [id] : []))),
+      listGivenUp: vi.fn(),
       read: vi.fn(),
     },
     coverRecords: {

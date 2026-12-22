@@ -273,3 +273,13 @@ it("die Übersicht kennt letzte Frage und Bild, auch bei mehreren Notebooks", as
   });
   expect(await list(other)).toEqual([]);
 });
+
+it("nach allen Versuchen ohne Bild gilt das Deckblatt als aufgegeben", async () => {
+  await admin
+    .from("covers")
+    .insert({ source_id: sourceId, attempts: MAX_COVER_ATTEMPTS })
+    .throwOnError();
+  // Frühere Tests lassen eigene Zeilen zurück.
+  expect(await me.covers.listGivenUp()).toContain(sourceId);
+  expect(await other.covers.listGivenUp()).toEqual(new Set());
+});

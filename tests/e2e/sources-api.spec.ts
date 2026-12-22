@@ -37,9 +37,17 @@ test("ankündigen, hochladen, verarbeiten, löschen", async ({
   expect((await send(request, uploadUrl, pdf)).ok()).toBe(false);
 
   const process = () => request.post(`/api/sources/${source.id}/process`);
+  const open = () => request.get(`/api/sources/${source.id}/file`);
+  // Ungeprüft gibt es die Datei nicht zu lesen.
+  expect((await open()).status()).toBe(404);
   expect((await process()).status()).toBe(202);
   await expect.poll(() => status(source.id)).toEqual(["ready", null]);
   expect((await process()).status()).toBe(404);
+
+  const { url } = await (await open()).json();
+  expect(await (await request.get(url)).body()).toEqual(pdf);
+  // Ohne die Signatur bleibt der Bucket zu.
+  expect((await request.get(url.split("?")[0])).ok()).toBe(false);
 
   const remove = () => request.delete(`/api/sources/${source.id}`);
   expect((await remove()).status()).toBe(204);
@@ -93,6 +101,7 @@ test("fremde und erfundene IDs ergeben denselben Fehler und ändern nichts", asy
       404,
     );
     expect((await request.delete(`/api/sources/${id}`)).status()).toBe(404);
+    expect((await request.get(`/api/sources/${id}/file`)).status()).toBe(404);
     await request.post(`/api/sources/${id}/abort`);
   }
   expect(await status(source.id)).toEqual(["uploading", null]);

@@ -39,6 +39,7 @@ async function world() {
     },
     files: {
       createUploadUrl: vi.fn(),
+      createDownloadUrl: vi.fn(),
       read: vi.fn(),
       remove: vi.fn(async (paths: string[]) =>
         paths.forEach((path) => blobs.delete(path)),

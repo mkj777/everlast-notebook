@@ -11,6 +11,7 @@ const BACK = "Zurück zu den Notebooks";
  */
 export function AppHeader({
   home = false,
+  back,
   landing = true,
   children,
   actions,
@@ -18,6 +19,8 @@ export function AppHeader({
 }: {
   /** Oberste Ebene: Das Zeichen steht für sich, statt zurück zu den Notebooks zu führen. */
   home?: boolean;
+  /** Ohne Anmeldung gibt es keine Notebooks: Der Pfeil führt zur Startseite und heißt so. */
+  back?: string;
   /**
    * Hier landet das Zeichen aus dem Auftakt und nach dem Anmelden. Aus nur auf der Musterseite, dort gibt es
    * mehrere.
@@ -43,6 +46,10 @@ export function AppHeader({
             mark
           )}
         </span>
+      ) : back ? (
+        <IconLink href="/" label={back}>
+          <ArrowLeft />
+        </IconLink>
       ) : (
         <>
           <div className="tablet:hidden">

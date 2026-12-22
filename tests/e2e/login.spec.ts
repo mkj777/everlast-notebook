@@ -5,7 +5,14 @@ import { openProfile, signIn, submitLogin, test } from "./test";
 const WRONG = "E-Mail oder Passwort ist falsch.";
 
 test.describe("ohne Session", () => {
-  for (const path of ["/", "/gibt-es-nicht", "/_next/image?url=/x.png"]) {
+  for (const path of [
+    "/gibt-es-nicht",
+    "/notebooks/00000000-0000-4000-8000-000000000000",
+    "/index",
+    "/landing",
+    "/_next/image?url=/x.png",
+    "/_next/image?url=%2F&w=640&q=75",
+  ]) {
     test(`Seite ${path} leitet auf /login um`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(303);
@@ -14,6 +21,19 @@ test.describe("ohne Session", () => {
       );
     });
   }
+
+  test("Seite / zeigt die Landingpage, aber nur zum Lesen", async ({
+    request,
+  }) => {
+    const response = await request.get("/", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    const html = await response.text();
+    expect(html).toContain("Jede Antwort zeigt ihre Quelle.");
+    expect(html).not.toContain("Neues Notebook");
+    const post = await request.post("/", { maxRedirects: 0 });
+    expect(post.status()).toBe(303);
+  });
 
   // Bis auf keep-alive gibt es die Routen nicht. 401 statt 404 belegt: Auch eine neue Route ist sofort geschützt.
   for (const path of [
@@ -52,8 +72,10 @@ test("Login führt immer zur Startseite und setzt sichere Cookies", async ({
   // Mit Session kommt die Anfrage bei der (fehlenden) Route an.
   expect((await page.request.get("/api/neu")).status()).toBe(404);
   // Wer angemeldet ist, sieht das Formular nicht mehr.
-  await page.goto("/login");
-  expect(new URL(page.url()).pathname).toBe("/");
+  for (const path of ["/login", "/landing"]) {
+    await page.goto(path);
+    expect(new URL(page.url()).pathname).toBe("/");
+  }
 });
 
 test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async ({
@@ -67,9 +89,60 @@ test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async (
     await expect(page.getByLabel("E-Mail")).toHaveValue(email);
     await expect(page.getByText(WRONG)).toBeVisible();
   }
+  // Weiter nicht angemeldet.
   await page.goto("/");
-  expect(new URL(page.url()).pathname).toBe("/login");
+  await expect(page.getByRole("link", { name: "Anmelden" })).toBeVisible();
 });
+
+for (const [width, height] of [
+  [375, 667],
+  [430, 932],
+  [390, 1200],
+  [800, 1000],
+  [1024, 600],
+  [1440, 900],
+] as const) {
+  test(`Login bei ${width} × ${height}: Das Zeichen lässt das Formular frei, beim Fehler springt nichts`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/login");
+    // Wo die Linien liegen, nicht ihre Box: Die ist größer als das, was man sieht.
+    const layout = () =>
+      page.evaluate(() => {
+        const place = (selector: string) => {
+          const { left, right, top, bottom } = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return { left, right, top, bottom };
+        };
+        const mark = place('[data-mark="landing"]');
+        const unit = (mark.right - mark.left) / 32;
+        return {
+          form: place("form"),
+          button: place("form button"),
+          lines: {
+            left: mark.left + 3 * unit,
+            top: mark.top + 3.5 * unit,
+            bottom: mark.bottom - 3.5 * unit,
+          },
+          overflow:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        };
+      });
+    const before = await layout();
+    const { form, lines, overflow } = before;
+    expect(lines.left >= form.right || lines.top >= form.bottom).toBe(true);
+    // Unten schneidet das Fenster das Zeichen an.
+    expect(lines.bottom).toBeGreaterThan(height);
+    expect(overflow).toBe(0);
+
+    await submitLogin(page, { ...TEST_USER, password: "falsch" });
+    await expect(page.getByText(WRONG)).toBeVisible();
+    expect(await layout()).toEqual(before);
+  });
+}
 
 test("Nach zehn Versuchen hilft auch das richtige Passwort nicht", async ({
   page,
@@ -102,7 +175,7 @@ test("Logout beendet die Session, auch der Zurück-Button zeigt nichts", async (
   expect(await page.context().cookies()).toEqual([]);
 
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Anmelden" })).toBeVisible();
   await expect(page.getByText(TEST_USER.email)).toHaveCount(0);
 
   // Vorher kopierte Cookies helfen nicht: Die Session ist auch auf dem Server beendet.

@@ -13,6 +13,7 @@ import {
   LucidePlus,
   LucideRotateCw,
   LucideSearchX,
+  LucideTextQuote,
   LucideTrash2,
   LucideTriangleAlert,
   LucideUserRound,
@@ -49,6 +50,7 @@ export const Pencil = icon(LucidePencil);
 export const Plus = icon(LucidePlus);
 export const RotateCw = icon(LucideRotateCw);
 export const SearchX = icon(LucideSearchX);
+export const TextQuote = icon(LucideTextQuote);
 export const Trash2 = icon(LucideTrash2);
 export const TriangleAlert = icon(LucideTriangleAlert);
 export const UserRound = icon(LucideUserRound);

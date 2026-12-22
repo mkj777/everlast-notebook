@@ -300,11 +300,15 @@
   }
 }
 
-/* Das Zeichen wandert nach dem Anmelden vom Login in die Kopfzeile, siehe login-form.tsx. */
+/*
+ * Das Zeichen wächst aus der Kopfzeile der Landingpage zum großen Zeichen der Anmeldung und wandert danach in
+ * die Kopfzeile zurück, siehe login-form.tsx.
+ */
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(.mark) {
+::view-transition-group(.mark),
+::view-transition-group(.mark-grow) {
   animation-duration: var(--transition-duration-flow);
   animation-timing-function: var(--ease-flow);
 }
@@ -316,6 +320,13 @@
     var(--transition-duration-flow) - var(--transition-duration-quick)
   );
   animation-fill-mode: both;
+}
+/* Hier ist das neue Bild das große, also zeigt es sich vom ersten Moment an. */
+::view-transition-old(.mark-grow) {
+  display: none;
+}
+::view-transition-new(.mark-grow) {
+  animation: none;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -168,6 +168,10 @@ test.describe("Handy", { tag: "@handy" }, () => {
     const guest = await browser.newPage({ baseURL });
     await guest.goto("/login");
     await expectFits(guest, "Login");
+    // Mit offener Tastatur bleibt etwa das übrig. Der Button muss sich trotzdem treffen lassen.
+    await guest.setViewportSize({ width: 375, height: 380 });
+    await guest.getByLabel("Passwort").tap();
+    await guest.getByRole("button", { name: "Anmelden" }).tap({ trial: true });
     await guest.close();
 
     await expect(page.getByText("Leg dein erstes Notebook an")).toBeVisible();

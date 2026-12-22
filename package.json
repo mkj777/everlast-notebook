@@ -14,6 +14,7 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "demo:pdf": "node scripts/demo/create-pdf.ts",
     "demo:fill": "node scripts/demo/fill.ts",
+    "landing:image": "playwright test -c scripts/landing/playwright.config.ts",
     "smoke": "node scripts/demo/smoke.ts",
     "measure": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/eval/resolve.ts scripts/eval/eval.ts"
   },

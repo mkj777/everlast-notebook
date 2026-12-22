@@ -13,7 +13,7 @@ Benannt nach Aufgabe, nicht nach Farbton. Jede Farbe geht mit jedem Präfix von 
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
 | `--color-canvas` | `#0c0b0a` | `bg-canvas` | Grund. Kopfzeile, Dateien und Notebooks liegen direkt darauf |
-| `--color-surface` | `#161513` | `bg-surface` | Bereich: Chat, Dokument, Dialog, Login |
+| `--color-surface` | `#161513` | `bg-surface` | Bereich: Chat, Dokument, Dialog |
 | `--color-surface-raised` | `#211f1c` | `bg-surface-raised` | Was sich bedienen lässt: Kachel auf dem Grund, Eingabefeld, Standardbutton. Auch Menü, Popover, Toast |
 | `--color-surface-hover` | `#2b2825` | `bg-surface-hover` | `surface-raised` unter der Maus, Blatt des Datei-Icons, gesperrter Button, Umrisse beim Laden |
 | `--color-overlay` | `#0c0b0acc` | `bg-overlay` | Abdunkelung hinter Dialogen, durchscheinend |
@@ -114,7 +114,7 @@ Eine Utility setzt Größe, Zeilenhöhe und, wo angegeben, Laufweite und Schnitt
 | `--text-title` | `1.1875rem` | `text-title` | 19 px. Überschrift in der Kopfzeile, Titel eines Notebooks, eines Dialogs und einer Meldung |
 | `--text-title--line-height` | `1.3` | `text-title` | |
 | `--text-title--font-weight` | `600` | `text-title` | |
-| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite, zurzeit nur beim Login |
+| `--text-display` | `2.25rem` | `text-display` | 36 px. Einmal pro Seite, auf der Landingpage, beim Login und ab `tablet` beim zuletzt benutzten Notebook |
 | `--text-display--line-height` | `1.15` | `text-display` | |
 | `--text-display--letter-spacing` | `-0.02em` | `text-display` | |
 | `--text-display--font-weight` | `600` | `text-display` | |
@@ -146,7 +146,7 @@ Die Zahl ist wie bei Tailwind ein Vielfaches von 4 px. Es gibt nur diese Stufen.
 | --- | --- | --- | --- |
 | `--container-rail` | `20rem` | `w-rail` | 320 px. Dateien ab `desktop`. Zwei Kacheln passen nebeneinander |
 | `--container-popover` | `20rem` | `max-w-popover` | 320 px. Popover, Menü, Toast. Passt mit Rand auf 375 px |
-| `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login |
+| `--container-dialog` | `28rem` | `max-w-dialog` | 448 px. Dialog, Login auf dem Handy |
 | `--container-reading` | `40rem` | `max-w-reading` | 640 px. Lesespalte im Chat und Seite des Dokuments |
 
 ## Radien

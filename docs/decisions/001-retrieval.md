@@ -1,7 +1,92 @@
-# 001: Suche in den Quellen über Gemini File Search
+# 001: Suche in den Quellen
 
-- **Status:** angenommen, technisch bestätigt durch die Messung in #5 (siehe [Ergebnisse](#ergebnisse-der-prüfung)).
-- **Datum:** 2026-12-21
+- **Status:** Seit dem 22.12.2026 durchsucht die App die Dateien selbst (#63). Das ersetzt Gemini File Search. Was unten unter [Bis #63](#bis-63-gemini-file-search) steht, ist überholt und bleibt zum Nachlesen, ebenso die Messungen zum Prompt.
+- **Datum:** 2026-12-21, neu entschieden am 2026-12-22
+
+## Eigene Suche (22.12.2026, #63)
+
+**Anlass:** Bei Fragen über mehrere Dateien fehlten oft Belege, oder es kam gar keine Antwort. File Search liefert pro Frage nur wenige Abschnitte, meist aus zwei oder drei Dateien, und mehr ließ sich nicht einstellen. Der Ausweg von damals ist damit eingetreten: Die Treffer sind zu schlecht.
+
+**Entscheidung:** Eine eigene Suche mit pgvector in Supabase und Embeddings von Gemini, für bis zu 30 Dateien pro Notebook. Modell und Anbieter bleiben (002).
+
+### So funktioniert sie
+
+1. **Zerlegen:** Beim Hochladen teilt die App den Text jeder Seite in Abschnitte von rund 900 Zeichen. Keiner reicht über eine Seite hinaus, deshalb stimmt die Seite im Zitat immer.
+2. **Vektoren:** `gemini-embedding-001` macht aus jedem Abschnitt 768 Zahlen. Sie liegen mit dem Text in der Tabelle `passages`.
+3. **Suchen:** Eine Frage bekommt auch einen Vektor, bei einer Folgefrage dazu einen zweiten aus der vorigen und der neuen Frage. Postgres vergleicht ihn mit allen Abschnitten des Notebooks.
+4. **Auswählen:** Das Modell bekommt höchstens 27.000 Zeichen, rund 30 Abschnitte: die drei besten überhaupt, aus jeder Datei den Anfang, bei bis zu acht Dateien aus jeder die vier besten, dann die besten aus allen. Passt ein kleines Notebook ganz hinein, bekommt das Modell alles.
+5. **Zitieren:** Die Abschnitte sind nummeriert, und das Modell nennt hinter jeder Aussage die Nummer. Datei, Seite und Text kommen aus unserer Liste. Erfundene Nummern fallen weg.
+
+### Messung
+
+69 neue Fragen zu Notebooks mit 1, 3, 5, 10, 20 und 30 Dateien (`tests/fixtures/retrieval/many-files.json`): Vergleiche, Widersprüche, einzelne Stellen, Überblick, Folgefragen, fehlende Tatsachen und fremde Themen. 13 davon dienten nur zum Einstellen, gemessen wurde mit den anderen 56. Dazu die 57 bisherigen Fragen.
+
+| | Bedingung aus #63 | File Search | Eigene Suche, `low` | **Eigene Suche, `medium` (gewählt)** |
+| --- | --- | --- | --- | --- |
+| Läufe mit den Messfragen | mindestens 3 | 1 | 3 | 1 |
+| Alle nötigen Dateien belegt | ≥ 90 % je Größe | 40 von 45 | 140 von 141 | 47 von 47 |
+| – 1 Datei mit 300 Seiten | | 1 von 3 | 9 von 9 | 3 von 3 |
+| – 3, 5 und 10 Dateien | | 19 von 19 | 57 von 57 | 19 von 19 |
+| – 20 Dateien | | 7 von 10 | 32 von 33 | 11 von 11 |
+| – 30 Dateien | | 13 von 13 | 42 von 42 | 14 von 14 |
+| Belegt, richtige Seite, Inhalt und Sprache | | 37 von 45 | 137 von 141 | 47 von 47 |
+| Fehlendes und Themenfremdes abgelehnt | wie bisher | 9 von 9 | 27 von 27 | 9 von 9 |
+| Bisherige Fragen belegt, 1 Lauf | nicht schlechter | siehe unten | 41 von 42 | 42 von 42 |
+| Bisherige Fragen zu Recht abgelehnt | wie bisher | siehe unten | 15 von 15 | 15 von 15 |
+| Median pro Frage | < 6 s | 1,9 s | 1,3 s | 1,8 s |
+| Kosten pro Frage | < 0,5 Cent | rund 0,2 Cent | 0,25 Cent | 0,33 Cent |
+
+**In der laufenden App nachgeprüft:** Notebooks mit 1, 5 und 30 Dateien über die Oberfläche gefüllt und die 27 Messfragen dazu gestellt. Alle 23 beantwortbaren waren vollständig richtig, alle vier anderen wurden abgelehnt, im Median nach 2,2 s. Die 30 Dateien waren nach 12 s durchsuchbar, mit lokaler Datenbank.
+
+**Was sich dabei entschied:**
+- **Nur nach Bedeutung suchen.** Ohne Modell geprüft, fand die Suche mit `gemini-embedding-001` die nötigen Stellen bei 69 von 69 Fragen. Eine Suche nach Stichwörtern fand 67, beides zusammen nicht mehr als die Bedeutung allein. `gemini-embedding-2` fand 68 und kostet mehr.
+- **27.000 Zeichen reichen.** 36.000 fanden keine weitere Stelle.
+- **`thinking_level: medium`.** Die wenigen Fehler mit `low` traten nicht mehr auf. Das kostet 0,08 Cent und eine halbe Sekunde mehr pro Frage.
+- **Der ganze Text** aller Dateien lohnt sich bis 27.000 Zeichen, rund neun Seiten. Darüber wird es schnell teuer: Bei der Vorprüfung im Issue kostete er 1,9 Cent pro Frage und brauchte 4,3 s.
+
+**Was man dazu wissen muss:**
+- **Bei 3 bis 10 Dateien war File Search schon gut.** Der Gewinn liegt bei langen Dateien und bei 20 Dateien.
+- **Die Messfragen sind nicht ganz unberührt.** Nach einem ersten Durchgang waren zwei Fehler in der Auswahl und im Prompt behoben. Eine Frage, an der dabei nachgestellt wurde, zählt seitdem zum Einstellen, und zwei neue kamen dazu. Deshalb hat File Search zwei Messfragen weniger.
+- **`medium` lief nur einmal,** um Geld zu sparen.
+- **Was nicht besser wurde:** „Should I accept this offer?“ zum deutschen Angebot kommt auch mit `medium` auf Deutsch.
+
+Rohdaten: `scripts/eval/results/2026-12-22-eigene-suche*.json` und `…-file-search-viele-dateien.json`. Wiederholen kostet rund 45 Cent, eine Grenze bricht vorher ab:
+
+```bash
+pnpm measure                                   # Messfragen und bisherige, ein Lauf
+pnpm measure --sets messen --runs 3 --max-usd 0.8
+```
+
+Das Skript benutzt den Code der App, nur Datenbank und Storage sind im Arbeitsspeicher. Der Schlüssel kommt aus `GEMINI_API_KEY` oder aus der `.env.local` im Haupt-Checkout.
+
+### Folgen
+
+- **Eine Tabelle, getrennt wie alles andere.** `passages` hängt an der Quelle und verschwindet mit ihr. Row Level Security gilt auch für die Suche: Sie läuft mit den Rechten des Nutzers, und fremde Dateien findet er auch mit ihrer ID nicht. Schreiben kann nur der Server.
+- **Ohne Vektorindex.** Verglichen werden nur die Abschnitte eines Notebooks, alle, ohne Näherung. Bei 30.000 Abschnitten, mehr als in 30 Dateien mit je 300 Seiten, dauert das rund 0,1 s.
+- **Dateien von früher brauchen nichts.** Fehlen einer Datei die Abschnitte, liest die App das PDF neu, sobald jemand das Notebook öffnet, spätestens mit der ersten Frage. Dasselbe hilft, wenn der neue Code kurz vor der Migration live geht.
+- **PDFs gehen nicht mehr an Google.** Dorthin gehen nur noch Text für die Vektoren, ein Auszug für die Zusammenfassung und die Abschnitte zu einer Frage.
+- **Gezählt ist, was indexiert wird.** Die Vektoren entstehen aus dem Text, den die Prüfung gelesen und gezählt hat. Damit ist der Rest von [Audit 3, Fund 1](../security/audit-03-ai-and-deployment.md) geschlossen.
+- **Höchstens 30 Dateien pro Notebook,** so weit ist gemessen. Die Datenbank zählt, auch bei gleichzeitigen Uploads. Fehlgeschlagene zählen mit, bis man sie entfernt.
+- **Die alten Stores bei Google bleiben liegen,** bis Max sie mit `scripts/delete-file-search-stores.ts` löscht. Wer vorher eine Datei oder ein Notebook löscht, löscht auch dort. Die Spalten `file_search_store` und `file_search_document` fallen danach in einer eigenen Migration weg.
+
+### Platz in der Datenbank
+
+Supabase Hobby erlaubt 500 MB, danach lässt sich nur noch lesen ([Doku](https://supabase.com/docs/guides/platform/database-size)). 30.000 Abschnitte belegen gemessen 80 MB, einer also rund 2,8 KB. Eine Seite mit 2.500 Zeichen ergibt drei.
+
+| | Abschnitte | Platz |
+| --- | --- | --- |
+| Datei mit 20 Seiten | rund 60 | 0,2 MB |
+| Datei mit 300 Seiten | rund 900 | 2,5 MB |
+| volles Notebook, 30 Dateien mit je 300 Seiten | rund 27.000 | 75 MB |
+| dasselbe, dicht bedruckt mit 5.000 Zeichen pro Seite | rund 54.000 | 150 MB |
+| Grenze pro Konto | 65.000 | 180 MB |
+| **Grenze für alle** | 130.000 | 360 MB |
+
+Beide Grenzen prüft die Datenbank bei jedem Speichern. Für alles andere bleiben 140 MB. Ist kein Platz, sagt die App das an der Datei, und von ihr bleibt nichts liegen.
+
+# Bis #63: Gemini File Search
+
+_Überholt seit dem 22.12.2026. Die Messungen zum Prompt gelten weiter, soweit sie nicht File Search selbst betreffen. Die Befehle gehören zum Messskript von damals (Stand `be39733`)._
 
 ## Kontext
 
@@ -197,7 +282,9 @@ Stand 21.12.2026 im Gratis-Tarif. Seit dem 22.12.2026 läuft Gemini mit Abrechnu
 
 ## Ausweg
 
-Keine der Bedingungen für den Ausweg ist eingetreten. Er bleibt hier stehen, falls sich das ändert. Dann gilt Option 1 mit Postgres-Volltextsuche, pgvector und Gemini-Embeddings:
-- File Search ist mit einem Gratis-Schlüssel ohne Abrechnung nicht nutzbar
-- `page_number` fehlt bei PDFs
-- die Treffer im Testsatz sind deutlich zu schlecht
+Mit #63 eingetreten, wegen der dritten Bedingung: Bei langen und bei vielen Dateien sind die Treffer zu schlecht. So stand er hier:
+
+Option 1 mit Postgres-Volltextsuche, pgvector und Gemini-Embeddings, falls
+- File Search mit einem Gratis-Schlüssel ohne Abrechnung nicht nutzbar ist,
+- `page_number` bei PDFs fehlt,
+- die Treffer im Testsatz deutlich zu schlecht sind.

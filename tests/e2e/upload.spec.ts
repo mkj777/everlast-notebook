@@ -8,6 +8,9 @@ const tile = (page: Page, name: string | RegExp) =>
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name }) });
 
+/** Der Server liest zwei PDFs zugleich. Laufen alle Tests, wartet eine Datei auch auf die aus anderen. */
+const READ = { timeout: 30_000 };
+
 async function choose(
   page: Page,
   files: Parameters<FileChooser["setFiles"]>[0],
@@ -48,7 +51,7 @@ test("hochladen, neu laden, öffnen und entfernen", async ({
   await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
 
   await choose(page, fixture("gut.pdf"));
-  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite");
+  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
   await page.reload();
   await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite");
 
@@ -98,13 +101,13 @@ test("mehrere Dateien ablegen, jede sagt, was ihr fehlt und was hilft", async ({
   ]);
   for (const [name, short, help] of FAILURES) {
     const button = tile(page, new RegExp(`^${name}`));
-    await expect(button).toContainText(short, { timeout: 30_000 });
+    await expect(button).toContainText(short, READ);
     await button.getByRole("button", { name: short }).click();
     await expect(page.getByRole("region", { name: "Dokument" })).toContainText(
       help,
     );
   }
-  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite");
+  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
 });
 
 test("zu groß: gar nicht erst hochladen", async ({ page, notebookId }) => {
@@ -152,7 +155,7 @@ test("die 31. Datei: Was noch passt, kommt an, der Rest sagt, was hilft", async 
   const added = tile(page, /^neu/);
   const refused = added.filter({ hasText: "Mehr als 30 Dateien" });
   await expect(refused).toHaveCount(2);
-  await expect(added.filter({ hasText: "PDF, 1 Seite" })).toHaveCount(1);
+  await expect(added.filter({ hasText: "PDF, 1 Seite" })).toHaveCount(1, READ);
   await refused
     .first()
     .getByRole("button", { name: /^neu . Mehr/ })
@@ -170,7 +173,7 @@ test("die 31. Datei: Was noch passt, kommt an, der Rest sagt, was hilft", async 
     .click();
   await expect(tile(page, /^Beleg 1 /)).toHaveCount(0);
   await choose(page, fixture("gut.pdf"));
-  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite");
+  await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
 });
 
 test("abgebrochener Upload und abgebrochene Verarbeitung", async ({
@@ -223,7 +226,7 @@ test("abgebrochener Upload und abgebrochene Verarbeitung", async ({
   await expect(stuck).toContainText("Verarbeitung abgebrochen");
   await stuck.getByRole("button", { name: /^hängt Verarbeitung/ }).click();
   await page.getByRole("button", { name: "Erneut versuchen" }).click();
-  await expect(stuck).toContainText("PDF, 1 Seite");
+  await expect(stuck).toContainText("PDF, 1 Seite", READ);
 });
 
 test("Dateinamen sind nur Text", async ({ page, notebookId }) => {
@@ -235,7 +238,7 @@ test("Dateinamen sind nur Text", async ({ page, notebookId }) => {
   });
   await expect(
     tile(page, "<img src=x onerror=alert(1)> fdp PDF, 1 Seite"),
-  ).toBeVisible();
+  ).toBeVisible(READ);
   await expect(page.locator("img")).toHaveCount(0);
 });
 
@@ -294,8 +297,6 @@ for (const lost of ["Aufruf", "Antwort"] as const) {
     );
     await page.goto(`/notebooks/${notebookId}`);
     await choose(page, fixture("gut.pdf"));
-    await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", {
-      timeout: 15_000,
-    });
+    await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", READ);
   });
 }

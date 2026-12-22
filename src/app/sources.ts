@@ -12,6 +12,10 @@ import type { SummaryModel } from "@/modules/sources/application/ports";
 import { FakeSummaryModel } from "@/modules/sources/infrastructure/fake-summary-model";
 import { GeminiSummaryModel } from "@/modules/sources/infrastructure/gemini-summary-model";
 import {
+  SupabaseCoverRecords,
+  SupabaseOwnCovers,
+} from "@/modules/sources/infrastructure/supabase-covers";
+import {
   SupabaseOwnSources,
   SupabaseSourceFiles,
   SupabaseSourceRecords,
@@ -53,6 +57,7 @@ export async function getSourceDeps() {
   return {
     own: new SupabaseOwnSources(session),
     summaries: new SupabaseOwnSummaries(session),
+    covers: new SupabaseOwnCovers(session),
     records: new SupabaseSourceRecords(admin),
     files: new SupabaseSourceFiles(admin),
     reader: new WorkerPdfReader(),
@@ -62,6 +67,7 @@ export async function getSourceDeps() {
     oldStores: new FileSearchStores(admin, process.env.GEMINI_API_KEY ?? ""),
     summaryRecords: new SupabaseSummaryRecords(admin),
     summaryModel,
+    coverRecords: new SupabaseCoverRecords(admin),
     names: new SupabaseNotebookNames(admin),
   };
 }

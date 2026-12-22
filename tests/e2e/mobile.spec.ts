@@ -87,7 +87,7 @@ test.describe("Handy", { tag: "@handy" }, () => {
     void user;
     await page.getByRole("button", { name: "Neues Notebook" }).tap();
     const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Hinzufügen" }).tap();
+    await page.getByRole("button", { name: "Datei hinzufügen" }).tap();
     await (await chooser).setFiles(fixture("gut.pdf"));
     await expect(page.getByRole("button", { name: /^gut PDF/ })).toBeVisible();
     const notebook = page.url();
@@ -110,7 +110,7 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await expect(mark).toBeInViewport();
     expect(page.url()).toBe(notebook);
 
-    // Das Kreuz räumt seinen Eintrag im Verlauf weg: Einmal „Zurück“ verlässt danach das Notebook.
+    // Der Pfeil räumt seinen Eintrag im Verlauf weg: Einmal „Zurück“ verlässt danach das Notebook.
     await mark.tap();
     await page.getByRole("button", { name: "Zurück zum Chat" }).tap();
     await expect(mark).toBeInViewport();
@@ -125,7 +125,7 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await page.goto("/");
     await page.getByRole("link", { name: "Verträge" }).tap();
     const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Hinzufügen" }).tap();
+    await page.getByRole("button", { name: "Datei hinzufügen" }).tap();
     await (await chooser).setFiles(fixture("scan.pdf"));
     await page.getByRole("button", { name: /^scan Kein lesbarer/ }).tap();
     await page.getByRole("button", { name: "Datei entfernen" }).tap();
@@ -206,7 +206,7 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await expectFits(page, "ohne Dateien");
     // Quer ist wenig Platz. Was unten nicht mehr hinpasst, muss man erreichen.
     await page.setViewportSize(LANDSCAPE);
-    await page.getByRole("button", { name: "Hinzufügen" }).tap();
+    await page.getByRole("button", { name: "Datei hinzufügen" }).tap();
     await page.getByRole("button", { name: "Profil" }).tap({ trial: true });
 
     const bdsg = await addPdf(
@@ -293,6 +293,15 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await expectBetween(0, 160);
     await page.setViewportSize(PORTRAIT);
 
+    // Auch beim Umbenennen: Der Titel steht in der Kopfzeile, und die fällt sonst im schmalen Streifen weg.
+    await page.getByRole("heading", { level: 1 }).getByRole("button").tap();
+    const title = page.getByRole("textbox", { name: "Titel" });
+    await page.setViewportSize({ width: 667, height: 160 });
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await page.setViewportSize(PORTRAIT);
+
     // iOS: Die Tastatur verdeckt 300 px, und Safari hat die Seite um 250 px verschoben.
     await setIosKeyboard(page, 300, 250);
     await expectBetween(250, 250 + 367);
@@ -312,8 +321,8 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await setIosKeyboard(page, 0);
     await page.goForward();
     await expectBetween(500, 667);
-    // Nicht nach unten verschoben: Die Reiter stehen wieder ganz oben.
+    // Nicht nach unten verschoben: Kopfzeile und Reiter stehen wieder ganz oben.
     await expect(chatTab(page)).toBeInViewport();
-    expect((await chatTab(page).boundingBox())!.y).toBeLessThan(50);
+    expect((await chatTab(page).boundingBox())!.y).toBeLessThan(110);
   });
 });

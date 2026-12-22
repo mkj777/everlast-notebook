@@ -13,7 +13,7 @@ async function choose(
   files: Parameters<FileChooser["setFiles"]>[0],
 ) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Hinzufügen" }).click();
+  await page.getByRole("button", { name: "Datei hinzufügen" }).click();
   await (await chooser).setFiles(files);
 }
 
@@ -73,7 +73,9 @@ test("hochladen, neu laden, öffnen und entfernen", async ({
   await page.getByRole("button", { name: "gut entfernen" }).click();
   await dialog.getByRole("button", { name: "Datei entfernen" }).click();
   await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Hinzufügen" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Datei hinzufügen" }),
+  ).toBeFocused();
   await page.reload();
   await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
 });

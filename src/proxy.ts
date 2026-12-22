@@ -10,10 +10,11 @@ import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
 const LOGIN = "/login";
 const HOME = "/";
 const LANDING = "/landing";
+const ROBOTS = "/robots.txt";
 
 /**
- * Erneuert die Session und lässt ohne sie nur die Landingpage und die Login-Seite durch. Eine neue Seite oder
- * API-Route ist damit geschützt, ohne dass jemand daran denken muss.
+ * Erneuert die Session und lässt ohne sie nur die Landingpage, die Login-Seite und die `robots.txt` durch. Eine
+ * neue Seite oder API-Route ist damit geschützt, ohne dass jemand daran denken muss.
  */
 export async function proxy(request: NextRequest) {
   if (isFromOtherSite(request))
@@ -63,7 +64,7 @@ function respond(request: NextRequest, signedIn: boolean) {
   // mit Session sofort da, ohne dass vorher die Landingpage aufblitzt.
   if (!signedIn && isReadingHome(request))
     return NextResponse.rewrite(new URL(LANDING, request.url), { request });
-  if (!signedIn && pathname !== LOGIN) {
+  if (!signedIn && ![LOGIN, ROBOTS].includes(pathname)) {
     return pathname === "/api" || pathname.startsWith("/api/")
       ? NextResponse.json({ error: "unauthorized" }, { status: 401 })
       : redirectTo(LOGIN, request);

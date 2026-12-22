@@ -244,7 +244,7 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 - **Hinzufügen:** Direkt unter den Kacheln liegt ein Streifen mit gestricheltem Rahmen (`line-strong`): „Datei hinzufügen“, darunter „oder PDFs hierher ziehen“. Ohne Maus fehlt die zweite Zeile. Er scrollt nicht mit und bleibt so auch bei vielen Dateien sichtbar. Gestrichelt ist nur er, denn dort liegt noch nichts. Ablegen kann man auf der ganzen Seite, um die Dateien erscheint dabei ein Rahmen in `accent`.
 - **Voll:** Bei 30 Dateien steht statt des Streifens, dass nichts mehr hineinpasst und was hilft. Der Button im Rahmen und der grüne Rahmen beim Ziehen fehlen dann auch.
 - **Entfernen:** Papierkorb in der Ecke der Kachel, bei Maus und Fokus. Auf Touchgeräten und bei einer fehlgeschlagenen Datei ist er immer da. Vor dem Löschen fragt die App nach.
-- **Formate:** Hochladen lassen sich vorerst nur PDFs. Word, Markdown und Text sind gestaltet und kommen mit [#32](https://github.com/mkj777/everlast-notebook/issues/32). Bis dahin zeigt der Leerzustand nur das PDF-Icon.
+- **Formate:** Hochladen lassen sich nur PDFs, deshalb zeigt der Leerzustand nur das PDF-Icon. Die Icons für Word, Markdown und Text sind gestaltet, aber die Formate sind bewusst nicht gebaut. Sie sind ein möglicher nächster Schritt ([#32](https://github.com/mkj777/everlast-notebook/issues/32)).
 
 | Datei | Aussehen |
 | --- | --- |

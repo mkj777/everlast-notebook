@@ -60,7 +60,7 @@ export async function runSignedIn(
   }
 }
 
-async function signIn(page: Page, { origin, email, password }: Access) {
+export async function signIn(page: Page, { origin, email, password }: Access) {
   await page.goto("/login");
   const field = page.getByLabel("Passwort");
   await field.waitFor().catch(() => {});

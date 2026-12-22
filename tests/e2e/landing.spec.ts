@@ -101,3 +101,15 @@ test("angemeldet steckt die Landingpage in keiner Antwort und blitzt nicht auf",
     null,
   );
 });
+
+test("Suchmaschinen bekommen eine robots.txt und nicht die Login-Seite", async ({
+  request,
+}) => {
+  const response = await request.get("/robots.txt", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/plain");
+  expect(await response.text()).toContain("User-Agent: *");
+  // Frei ist nur genau diese Adresse.
+  const other = await request.get("/robots.txt/x", { maxRedirects: 0 });
+  expect(other.status()).toBe(303);
+});

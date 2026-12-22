@@ -232,32 +232,32 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
 **Beschreibung:** Als Prüfer von Everlast AI möchte ich im README auf einen Blick sehen, was die App kann, wie sie aufgebaut ist und wie sie mit KI-Agenten gebaut wurde. Dazu gehören gemessene Kennzahlen zu Tokens, Zeit und Agenten.
 
 **Akzeptanzkriterien:**
-- [ ] Das README ist der Einstiegspunkt:
-  - ein Kopf mit Links zur App, zum Loom-Video und zum CI-Status
+- [x] Das README ist der Einstiegspunkt:
+  - ein Kopf mit Links zur App und zum CI-Status
   - ein Screenshot
   - ein Inhaltsverzeichnis
   - kurze Abschnitte, Tabellen, Mermaid-Diagramme
-- [ ] Ein Abschnitt „Für Prüfer“ führt die Pflichtfunktionen der Aufgabe als Checkliste, jeweils mit einem Link auf Code oder Test
-- [ ] Ein Abschnitt „Arbeitsweise mit KI-Agenten“ beschreibt:
+- [x] Ein Abschnitt „Für Prüfer“ führt die Pflichtfunktionen der Aufgabe als Checkliste, jeweils mit einem Link auf Code oder Test
+- [x] Ein Abschnitt „Arbeitsweise mit KI-Agenten“ beschreibt:
   - Umgebung
   - Ablauf von Issue bis Merge als Diagramm
   - Modellwahl und Labels
   - `CLAUDE.md` und `CLAUDE_GLOBAL.md`, PRD und Entscheidungen
   - wie Ergebnisse geprüft wurden
-- [ ] Ein Abschnitt „Kennzahlen“ nennt:
+- [x] Ein Abschnitt „Kennzahlen“ nennt:
   - Zeitraum und aktive Arbeitszeit
   - Issues, PRs, Commits
   - Agenten-Sessions und Tokens nach Modell, umgerechnete Kosten
   - Funde aus den Reviews
 
   Ein wiederholbares Skript erzeugt sie, und jede Zahl hat Stand und Quelle. Gemessen, nicht geschätzt. Ins Repo kommen nur zusammengefasste Werte, keine Transkripte oder persönlichen Daten
-- [ ] Weitere Abschnitte:
+- [x] Weitere Abschnitte:
   - Architektur (DDD-Diagramm, Links auf `docs/decisions/`)
   - Werkzeugwahl (übernommen oder selbst gebaut, mit Begründung)
   - Sicherheit (Links auf `docs/security/`)
-  - Start, Tests, Deployment (von einem frischen Klon aus nachvollzogen)
+  - Start, Tests, Deployment (von einem frischen Klon aus nachvollzogen, `supabase start` auf leerer Datenbank in der CI)
   - Grenzen
-- [ ] Auf GitHub geprüft, auf Desktop und Handy: Diagramme, Links und Bilder funktionieren
+- [x] Auf GitHub geprüft, auf Desktop und Handy: Diagramme, Links und Bilder funktionieren
 
 ### US-018: Design-System
 **Beschreibung:** Als Entwickler brauche ich ein ausgearbeitetes Design-System, damit alle Oberflächen einheitlich, eigenständig und barrierearm gebaut werden.

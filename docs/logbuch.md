@@ -6,6 +6,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Neuladen am Handy warf einen aus dem Notebook
+
+- **Problem:** Zitat antippen, mit „Zurück“ in den Chat, Seite neu laden: Statt des Notebooks erschien die Übersicht. Jedes Mal, aber nur am Handy. Gefunden hat es der letzte Durchgang durch die fertige App.
+- **Ursache:** Das offene Dokument hat am Handy einen eigenen Eintrag im Verlauf, erkennbar an einer Marke. Bei „Zurück“ rendert der Router von Next.js, bevor unser Code davon erfährt. Dieser hielt das Dokument noch für offen und setzte die Marke auf den Eintrag des Notebooks. Nach dem Neuladen räumte die App den vermeintlichen Rest weg und ging einen Schritt zu weit zurück.
+- **Lösung:** Beim Schließen verschwindet die Marke auch von dem Eintrag, auf dem man landet. Der erste Versuch, nur früher zuzuhören, half nicht: Der Router war immer noch schneller.
+- **Warum es kein Test fand:** Zurück und Neuladen waren beide getestet, aber nie nacheinander.
+- **Beleg:** `tests/e2e/mobile.spec.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
+
 ### ⭐ Das richtige Zitat, aber die falsche Zeile
 
 - **Problem:** Bei einer Rechnung nannte die Antwort einen Tippfehler in Position 5 und die Zahlungsfrist. Beide Zitate trugen die 1 und markierten nur die Überschrift „Rechnung Nr.“.
@@ -45,6 +53,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Lösung:** Ein gemeinsamer Rahmen: links, wo man ist und wie man zurückkommt, rechts Hinzufügen und Profil. Dazu eine Tabelle, welches Icon wofür steht. Vor dem Umbau lag ein Vorschlag mit Bildern jeder Ansicht vor, entschieden wurde Punkt für Punkt.
 - **Verworfen:** Der Vorschlag machte auch die Flächen brauner. Max gefielen die bisherigen Farben besser, also blieben sie.
 - **Beleg:** [Vorschlag in #53](https://github.com/mkj777/everlast-notebook/issues/53#issuecomment-7957756311), [PR #70](https://github.com/mkj777/everlast-notebook/pull/70)
+
+### Die Kennzahlen hätten sich leicht verdoppelt
+
+- **Problem:** Das README soll zeigen, wie viel Arbeit der Agenten hier drinsteckt. Einfach alle Transkripte zusammenzuzählen ergibt zu viel.
+- **Ursache:** Mehrere Konfigurationsordner zeigen auf dieselben Dateien, fortgesetzte Sessions kopieren ihren alten Verlauf, und eine Antwort steht in mehreren Zeilen, jede mit allen Tokens.
+- **Lösung:** Jede Datei, jeder Eintrag und jede Anfrage zählt einmal. Als Gegenprobe dient die Kostensumme, die Claude Code selbst pro Session führt: Sie lag für 45 Sessions bei 245 $, unsere für 48 bei 253 $.
+- **Beleg:** `tests/scripts/stats.test.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
 
 ### Die Grenzen zählten nicht das, was sie begrenzen sollten
 

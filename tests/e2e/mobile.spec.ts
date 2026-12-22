@@ -159,6 +159,31 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("nach dem Schließen des Dokuments bleibt ein Neuladen im Notebook", async ({
+    page,
+    user,
+    notebookId,
+  }) => {
+    await addReadySource(user.id, notebookId);
+    await page.goto(`/notebooks/${notebookId}`);
+    const file = page.getByRole("button", { name: /PDF/ }).first();
+    for (const close of [
+      () => page.goBack(),
+      () => page.getByRole("button", { name: "Zurück zu den Dateien" }).tap(),
+    ]) {
+      await file.tap();
+      await expect(viewer(page)).toBeVisible();
+      await close();
+      await expect(viewer(page)).toBeHidden();
+      expect(await page.evaluate(() => Boolean(history.state?.document))).toBe(
+        false,
+      );
+      await page.reload();
+      await expect(file).toBeVisible();
+      await expect(page).toHaveURL(`/notebooks/${notebookId}`);
+    }
+  });
+
   test("Login und Notebooks passen, hoch und quer", async ({
     page,
     user,

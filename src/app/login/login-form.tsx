@@ -20,7 +20,7 @@ export function LoginForm({
   const message = pending ? undefined : state?.message;
 
   return (
-    <div className="grid min-h-dvh grid-cols-1 grid-rows-[minmax(8rem,1fr)_auto] gap-2 p-2 tablet:grid-cols-2 tablet:grid-rows-1">
+    <div className="grid min-h-dvh grid-cols-1 grid-rows-[minmax(8rem,1fr)_auto] gap-2 p-safe tablet:grid-cols-2 tablet:grid-rows-1">
       <div className="relative grid place-items-center overflow-hidden rounded-panel bg-surface">
         <ViewTransition name="mark" share="mark" default="none">
           <Mark

@@ -208,7 +208,7 @@ export function PdfView({
           aria-label={name}
           tabIndex={0}
           onScroll={pdf && follow}
-          className="absolute inset-0 overflow-y-auto px-4 pb-4 -outline-offset-2 motion-safe:scroll-smooth tablet:px-6 tablet:pb-6"
+          className="absolute inset-0 overflow-y-auto overscroll-contain px-4 pb-4 -outline-offset-2 motion-safe:scroll-smooth tablet:px-6 tablet:pb-6"
         >
           {pdf && (
             <div

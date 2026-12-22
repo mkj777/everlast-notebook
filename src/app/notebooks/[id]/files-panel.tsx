@@ -1,5 +1,6 @@
-import { useRef, type Ref } from "react";
-import { Button } from "@/components/button";
+import { ArrowLeft } from "lucide-react";
+import { useRef, type ReactNode, type Ref } from "react";
+import { Button, ButtonLink } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
 import { FileTile } from "@/components/file-tile";
@@ -8,6 +9,8 @@ import { describe, displayName, isBusy, type FileEntry } from "./file-entry";
 
 export function FilesPanel({
   title,
+  menu,
+  editingTitle,
   files,
   openId,
   addButton,
@@ -15,7 +18,11 @@ export function FilesPanel({
   onOpen,
   onRemove,
 }: {
-  title: string;
+  /** Überschrift oder das Feld, in dem man sie ändert. */
+  title: ReactNode;
+  menu: ReactNode;
+  /** Das Feld braucht die ganze Breite. */
+  editingTitle: boolean;
   files: FileEntry[];
   openId: string | undefined;
   addButton: Ref<HTMLButtonElement>;
@@ -38,11 +45,19 @@ export function FilesPanel({
 
   return (
     <>
-      <div className="flex min-h-[3.75rem] items-center justify-between gap-2 py-2 pr-3 pl-6">
-        <h1 title={title} className="truncate text-title">
-          {title}
-        </h1>
-        {!empty && add}
+      <div className="flex min-h-[3.75rem] items-center justify-between gap-2 py-2 pr-3 pl-3">
+        <ButtonLink
+          href="/"
+          variant="quiet"
+          icon={<ArrowLeft aria-hidden className="size-icon" />}
+        >
+          Notebooks
+        </ButtonLink>
+        {menu}
+      </div>
+      <div className="flex items-center justify-between gap-2 pr-3 pb-4 pl-3">
+        <div className="min-w-0 flex-1">{title}</div>
+        {!empty && !editingTitle && add}
       </div>
       <input
         ref={input}

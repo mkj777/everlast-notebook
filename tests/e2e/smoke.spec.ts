@@ -11,7 +11,7 @@ test("Startseite lädt ohne Fehler im Browser", async ({ page }) => {
   await signIn(page);
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "everlast-notebook" }),
+    page.getByRole("heading", { level: 1, name: "Notebooks" }),
   ).toBeVisible();
   // Belegt, dass Tailwind die Klassen aus den Tokens erzeugt hat. Den Wert prüft tests/design.
   await expect(page.getByRole("main")).not.toHaveCSS("max-width", "none");

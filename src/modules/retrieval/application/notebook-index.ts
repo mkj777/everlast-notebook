@@ -46,6 +46,11 @@ export class NotebookIndex {
     if (store) await this.index.deleteStore(store);
   }
 
+  /** Für ein Notebook, das es nicht mehr gibt. Fehlt der Store schon, stört das nicht. */
+  removeStore(store: string): Promise<void> {
+    return this.index.deleteStore(store);
+  }
+
   /** Bei zwei ersten Uploads zugleich legt jeder einen Store an. Der zweite räumt seinen wieder weg. */
   private async createStore(notebookId: string): Promise<string> {
     const created = await this.index.createStore();

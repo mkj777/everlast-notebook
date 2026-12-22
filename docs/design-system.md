@@ -23,7 +23,7 @@ Sie stammen aus einem Vergleich von elf Seiten am 21.12.2026 (Henge, Vipp, Buste
 | Linear: Struktur spürt man, man sieht sie nicht | Bereiche trennen sich durch Helligkeit und 8 px Abstand, nicht durch Linien |
 | Linear richtet Beschriftungen, Symbole und Buttons streng aneinander aus | Kopfzeilen sind 60 px hoch, Kacheln und Papier beginnen auf derselben Höhe |
 | Höhe heißt im Dunklen heller, nicht mehr Schatten (Hallmark, interface-design) | `canvas`, `surface`, `surface-raised`, `surface-hover`. Schatten hat nur, was über der Seite schwebt |
-| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Buttons sind beschriftet, Symbole allein stehen nur für Schließen, Entfernen, Senden und Blättern |
+| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Buttons sind beschriftet, Symbole allein stehen nur für Schließen, Entfernen, Senden, Blättern und das Menü „Optionen“ |
 
 Daran erkennt man einen Verstoß:
 
@@ -138,6 +138,13 @@ Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die 
 - Kein waagerechtes Scrollen. Rasterspalten sind `minmax(0, 1fr)` (`grid-cols-1`), lange Dateinamen brechen in der Kachel um und werden in der Kopfzeile gekürzt.
 - Abstände zwischen Geschwistern kommen aus `gap` am Elternelement. Je weiter zwei Dinge auseinandergehören, desto größer: 8 px zwischen Belegen, 16 px zwischen Frage und Antwort, 40 px zur nächsten Frage.
 
+## Notebooks
+
+- **Liste:** Eine Zeile pro Notebook in der Lesespalte, die zuletzt geänderten zuerst: Titel, darunter Zahl der Dateien und Datum. Die ganze Zeile öffnet das Notebook. „Neues Notebook“ steht neben der Überschrift, im Leerzustand darunter.
+- **Optionen:** Drei Punkte öffnen ein Menü mit „Umbenennen“ und „Löschen“, in der Liste und im Notebook.
+- **Umbenennen:** Das Feld ersetzt den Titel an seiner Stelle. Enter oder Verlassen speichert, Escape bricht ab. Im Notebook öffnet es auch ein Klick auf den Titel. Bei einem Fehler bleibt es offen, die Meldung steht darunter.
+- **Löschen:** Der Dialog nennt Titel und Zahl der Dateien. Klappt es nicht, bleibt er offen und das Notebook erhalten.
+
 ## Dateien
 
 - **Kachel:** Icon, Name, darunter Format und Umfang. Zwei nebeneinander. Die ganze Kachel öffnet die Datei.
@@ -231,7 +238,7 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Textfeld, Textarea | `Field`, `Input` | `surface-raised rounded-control` mit Rahmen `line-strong`, mit Fokus `accent`, bei Fehler `danger` mit Text darunter. Label darüber. Nur das Eingabefeld im Chat hat stattdessen ein `aria-label` |
 | Dialog | `Dialog` | `max-w-dialog bg-surface p-8 rounded-panel shadow-popup z-dialog`, Hintergrund `overlay` |
 | Bestätigungsdialog | `AlertDialog` | Nennt, was verloren geht. Fokus zuerst auf „Abbrechen“ |
-| Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt |
+| Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt, davor je ein Icon aus `lucide-react` |
 | Tabs | `Tabs` | In einer Leiste auf `surface`, gewählt: `ink` auf `surface-raised`, sonst `ink-muted` |
 | Popover, Tooltip | `Popover`, `Tooltip` | `bg-surface-raised rounded-control shadow-popup z-popup`. Tooltip nur für Symbole ohne Text. Der Auszug zu einem Zitat steht im Beleg und braucht kein Popover |
 | Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Steht unten über dem Eingabefeld. Fehler stehen am Ort des Geschehens, nicht im Toast |

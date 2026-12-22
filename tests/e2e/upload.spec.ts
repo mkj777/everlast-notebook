@@ -220,3 +220,24 @@ test("auf dem Handy: ein Bereich zur Zeit, nichts läuft über", async ({
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+for (const lost of ["Aufruf", "Antwort"] as const) {
+  test(`Start der Verarbeitung: ${lost} verloren, die Datei wird trotzdem bereit`, async ({
+    page,
+    notebookId,
+  }) => {
+    await page.route(
+      "**/api/sources/*/process",
+      async (route) => {
+        if (lost === "Antwort") await route.fetch();
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await page.goto(`/notebooks/${notebookId}`);
+    await choose(page, fixture("gut.pdf"));
+    await expect(tile(page, /^gut/)).toContainText("PDF, 1 Seite", {
+      timeout: 15_000,
+    });
+  });
+}

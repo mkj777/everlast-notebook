@@ -21,7 +21,8 @@ export function controlIntro(replay: string, farewell: string) {
 
   // Danach ist die Seite schon zu sehen und bedienbar, da gibt es nichts mehr zu überspringen.
   const skip = () => {
-    if (root.dataset.intro === "play") root.dataset.intro = "skip";
+    const phase = root.dataset.intro;
+    if (phase === "play" || phase === "calm") root.dataset.intro = "skip";
   };
 
   const end = () => {
@@ -39,12 +40,14 @@ export function controlIntro(replay: string, farewell: string) {
       return width > 0 && bottom > 0 && top < innerHeight;
     });
     if (target) {
-      const { left, top, width } = target.getBoundingClientRect();
+      const { left, top, width, height } = target.getBoundingClientRect();
       const x = left + width / 2 - mark.left - mark.width / 2;
-      const y = top + width / 2 - mark.top - mark.height / 2;
+      const y = top + height / 2 - mark.top - mark.height / 2;
+      // Ist die Box nicht quadratisch, sitzt das Zeichen mittig in der kürzeren Seite.
+      const size = Math.min(width, height);
       overlay.style.setProperty(
         "--land",
-        `translate(${x}px, ${y}px) scale(${width / mark.width})`,
+        `translate(${x}px, ${y}px) scale(${size / mark.width})`,
       );
       const style = getComputedStyle(target);
       for (const name of ["--mark-question", "--mark-source"])

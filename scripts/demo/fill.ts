@@ -34,7 +34,7 @@ export async function fill(page: Page, step: Step, sample: Sample) {
 
   const sources = await readSources(page, id);
   const file = sources.find(({ filename }) => filename === pdf.name);
-  const history = nextStep(await readExchanges(page, id), questions);
+  const history = nextStep(await readExchanges(page, id), questions, file?.id);
   if (file?.state.status === "ready" && history === "done")
     return `„${title}“ ist schon vollständig. Nichts wurde geändert.`;
   // Ab hier würde etwas geändert. Das geht nur, wenn alles im Notebook aus diesem Skript stammt.
@@ -49,9 +49,13 @@ export async function fill(page: Page, step: Step, sample: Sample) {
 
   await openNotebook(page, id);
   if (!file) await step("PDF hochladen", () => upload(page, pdf));
+  // Erst nach dem Upload hat eine neue Datei ihre ID.
+  const sourceId = (await readSources(page, id))[0]?.id;
+  const readNext = async () =>
+    nextStep(await readExchanges(page, id), questions, sourceId);
 
   for (let restarts = 0; ;) {
-    const next = nextStep(await readExchanges(page, id), questions);
+    const next = await readNext();
     if (next === "done") return `„${title}“ ist fertig.`;
     if (next === "foreign")
       throw new Problem("Im Verlauf ist eine fremde Frage dazugekommen.");
@@ -66,8 +70,7 @@ export async function fill(page: Page, step: Step, sample: Sample) {
         );
       await page.waitForTimeout(PAUSE_MS);
       // In der Pause kann jemand gefragt haben.
-      if (nextStep(await readExchanges(page, id), questions) !== "clear")
-        continue;
+      if ((await readNext()) !== "clear") continue;
       await step("Verlauf neu beginnen", () => clearChat(page));
       continue;
     }
@@ -76,7 +79,7 @@ export async function fill(page: Page, step: Step, sample: Sample) {
       if (!problem) return;
       console.log(`  Die App meldet: ${problem}`);
       // Steht die Frage im Verlauf, beginnt er gleich von vorn. Sonst hat die App sie gar nicht angenommen.
-      if (nextStep(await readExchanges(page, id), questions) !== "clear")
+      if ((await readNext()) !== "clear")
         throw new Problem("Die App hat die Frage nicht angenommen.");
     });
   }

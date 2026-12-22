@@ -48,7 +48,7 @@ const QUESTIONS = [
 const history = (...entries: [string, Answer | null][]): Exchange[] =>
   entries.map(([question, answer], id) => ({ id, question, answer }));
 const next = (...entries: [string, Answer | null][]) =>
-  nextStep(history(...entries), QUESTIONS);
+  nextStep(history(...entries), QUESTIONS, "s");
 
 const A: [string, Answer] = ["A?", cited(4, 5)];
 const B: [string, Answer] = ["B?", { kind: "no_match" }];
@@ -66,6 +66,13 @@ test("was nicht zeigt, was es soll, beginnt von vorn", () => {
   expect(next(["A?", cited(4, 4)])).toBe("clear");
   expect(next(["A?", { kind: "no_match" }])).toBe("clear");
   expect(next(A, ["B?", cited(1)])).toBe("clear");
+});
+
+test("Belege auf eine entfernte Datei zählen nicht", () => {
+  for (const sourceId of ["neu", undefined]) {
+    expect(nextStep(history(A, B), QUESTIONS, sourceId)).toBe("clear");
+    expect(nextStep(history(A, B, A), QUESTIONS, sourceId)).toBe("foreign");
+  }
 });
 
 test("fremde Fragen bleiben unberührt", () => {

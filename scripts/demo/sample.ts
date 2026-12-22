@@ -32,10 +32,12 @@ export const readSample = (): Sample => ({
 /**
  * Was als Nächstes zu tun ist, damit der Verlauf mit den Beispielfragen beginnt. Was danach kommt, stammt
  * von den Prüfern. Geleert wird nur, wenn der ganze Verlauf aus Beispielfragen besteht.
+ * Belege zählen nur, wenn sie auf `sourceId` zeigen, die Datei im Notebook. Andere lassen sich nicht öffnen.
  */
 export function nextStep(
   exchanges: Exchange[],
   questions: SampleQuestion[],
+  sourceId: string | undefined,
 ): "done" | "foreign" | "running" | "clear" | { ask: string } {
   const own = exchanges.slice(0, questions.length);
   if (own.some(({ question }, index) => question !== questions[index]!.text))
@@ -44,7 +46,8 @@ export function nextStep(
     const { pages } = questions[index]!;
     if (answer?.kind === "no_match") return pages === 0;
     if (answer?.kind !== "answer" || pages === 0) return false;
-    return new Set(answer.citations.map(({ page }) => page)).size >= pages;
+    const cited = answer.citations.filter((cite) => cite.sourceId === sourceId);
+    return new Set(cited.map(({ page }) => page)).size >= pages;
   });
   if (good) {
     const next = questions[own.length];

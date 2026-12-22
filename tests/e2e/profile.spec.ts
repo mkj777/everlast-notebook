@@ -74,7 +74,7 @@ for (const [width, height] of [
     await expectFree();
 
     await page.goto(`/notebooks/${notebookId}`);
-    const file = page.getByRole("button", { name: /^Mietvertrag/ });
+    const file = page.getByRole("button", { name: /^Mietvertrag PDF/ });
     await expect(file).toBeVisible();
     await expectFree();
     if (width === 375) {
@@ -100,19 +100,29 @@ test("im Notebook abmelden: ein Doppelklick schickt es einmal, „Zurück“ zei
   notebookId,
 }) => {
   await page.goto(`/notebooks/${notebookId}`);
+  // Solange die Navigation angehalten ist, kommt Playwright nicht an die Seite. Sie merkt es sich selbst.
+  await page.evaluate(() => {
+    setInterval(() => {
+      const curtain = document.querySelector("body > div > [role=status]");
+      if (curtain && !document.querySelector("[role=dialog]"))
+        sessionStorage.setItem("curtain", curtain.textContent);
+    }, 20);
+  });
   let sent = 0;
   await page.route("**/logout", async (route) => {
     sent++;
     // Solange der Server arbeitet, schließt sich das Profil. Abgemeldet wird trotzdem.
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByText("Du wirst abgemeldet")).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     await route.continue();
   });
   await openProfile(page);
   await page.getByRole("button", { name: "Abmelden" }).dblclick();
   await page.waitForURL("/login");
   expect(sent).toBe(1);
+  expect(await page.evaluate(() => sessionStorage.getItem("curtain"))).toBe(
+    "Du wirst abgemeldet",
+  );
 
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();

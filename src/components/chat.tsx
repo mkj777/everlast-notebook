@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, IconButton } from "./button";
 import { ChatField } from "./field";
-import { ArrowUp } from "./icons";
+import { IconText } from "./icon-text";
+import { ArrowUp, RotateCw, SearchX, TriangleAlert } from "./icons";
 
 export function Question({ children }: { children: string }) {
   return (
@@ -17,8 +18,10 @@ export function Question({ children }: { children: string }) {
 export function NoMatch() {
   return (
     <p className="text-pretty text-ink-muted">
-      Dazu steht nichts in deinen Dateien. Frag anders oder füge eine passende
-      Datei hinzu.
+      <IconText icon={SearchX}>
+        Dazu steht nichts in deinen Dateien. Frag anders oder füge eine passende
+        Datei hinzu.
+      </IconText>
     </p>
   );
 }
@@ -37,9 +40,16 @@ export function AnswerProblem({
 }) {
   return (
     <div role="alert" className="grid justify-items-start gap-4">
-      <p className="text-pretty text-danger">{children}</p>
+      <p className="text-pretty text-danger">
+        <IconText icon={TriangleAlert}>{children}</IconText>
+      </p>
       {onRetry && (
-        <Button variant="outline" disabled={disabled} onClick={onRetry}>
+        <Button
+          variant="outline"
+          icon={<RotateCw />}
+          disabled={disabled}
+          onClick={onRetry}
+        >
           Erneut versuchen
         </Button>
       )}
@@ -52,14 +62,11 @@ export const countFiles = (count: number) =>
 
 /** Das Eingabefeld unter dem Verlauf. Enter sendet, Umschalt und Enter macht eine neue Zeile. */
 export function Composer({
-  ready,
   locked,
   busy = false,
   maxLength,
   onAsk,
 }: {
-  /** Zahl der Dateien, in denen gesucht wird. */
-  ready: number;
   /** Warum man gerade nichts fragen kann. Steht im Feld. */
   locked?: string;
   /** Eine Antwort läuft. Schreiben geht schon, senden noch nicht. */
@@ -102,16 +109,10 @@ export function Composer({
             event.currentTarget.form?.requestSubmit();
           }}
         >
-          {tooLong ? (
+          {tooLong && (
             <span role="status" className="text-caption text-danger">
               {question.length} von höchstens {maxLength} Zeichen
             </span>
-          ) : (
-            !locked && (
-              <span className="hidden text-caption whitespace-nowrap text-ink-muted tablet:block">
-                {countFiles(ready)}
-              </span>
-            )
           )}
           {/* Grün wird der Knopf erst, wenn es etwas zu senden gibt. */}
           <IconButton

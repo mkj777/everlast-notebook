@@ -5,7 +5,7 @@ export type SourceFile = {
   id: string;
   name: string;
   format: Format;
-  /** Format und Umfang, oder was gerade mit der Datei los ist. */
+  /** Umfang, oder was gerade mit der Datei los ist. */
   info: string;
   state?: "busy" | "failed";
 };
@@ -21,10 +21,15 @@ const FILES: SourceFile[] = [
     id: "law",
     name: "Arbeitszeitgesetz",
     format: "PDF",
-    info: "PDF, 14 Seiten",
+    info: "14 Seiten",
   },
-  { id: "team", name: "Regeln im Team", format: "MD", info: "Markdown" },
-  { id: "contract", name: "Tarifvertrag 2026", format: "DOCX", info: "Word" },
+  { id: "team", name: "Regeln im Team", format: "MD", info: "1 KB" },
+  {
+    id: "contract",
+    name: "Tarifvertrag 2026",
+    format: "DOCX",
+    info: "4 Seiten",
+  },
   {
     id: "flexitime",
     name: "Gleitzeit",
@@ -124,7 +129,7 @@ export function useWorkspace() {
           setFiles((all) =>
             all.map((file) =>
               file.id === id
-                ? { ...file, info: "Markdown", state: undefined }
+                ? { ...file, info: "1 KB", state: undefined }
                 : file,
             ),
           ),

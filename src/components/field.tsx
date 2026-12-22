@@ -3,6 +3,8 @@
 import { Field } from "@base-ui/react/field";
 import { Input } from "@base-ui/react/input";
 import type { ComponentProps, ReactNode } from "react";
+import { IconText } from "./icon-text";
+import { TriangleAlert } from "./icons";
 
 const CONTROL =
   "min-h-target w-full min-w-0 rounded-control border border-line-strong bg-surface-raised px-4 py-2 text-body transition-colors placeholder:text-ink-muted not-data-invalid:focus:border-accent disabled:bg-surface-hover disabled:text-ink-muted data-invalid:border-danger";
@@ -52,7 +54,7 @@ function Frame({
         role="alert"
         className="text-label text-danger"
       >
-        {error}
+        <IconText icon={TriangleAlert}>{error}</IconText>
       </Field.Error>
     </Field.Root>
   );

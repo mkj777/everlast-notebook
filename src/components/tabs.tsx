@@ -27,12 +27,21 @@ export function TabList({
   );
 }
 
-export function Tab({ value, children }: { value: string; children: string }) {
+export function Tab({
+  value,
+  icon,
+  children,
+}: {
+  value: string;
+  icon?: ReactNode;
+  children: string;
+}) {
   return (
     <BaseTabs.Tab
       value={value}
-      className="min-h-target rounded-control px-4 text-label font-medium text-ink-muted transition-colors select-none hover:text-ink data-active:bg-surface-raised data-active:text-ink forced-colors:data-active:underline"
+      className="flex min-h-target items-center justify-center gap-2 rounded-control px-4 text-label font-medium text-ink-muted transition-colors select-none hover:text-ink data-active:bg-surface-raised data-active:text-ink forced-colors:data-active:underline"
     >
+      {icon}
       {children}
     </BaseTabs.Tab>
   );

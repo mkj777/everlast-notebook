@@ -11,7 +11,7 @@ export function EmptyState({
   icon: ReactNode;
   title: string;
   /** Ebene der Überschrift, passend zur Seite. */
-  heading?: "h2" | "h3";
+  heading?: "h1" | "h2" | "h3";
   /** Was der Titel nicht sagt. */
   children?: ReactNode;
   /** Höchstens ein `Button`. */

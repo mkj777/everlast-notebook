@@ -134,6 +134,8 @@ export function useChat(notebookId: string, initial: Exchange[]) {
   };
 }
 
+export type Chat = ReturnType<typeof useChat>;
+
 /** Der Stand vom Server, dahinter die Fragen, die nur hier stehen. Schlüssel bleiben, sonst springt die Anzeige. */
 function merge(entries: ChatEntry[], latest: Exchange[]): ChatEntry[] {
   const keys = new Map(entries.map(({ id, key }) => [id, key]));

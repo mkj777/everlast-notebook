@@ -8,6 +8,7 @@ import { getSessionClient, requireUser } from "@/app/session";
 import { SupabaseOwnNotebooks } from "@/modules/notebooks/infrastructure/supabase-notebooks";
 import { listSources } from "@/modules/sources/application/list-sources";
 import { Workspace } from "./workspace";
+import { WorkspaceSkeleton } from "./workspace-skeleton";
 
 export const metadata: Metadata = { title: "Notebook" };
 
@@ -15,7 +16,7 @@ type Props = PageProps<"/notebooks/[id]">;
 
 export default function NotebookPage(props: Props) {
   return (
-    <Suspense>
+    <Suspense fallback={<WorkspaceSkeleton profile={<Profile />} />}>
       <Notebook {...props} />
     </Suspense>
   );
@@ -41,7 +42,7 @@ async function Notebook(props: Props) {
       notebook={notebook}
       initialSources={sources}
       initialExchanges={exchanges}
-      profile={<Profile align="start" />}
+      profile={<Profile />}
     />
   );
 }

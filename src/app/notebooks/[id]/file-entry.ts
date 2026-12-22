@@ -38,7 +38,7 @@ export function describe({ state, pageCount }: FileEntry): string {
     case "processing":
       return "Wird verarbeitet";
     case "ready":
-      return `PDF, ${pageCount} ${pageCount === 1 ? "Seite" : "Seiten"}`;
+      return `${pageCount} ${pageCount === 1 ? "Seite" : "Seiten"}`;
     case "failed":
       return PROBLEMS[state.error].short;
   }

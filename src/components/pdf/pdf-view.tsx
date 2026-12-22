@@ -196,7 +196,6 @@ export function PdfView({
           ref={scroller}
           role="region"
           aria-label={name}
-          aria-busy={!ready && !loaded}
           tabIndex={0}
           onScroll={pdf && follow}
           className="absolute inset-0 overflow-y-auto px-4 pb-4 -outline-offset-2 motion-safe:scroll-smooth tablet:px-6 tablet:pb-6"

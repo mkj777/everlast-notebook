@@ -58,7 +58,8 @@ test("hochladen, neu laden, öffnen und entfernen", async ({
   await expect(
     page
       .getByRole("region", { name: "Dokument" })
-      .getByText("Die Datei ist bereit"),
+      .getByRole("group", { name: "Seite 1" })
+      .locator("canvas"),
   ).toBeVisible();
 
   await tile(page, /^gut/).hover();
@@ -212,7 +213,7 @@ test("auf dem Handy: ein Bereich zur Zeit, nichts läuft über", async ({
   await page.getByRole("button", { name: /^scan Kein/ }).click();
   await expect(page.getByRole("tabpanel", { name: "Dateien" })).toBeHidden();
   await expect(page.getByText("Diese Datei enthält keinen")).toBeVisible();
-  await page.getByRole("button", { name: "Dokument schließen" }).click();
+  await page.getByRole("button", { name: "Zurück zu den Dateien" }).click();
   await page.getByRole("tab", { name: "Chat" }).click();
   const question = page.getByRole("textbox", { name: "Frage" });
   await expect(question).toBeDisabled();

@@ -59,6 +59,9 @@ test("anlegen öffnet das Notebook, auch bei Doppelklick nur eines", async ({
   // „Zurück“ zeigt die Liste mit dem neuen Notebook, nicht die von vorher.
   await page.goBack();
   await expect(row(page, "Unbenanntes Notebook")).toContainText("0 Dateien");
+  // Der Wechsel zum Notebook ist kein Fehler, auch wenn die Action dabei ablehnt.
+  await expect(page.getByText("konnte nicht angelegt werden")).toBeHidden();
+  expect(new URL(page.url()).pathname).toBe("/");
   const { count } = await admin
     .from("notebooks")
     .select("id", { count: "exact", head: true })

@@ -77,7 +77,10 @@ export function Mark({
     };
   }, [state, seeking]);
 
-  const motion = seeking ? "animate-seek" : drawing ? "animate-draw" : "";
+  // Nach dem Abmelden laufen erst die alten Linien hinaus, dann zeichnen sich die neuen.
+  const drawn =
+    "animate-draw in-data-[intro=part]:[animation-play-state:paused]";
+  const motion = seeking ? "animate-seek" : drawing ? drawn : "";
   // `gone` macht schnell Platz für das, was an seine Stelle tritt.
   const pace = state === "gone" ? "duration-move" : "duration-flow";
   const strand = `${motion} transition-[stroke] ease-flow ${pace}`;
@@ -91,7 +94,7 @@ export function Mark({
       strokeLinecap="round"
       aria-hidden
       data-mark={landing ? "landing" : undefined}
-      className={`shrink-0 overflow-visible transition-opacity ${TONES[tone]} ${state === "gone" ? "opacity-0 duration-move" : "duration-flow"} ${landing ? "in-data-[intro=land]:invisible in-data-[intro=play]:opacity-0" : ""} ${className}`}
+      className={`shrink-0 overflow-visible transition-opacity ${TONES[tone]} ${state === "gone" ? "opacity-0 duration-move" : "duration-flow"} ${landing ? "in-data-[intro=land]:invisible in-data-[intro=part]:opacity-0 in-data-[intro=play]:opacity-0" : ""} ${className}`}
     >
       <g
         className={`${shift} ${state === "apart" ? "-translate-x-[2.5px] -translate-y-[2px]" : ""}`}

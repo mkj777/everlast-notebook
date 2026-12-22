@@ -100,8 +100,11 @@ test("Nach dem Abmelden laufen die Linien dort weiter, wo sie waren", async ({
     sessionStorage.setItem(farewell, String(Date.now() - 100));
     // `elapsedTime` ist beim Start die Zeit, die der negative Versatz überspringt.
     addEventListener("animationstart", ({ animationName, elapsedTime }) => {
-      if (animationName === "part")
-        document.documentElement.dataset.skipped ??= String(elapsedTime);
+      if (animationName !== "part") return;
+      const { dataset } = document.documentElement;
+      dataset.skipped ??= String(elapsedTime);
+      const mark = document.querySelector('[data-mark="landing"]')!;
+      dataset.mark ??= getComputedStyle(mark).opacity;
     });
   }, FAREWELL);
   await page.goto("/login");
@@ -109,6 +112,9 @@ test("Nach dem Abmelden laufen die Linien dort weiter, wo sie waren", async ({
     .locator("html[data-skipped]")
     .getAttribute("data-skipped");
   expect(Number(skipped)).toBeGreaterThanOrEqual(0.1);
+  // Das große Zeichen wartet, bis sie draußen sind. Sonst wären kurz zwei zu sehen.
+  await expect(page.locator("html")).toHaveAttribute("data-mark", "0");
+  await expect(page.locator('[data-mark="landing"]')).toHaveCSS("opacity", "1");
 });
 
 test("Mit reduzierter Bewegung bewegt sich nichts", async ({ page }) => {

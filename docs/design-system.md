@@ -170,7 +170,7 @@ Liegt offen auf dem Grund wie die Landingpage. Kopfzeile, Ränder und Überschri
 | Falsches Passwort | Beide Felder mit Rahmen in `danger`, die Meldung unter dem Button. Ihr Platz ist immer frei, nichts rutscht | Die Linien finden nicht zusammen |
 | Erfolg | Die Startseite ist sofort da | wandert in ihre Kopfzeile |
 
-Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
+Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Erst danach zeichnet sich dort das große Zeichen. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
 
 ## Profil
 

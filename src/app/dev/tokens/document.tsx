@@ -3,16 +3,19 @@ import { Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
 import { ChevronDown, ChevronUp, Close } from "@/components/icons";
+import { DocumentSkeleton } from "@/components/skeleton";
 import { CITATIONS, type SourceFile, type Workspace } from "./workspace";
 
 export function Document({
   file,
   workspace,
+  loading,
   onClose,
   onRemove,
 }: {
   file: SourceFile;
   workspace: Workspace;
+  loading: boolean;
   onRemove: () => void;
   onClose: () => void;
 }) {
@@ -26,7 +29,11 @@ export function Document({
           <Close />
         </IconButton>
       </div>
-      {file.state ? (
+      {loading ? (
+        <div className="flex-1 overflow-hidden px-4 pb-4 tablet:px-6 tablet:pb-6">
+          <DocumentSkeleton />
+        </div>
+      ) : file.state ? (
         <Unreadable file={file} onRemove={onRemove} />
       ) : (
         <Page file={file} citation={workspace.citation} />

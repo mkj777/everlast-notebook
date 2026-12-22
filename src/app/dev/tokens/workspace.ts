@@ -140,7 +140,7 @@ export function useWorkspace() {
               item.answer === "busy" ? { ...item, answer: "none" } : item,
             ),
           ),
-        2000,
+        4500,
       );
     },
   };

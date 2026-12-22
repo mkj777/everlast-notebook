@@ -2,15 +2,18 @@ import type { Ref } from "react";
 import { Button } from "@/components/button";
 import { FileTile } from "@/components/file-tile";
 import { Plus } from "@/components/icons";
+import { FilesSkeleton } from "@/components/skeleton";
 import type { SourceFile, Workspace } from "./workspace";
 
 export function Files({
   workspace,
+  loading,
   addButton,
   onOpen,
   onRemove,
 }: {
   workspace: Workspace;
+  loading: boolean;
   addButton: Ref<HTMLButtonElement>;
   onOpen: (id: string) => void;
   onRemove: (file: SourceFile) => void;
@@ -23,17 +26,21 @@ export function Files({
           Hinzufügen
         </Button>
       </div>
-      <ul className="grid min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto p-3 pt-0">
-        {workspace.files.map((file) => (
-          <FileTile
-            key={file.id}
-            {...file}
-            open={file.id === workspace.file?.id}
-            onOpen={() => onOpen(file.id)}
-            onRemove={() => onRemove(file)}
-          />
-        ))}
-      </ul>
+      {loading ? (
+        <FilesSkeleton />
+      ) : (
+        <ul className="grid min-h-0 grid-cols-2 content-start gap-2 overflow-y-auto p-3 pt-0">
+          {workspace.files.map((file) => (
+            <FileTile
+              key={file.id}
+              {...file}
+              open={file.id === workspace.file?.id}
+              onOpen={() => onOpen(file.id)}
+              onRemove={() => onRemove(file)}
+            />
+          ))}
+        </ul>
+      )}
     </>
   );
 }

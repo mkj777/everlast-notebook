@@ -2,11 +2,11 @@
 
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
-import { BusyDots } from "./busy-dots";
+import { Mark } from "./mark";
 import { Tooltip } from "./tooltip";
 
 const BASE =
-  "min-h-target rounded-control border text-label font-medium transition-colors select-none";
+  "min-h-target rounded-control border text-label font-medium transition-[color,background-color,border-color,scale] select-none active:not-data-disabled:scale-98";
 
 const VARIANTS = {
   /** Hauptaktion, höchstens eine pro Bereich. */
@@ -30,7 +30,7 @@ type ButtonProps = Omit<ComponentProps<"button">, "children"> & {
   icon?: ReactNode;
   /**
    * Lädt gerade. Wer laden kann, übergibt immer einen Wert, auch `false`: Der Button hält
-   * dann links Platz für die Punkte frei und ändert seine Breite nicht.
+   * dann links Platz für das Zeichen frei und ändert seine Breite nicht.
    */
   busy?: boolean;
 };
@@ -56,13 +56,17 @@ export function Button({
     >
       {icon ? (
         <span className="grid size-icon shrink-0 place-items-center">
-          {busy ? <BusyDots small /> : icon}
+          {busy ? (
+            <Mark state="busy" tone="mono" className="size-icon" />
+          ) : (
+            icon
+          )}
         </span>
       ) : null}
       <span className="relative">
         {busy && !icon && (
           <span className="absolute inset-y-0 right-full mr-2 flex items-center">
-            <BusyDots small />
+            <Mark state="busy" tone="mono" className="size-icon" />
           </span>
         )}
         {children}

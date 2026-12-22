@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { BusyDots } from "@/components/busy-dots";
 import { IconButton } from "@/components/button";
 import { ChatField } from "@/components/field";
 import { ArrowUp } from "@/components/icons";
+import { ChatSkeleton } from "@/components/skeleton";
+import { Waiting } from "@/components/waiting";
 import { CITATIONS, type Exchange, type Workspace } from "./workspace";
 
 export function Chat({
   workspace,
+  loading,
   onCite,
 }: {
   workspace: Workspace;
+  loading: boolean;
   onCite: (number: number) => void;
 }) {
   const { exchanges, ready, ask } = workspace;
@@ -32,18 +35,22 @@ export function Chat({
         tabIndex={0}
         className="flex-1 overflow-y-auto px-4 py-6 -outline-offset-2 tablet:p-8"
       >
-        <div className="mx-auto grid max-w-reading gap-10">
-          {exchanges.map((exchange, index) => (
-            <article key={index} className="grid grid-cols-1 gap-4">
-              <Question>{exchange.question}</Question>
-              <Answer
-                answer={exchange.answer}
-                workspace={workspace}
-                onCite={onCite}
-              />
-            </article>
-          ))}
-        </div>
+        {loading ? (
+          <ChatSkeleton />
+        ) : (
+          <div className="mx-auto grid max-w-reading gap-10">
+            {exchanges.map((exchange, index) => (
+              <article key={index} className="grid grid-cols-1 gap-4">
+                <Question>{exchange.question}</Question>
+                <Answer
+                  answer={exchange.answer}
+                  workspace={workspace}
+                  onCite={onCite}
+                />
+              </article>
+            ))}
+          </div>
+        )}
       </div>
       <Composer ready={ready} onAsk={ask} />
     </>
@@ -67,9 +74,28 @@ function Answer({
   workspace: Workspace;
   onCite: (number: number) => void;
 }) {
-  if (answer === "busy") return <Searching files={workspace.ready} />;
-  if (answer === "none") return <NoMatch />;
+  return (
+    <Waiting
+      busy={answer === "busy"}
+      label={`Sucht in ${workspace.ready} Dateien`}
+    >
+      {answer === "none" && <NoMatch />}
+      {typeof answer !== "string" && (
+        <Cited answer={answer} workspace={workspace} onCite={onCite} />
+      )}
+    </Waiting>
+  );
+}
 
+function Cited({
+  answer,
+  workspace,
+  onCite,
+}: {
+  answer: (string | number)[];
+  workspace: Workspace;
+  onCite: (number: number) => void;
+}) {
   const numbers = answer.filter((part) => typeof part === "number");
   return (
     <>
@@ -167,15 +193,6 @@ function Reference({
         </span>
       </button>
     </li>
-  );
-}
-
-export function Searching({ files }: { files: number }) {
-  return (
-    <p role="status" className="flex items-center gap-3 text-ink-muted">
-      <BusyDots />
-      Sucht in {files} Dateien
-    </p>
   );
 }
 

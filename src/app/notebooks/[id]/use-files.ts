@@ -14,6 +14,7 @@ import {
 
 const POLL_MS = 2_000;
 const PARALLEL_UPLOADS = 3;
+const MAX_START_WAIT_MS = 30_000;
 
 /** Die Dateien eines Notebooks: hochladen, ihren Status verfolgen, wiederholen und entfernen. */
 export function useFiles(notebookId: string, initial: Source[]) {
@@ -65,6 +66,31 @@ export function useFiles(notebookId: string, initial: Source[]) {
     return () => window.removeEventListener("pagehide", abortAll);
   }, []);
 
+  /**
+   * Die Datei ist ganz angekommen, ein Fehler beim Start ist also kein abgebrochener Upload. Der Start wird
+   * wiederholt, bis der Server die Quelle nicht mehr als `uploading` führt.
+   */
+  async function startUploaded(id: string) {
+    for (let wait = POLL_MS; ; wait = Math.min(wait * 2, MAX_START_WAIT_MS)) {
+      try {
+        await startProcessing(id);
+        return setState(id, { status: "processing" });
+      } catch (error) {
+        console.error("Verarbeitung nicht gestartet", error);
+      }
+      // Ging nur die Antwort verloren oder ist die Quelle gelöscht, weiß es der Server.
+      const latest = await fetchSources(notebookId).catch(() => null);
+      const known = latest?.find((source) => source.id === id);
+      if (latest && known?.state.status !== "uploading")
+        return change((all) =>
+          all.flatMap((source) =>
+            source.id !== id ? [source] : known ? [known] : [],
+          ),
+        );
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+
   async function upload(entry: FileEntry, file: File) {
     const controller = uploads.current.get(entry.id);
     // Schon wieder entfernt, bevor er an der Reihe war.
@@ -102,8 +128,8 @@ export function useFiles(notebookId: string, initial: Source[]) {
       sending.current.add(source.id);
       await sendFile(uploadUrl, file, controller.signal);
       sending.current.delete(source.id);
-      await startProcessing(source.id);
-      setState(source.id, { status: "processing" });
+      // Ohne `await`: Wiederholungen halten die nächsten Uploads nicht auf.
+      void startUploaded(source.id);
     } catch (error) {
       console.error("Upload gescheitert", error);
       if (!source) return refuse("not_sent");

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/button";
 import { ConfirmDialog } from "@/components/dialog";
@@ -38,7 +39,11 @@ export function NotebookList({ notebooks }: { notebooks: NotebookSummary[] }) {
       onClick={() => {
         setCreateFailed(false);
         startCreating(async () => {
-          await createNotebookAction().catch(() => setCreateFailed(true));
+          await createNotebookAction().catch((error: unknown) => {
+            // Auch bei Erfolg lehnt die Action ab: `redirect()` ist kein Fehler.
+            unstable_rethrow(error);
+            setCreateFailed(true);
+          });
         });
       }}
     >

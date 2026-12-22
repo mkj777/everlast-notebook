@@ -150,28 +150,28 @@ Google rechnet nach Textmenge ab, und Text lässt sich in einem PDF stark packen
 ## Kennzahlen
 
 <!-- stats:start -->
-**Stand: 22.12.2026, 18:34 Uhr**, erzeugt mit `pnpm stats --write`.
+**Stand: 22.12.2026, 22:06 Uhr**, erzeugt mit `pnpm stats --write`.
 
 | Was | Wert | Quelle |
 | --- | --- | --- |
-| Zeitraum | 21.12.2026, 18:48 bis 22.12.2026, 18:34 | Git, erster Commit bis zur Messung |
-| Zeit, in der mindestens ein Agent gearbeitet hat | 13,3 h | Transkripte |
-| Arbeitszeit aller Agenten zusammen | 25,6 h, höchstens 6 zugleich | Transkripte |
-| Sessions | 48, dazu 20 Subagenten | Transkripte |
-| Issues | 32, davon 24 erledigt | GitHub |
-| Pull Requests | 32 gemergt, 5 offen | GitHub |
-| Commits auf `main` | 198 ohne Merges | Git |
-| Automatische Reviews | 31 PRs, davon 8 ohne Fund | GitHub |
-| Funde aus den Reviews | 42: 33 behob der Fixer, 9 nicht oder nur zum Teil, davon 7 in `.github/`, wo er nichts ändern darf | GitHub, Meldung des Fixers |
-| Läufe in GitHub Actions | 198 mit zusammen 11,5 h | GitHub |
-| Tests | 507 Unit- und Integrationstests, 112 im Browser | Vitest, Playwright |
-| Umgerechnete Kosten der Agenten | 281 $: 262 $ lokal, 13 $ Reviews, 5 $ Fixer | Tokens mal Listenpreis, Logs der Reviews |
+| Zeitraum | 21.12.2026, 18:48 bis 22.12.2026, 22:06 | Git, erster Commit bis zur Messung |
+| Zeit, in der mindestens ein Agent gearbeitet hat | 15,9 h | Transkripte |
+| Arbeitszeit aller Agenten zusammen | 30,3 h, höchstens 6 zugleich | Transkripte |
+| Sessions | 54, dazu 20 Subagenten | Transkripte |
+| Issues | 37, davon 33 erledigt | GitHub |
+| Pull Requests | 39 gemergt, 2 offen | GitHub |
+| Commits auf `main` | 219 ohne Merges | Git |
+| Automatische Reviews | 38 PRs, davon 10 ohne Fund | GitHub |
+| Funde aus den Reviews | 54: 42 behob der Fixer, 12 nicht oder nur zum Teil, davon 7 in `.github/`, wo er nichts ändern darf | GitHub, Meldung des Fixers |
+| Läufe in GitHub Actions | 252 mit zusammen 17,0 h | GitHub |
+| Tests | 571 Unit- und Integrationstests, 137 im Browser | Vitest, Playwright |
+| Umgerechnete Kosten der Agenten | 331 $: 308 $ lokal, 17 $ Reviews, 7 $ Fixer | Tokens mal Listenpreis, Logs der Reviews |
 
 Tokens der lokalen Agenten nach Modell:
 
 | Modell | Läufe | Eingabe | Ausgabe | Cache geschrieben | Cache gelesen | Kosten |
 | --- | --- | --- | --- | --- | --- | --- |
-| Opus 5.6 | 46 Sessions | 3.934 | 3,0 Mio. | 14,3 Mio. | 351,4 Mio. | 245 $ |
+| Opus 5.6 | 52 Sessions | 4.806 | 3,5 Mio. | 16,8 Mio. | 433,8 Mio. | 291 $ |
 | Opus 5.5 | 3 Sessions | 474 | 0,2 Mio. | 0,4 Mio. | 38,7 Mio. | 15 $ |
 | Sonnet 5.6 | 4 Subagenten | 42 | 18.285 | 0,6 Mio. | 1,2 Mio. | 2 $ |
 | Haiku 5.5 | 16 Subagenten | 98 | 84.884 | 0,7 Mio. | 0,5 Mio. | 0,19 $ |

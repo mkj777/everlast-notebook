@@ -11,7 +11,10 @@
     "dev": "next dev",
     "build": "next build && node scripts/check-client-bundle.ts",
     "start": "next start",
-    "seed": "node --env-file-if-exists=.env.local scripts/seed.ts"
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
+    "demo:pdf": "node scripts/demo/create-pdf.ts",
+    "demo:fill": "node scripts/demo/fill.ts",
+    "smoke": "node scripts/demo/smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

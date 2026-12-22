@@ -84,29 +84,16 @@
         border-radius: 3mm;
         background: var(--soft);
       }
-      table {
-        width: 100%;
-        margin-top: 2mm;
-        border-collapse: collapse;
+      .prices {
+        margin-top: 5mm;
+        padding: 0;
+        border-top: 0.2mm solid var(--line);
+        list-style: none;
       }
-      th,
-      td {
+      .prices li {
+        margin: 0;
         padding: 2.3mm 0;
         border-bottom: 0.2mm solid var(--line);
-        text-align: left;
-        vertical-align: top;
-      }
-      th {
-        color: var(--muted);
-        font-size: 9.5pt;
-        font-weight: 600;
-      }
-      td + td,
-      th + th {
-        padding-left: 6mm;
-      }
-      td:last-child {
-        font-weight: 600;
       }
       footer {
         position: absolute;
@@ -271,14 +258,6 @@
         im Freien ist nicht erlaubt, weil der See den Schall weit trägt. Feiern
         mit mehr als acht Personen sind im Haus nicht möglich.
       </p>
-      <h3>Hunde und andere Tiere</h3>
-      <p>
-        Bis zu zwei Hunde sind willkommen. Meldet sie bitte schon bei der
-        Buchung an. Hunde dürfen nicht in die Schlafzimmer, nicht in die Sauna
-        und nicht auf die Sofas. Im Garten und auf dem Weg zum See gehören sie
-        an die Leine, denn am Ufer brüten Vögel. Beutel für den Hundekot hängen
-        am Gartentor. Andere Haustiere sind nicht erlaubt.
-      </p>
       <h3>Rauchen</h3>
       <p>
         Im ganzen Haus wird nicht geraucht, auch nicht am offenen Fenster. Auf
@@ -299,6 +278,14 @@
         verboten, auch Feuerschalen. Dreht nach dem Grillen die Gasflasche zu
         und bürstet den Rost ab, solange er noch warm ist.
       </p>
+      <h3>Hunde und andere Tiere</h3>
+      <p>
+        Bis zu zwei Hunde sind willkommen. Meldet sie bitte schon bei der
+        Buchung an. Hunde dürfen nicht in die Schlafzimmer, nicht in die Sauna
+        und nicht auf die Sofas. Im Garten und auf dem Weg zum See gehören sie
+        an die Leine, denn am Ufer brüten Vögel. Beutel für den Hundekot hängen
+        am Gartentor. Andere Haustiere sind nicht erlaubt.
+      </p>
       <footer><span>Gästemappe</span><span>4</span></footer>
     </section>
 
@@ -309,47 +296,22 @@
         zu sechst kommt. Strom, Wasser, Heizung, WLAN und das Ruderboot sind
         darin enthalten. Bettwäsche und Handtücher liegen bereit.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Was</th>
-            <th>Wie es berechnet wird</th>
-            <th>Preis</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Haus, November bis März</td>
-            <td>pro Nacht</td>
-            <td>120 Euro</td>
-          </tr>
-          <tr>
-            <td>Haus, April bis Oktober</td>
-            <td>pro Nacht</td>
-            <td>165 Euro</td>
-          </tr>
-          <tr>
-            <td>Endreinigung</td>
-            <td>einmal pro Aufenthalt</td>
-            <td>80 Euro</td>
-          </tr>
-          <tr>
-            <td>Hund</td>
-            <td>pro Hund und Nacht</td>
-            <td>9 Euro</td>
-          </tr>
-          <tr>
-            <td>Sauna</td>
-            <td>pro Saunagang von drei Stunden</td>
-            <td>12 Euro</td>
-          </tr>
-          <tr>
-            <td>Kaminholz</td>
-            <td>pro Korb, der erste ist frei</td>
-            <td>8 Euro</td>
-          </tr>
-        </tbody>
-      </table>
+      <ul class="prices">
+        <li>
+          Das Haus kostet von November bis März <strong>120 Euro</strong> pro
+          Nacht.
+        </li>
+        <li>
+          Das Haus kostet von April bis Oktober <strong>165 Euro</strong> pro
+          Nacht.
+        </li>
+        <li>Die Endreinigung kostet einmalig <strong>80 Euro</strong>.</li>
+        <li>Ein Hund kostet <strong>9 Euro</strong> pro Nacht.</li>
+        <li>Ein Saunagang von drei Stunden kostet <strong>12 Euro</strong>.</li>
+        <li>
+          Ein Korb Kaminholz kostet <strong>8 Euro</strong>, der erste ist frei.
+        </li>
+      </ul>
       <h3>Bezahlen</h3>
       <p>
         Mit der Buchung zahlt ihr 30 Prozent an, den Rest spätestens 14 Tage vor

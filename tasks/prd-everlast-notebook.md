@@ -221,9 +221,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 **Akzeptanzkriterien:**
 - [x] Die App läuft auf Vercel mit dem Supabase-Hobby-Projekt. Die Migrationen sind angewendet
-- [ ] Ein Testnutzer mit E-Mail und Passwort existiert. Sein Notebook enthält ein Beispiel-PDF und einen Beispielverlauf
+- [x] Ein Testnutzer mit E-Mail und Passwort existiert. Sein Notebook enthält ein Beispiel-PDF und einen Beispielverlauf
 - [x] Geheime Schlüssel (Service Role, KI-Anbieter) liegen nur in den Vercel-Umgebungsvariablen und tauchen nie im Client-Bundle auf. Ein Test oder ein Build-Check stellt das sicher
-- [ ] Ein Rauchtest gegen das Deployment ist erfolgreich: einloggen, Frage stellen, Zitat öffnen
+- [x] Ein Rauchtest gegen das Deployment ist erfolgreich: einloggen, Frage stellen, Zitat öffnen
 - [x] Das Supabase-Projekt wird bis zur Bewertung nicht pausiert (siehe 7.)
 
 ### US-017: README als Einstieg für die Prüfer
@@ -312,13 +312,13 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Beschreibung:** Als Prüfer möchte ich nachvollziehen können, dass die App gezielt auf Schwachstellen geprüft wurde.
 
 **Akzeptanzkriterien:**
-- [ ] Vor der Abgabe gibt es drei Audits, jedes mit einem Bericht in `docs/security/`:
+- [x] Vor der Abgabe gibt es drei Audits, jedes mit einem Bericht in `docs/security/`:
   - Login, Sessions und Zugriffsschutz
   - Uploads, Storage und PDF-Verarbeitung
   - KI-Pfad, Abhängigkeiten und Deployment
-- [ ] Jeder Fund steht mit Schwere, Ort, Szenario und Status im Bericht: behoben, mit Commit, oder akzeptiert, mit Begründung
-- [ ] Jeder behobene Fund hat einen Test, der vorher fehlschlug, soweit sich das testen lässt
-- [ ] Der Abschnitt „Sicherheit“ im README verweist auf die Berichte
+- [x] Jeder Fund steht mit Schwere, Ort, Szenario und Status im Bericht: behoben, mit Commit, oder akzeptiert, mit Begründung
+- [x] Jeder behobene Fund hat einen Test, der vorher fehlschlug, soweit sich das testen lässt
+- [x] Der Abschnitt „Sicherheit“ im README verweist auf die Berichte
 
 ### US-022: Automatische Code-Reviews
 **Beschreibung:** Als Entwickler möchte ich, dass jeder PR genau ein automatisches Review und danach höchstens einen Fixer-Durchlauf bekommt, wie in meinen anderen Repos.

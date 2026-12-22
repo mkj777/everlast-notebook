@@ -12,7 +12,7 @@ export type StoredSource = {
   createdAt: Date;
   processingStartedAt: Date | null;
   path: string;
-  /** Name des Dokuments im Suchindex, sobald es importiert ist. */
+  /** Name des Dokuments bei Gemini File Search. Haben nur Dateien aus der Zeit davor. */
   document: string | null;
 };
 
@@ -20,6 +20,7 @@ export type UploadRefusal =
   | "notebook_not_found"
   | "too_large"
   | "too_many_uploads"
+  | "notebook_full"
   | "user_storage_full"
   | "app_storage_full";
 
@@ -42,10 +43,7 @@ export interface OwnSources {
 export interface SourceRecords {
   /** Nur einer von mehreren gleichzeitigen Aufrufen gewinnt. */
   startProcessing(seen: StoredSource): Promise<boolean>;
-  markReady(
-    sourceId: string,
-    result: { pageCount: number; document: string },
-  ): Promise<boolean>;
+  markReady(sourceId: string, pageCount: number): Promise<boolean>;
   markFailed(
     sourceId: string,
     from: "uploading" | "processing",

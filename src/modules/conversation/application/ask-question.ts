@@ -110,9 +110,7 @@ async function findAnswer(
   const passages = await findPassages(
     { files: searched, questions: searchTextsOf(turns) },
     {
-      embedder: deps.embedder,
-      own: deps.passages,
-      records: deps.passageRecords,
+      ...deps,
       readPages: (sourceId) => readOwnPages(sourceId, deps.sources, deps),
     },
   );

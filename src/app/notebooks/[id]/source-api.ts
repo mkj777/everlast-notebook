@@ -39,6 +39,7 @@ export async function announce(
 const REFUSALS: UploadRefusal[] = [
   "too_large",
   "too_many_uploads",
+  "notebook_full",
   "user_storage_full",
   "app_storage_full",
 ];

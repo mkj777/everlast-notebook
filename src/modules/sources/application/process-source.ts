@@ -1,8 +1,10 @@
-import type { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
+import { embedFile } from "@/modules/retrieval/application/find-passages";
 import {
-  SearchIndexError,
-  type SearchIndexFailure,
-} from "@/modules/retrieval/application/search-index";
+  RetrievalError,
+  type Embedder,
+  type PassageRecords,
+  type RetrievalFailure,
+} from "@/modules/retrieval/application/ports";
 import { canRetry, currentState, type SourceError } from "../domain/source";
 import { checkPdf } from "./check-pdf";
 import type {
@@ -18,9 +20,10 @@ import {
   type SummaryDeps,
 } from "./summarize-source";
 
-const IMPORT_ERRORS: Record<SearchIndexFailure, SourceError> = {
+const IMPORT_ERRORS: Record<RetrievalFailure, SourceError> = {
   limit: "import_limit",
   unavailable: "import_unavailable",
+  full: "import_full",
   timeout: "import_timeout",
   failed: "import_failed",
 };
@@ -46,12 +49,13 @@ type Deps = {
   records: SourceRecords;
   files: SourceFiles;
   reader: PdfReader;
-  index: NotebookIndex;
+  embedder: Embedder;
+  passageRecords: PassageRecords;
 };
 
 /**
  * Prüft die Datei, macht sie durchsuchbar und fasst sie nebenbei zusammen. Wirft nicht: Das Ergebnis steht
- * im Status der Quelle. Bereit ist sie, sobald der Import fertig ist, auch wenn die Zusammenfassung noch
+ * im Status der Quelle. Bereit ist sie, sobald ihre Abschnitte gespeichert sind, auch wenn die Zusammenfassung noch
  * läuft oder scheitert.
  */
 export async function processSource(
@@ -59,8 +63,8 @@ export async function processSource(
   deps: Deps & SummaryDeps,
 ): Promise<void> {
   let summary: Promise<void> | undefined;
-  await makeReady(source, deps, (text) => {
-    summary = summarizeNew(source, text, deps);
+  await makeReady(source, deps, (pages) => {
+    summary = summarizeNew(source, pages, deps);
   });
   // Ist diese Datei gescheitert, gibt vielleicht die nächste den Titel.
   await nameNotebook(source.notebookId, deps);
@@ -70,10 +74,10 @@ export async function processSource(
 async function makeReady(
   source: StoredSource,
   deps: Deps,
-  onText: (text: string) => void,
+  onText: (pages: string[]) => void,
 ): Promise<void> {
-  const { records, files, index } = deps;
-  const outcome = await checkAndImport(source, deps, onText).catch(
+  const { records, files } = deps;
+  const outcome = await checkAndIndex(source, deps, onText).catch(
     (error: unknown) => {
       console.error(`Quelle ${source.id}: Verarbeitung abgebrochen`, error);
       return { error: "interrupted" as const };
@@ -84,14 +88,9 @@ async function makeReady(
     if (failed && !canRetry(outcome.error)) await files.remove([source.path]);
     const recorded = failed
       ? await records.markFailed(source.id, "processing", outcome.error)
-      : await records.markReady(source.id, outcome);
+      : await records.markReady(source.id, outcome.pageCount);
     if (recorded) return;
-    // Der Nutzer hat die Quelle inzwischen gelöscht. Was seitdem bei Google ankam, kennt nur noch dieser Lauf.
-    await index.remove({
-      notebookId: source.notebookId,
-      sourceId: source.id,
-      document: failed ? null : outcome.document,
-    });
+    // Der Nutzer hat die Quelle inzwischen gelöscht, und mit ihr die Abschnitte.
     await files.remove([source.path]);
   } catch (error) {
     // Der Status bleibt stehen. Nach einigen Minuten macht `currentState` daraus einen Fehler.
@@ -99,28 +98,25 @@ async function makeReady(
   }
 }
 
-async function checkAndImport(
+async function checkAndIndex(
   source: StoredSource,
-  { files, reader, index }: Deps,
-  onText: (text: string) => void,
-): Promise<{ pageCount: number; document: string } | { error: SourceError }> {
+  { files, reader, embedder, passageRecords }: Deps,
+  onText: (pages: string[]) => void,
+): Promise<{ pageCount: number } | { error: SourceError }> {
   const pdf = await files.read(source.path);
   if (!pdf) return { error: "upload_aborted" };
 
   const checked = await checkPdf(pdf, reader);
   if ("error" in checked) return checked;
-  onText(checked.text);
+  onText(checked.pages);
 
   try {
-    const document = await index.add({
-      notebookId: source.notebookId,
-      sourceId: source.id,
-      pdf,
-    });
-    return { pageCount: checked.pageCount, document };
+    const passages = await embedFile(source, checked.pages, embedder);
+    await passageRecords.save(source.id, passages);
+    return { pageCount: checked.pageCount };
   } catch (error) {
-    if (!(error instanceof SearchIndexError)) throw error;
-    console.error(`Quelle ${source.id}: Import fehlgeschlagen`, error);
+    if (!(error instanceof RetrievalError)) throw error;
+    console.error(`Quelle ${source.id}: nicht durchsuchbar`, error);
     return { error: IMPORT_ERRORS[error.failure] };
   }
 }

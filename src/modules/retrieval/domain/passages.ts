@@ -46,7 +46,8 @@ function endOfSentence(text: string): number {
     const at = text.lastIndexOf(separator, LENGTH);
     if (at >= MIN_LENGTH) return at + 1;
   }
-  return LENGTH;
+  // Ein Emoji besteht aus zwei Zeichen, dazwischen darf der Schnitt nicht liegen.
+  return text.slice(0, LENGTH).isWellFormed() ? LENGTH : LENGTH - 1;
 }
 
 /**
@@ -110,5 +111,7 @@ export function selectPassages(
 
 function beginning(text: string): string {
   if (text.length <= SHORT_START) return text;
-  return text.slice(0, text.lastIndexOf(" ", SHORT_START)).toWellFormed();
+  const space = text.lastIndexOf(" ", SHORT_START);
+  // Nicht jede Schrift hat Leerzeichen.
+  return text.slice(0, space > 0 ? space : SHORT_START).toWellFormed();
 }

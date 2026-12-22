@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { CONTEXT_ANSWER_LENGTH, CONTEXT_EXCHANGES, contextOf } from "./context";
+import {
+  CONTEXT_ANSWER_LENGTH,
+  CONTEXT_EXCHANGES,
+  contextOf,
+  searchTextsOf,
+} from "./context";
 import type { Answer, Exchange } from "./exchange";
 import { MAX_QUESTION_LENGTH } from "./question";
 
@@ -82,4 +87,21 @@ it("bleibt begrenzt, auch bei vielen langen Antworten, und behält die neuesten"
   expect(context.at(-2)).toMatch(/^199\?/);
   expect(context.join("").length).toBeLessThanOrEqual(15_000);
   expect(context.every((text) => text.isWellFormed())).toBe(true);
+});
+
+it("gesucht wird mit der Frage allein und zusammen mit der davor", () => {
+  const user = (text: string) => ({ role: "user" as const, text });
+  const assistant = { role: "assistant" as const, text: "3.650 Euro." };
+  expect(searchTextsOf([user("Was verdient Lena?")])).toEqual([
+    "Was verdient Lena?",
+  ]);
+  expect(
+    searchTextsOf([
+      user("Worum geht es?"),
+      { role: "assistant", text: null },
+      user("Was verdient Lena?"),
+      assistant,
+      user("Und Tom?"),
+    ]),
+  ).toEqual(["Und Tom?", "Was verdient Lena?\nUnd Tom?"]);
 });

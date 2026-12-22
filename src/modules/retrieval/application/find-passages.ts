@@ -30,8 +30,8 @@ export async function embedFile(
 
 type IndexDeps = {
   embedder: Embedder;
-  own: OwnPassages;
-  records: PassageRecords;
+  passages: OwnPassages;
+  passageRecords: PassageRecords;
   /** Liest eine Datei neu, deren Abschnitte fehlen. */
   readPages: (sourceId: string) => Promise<string[]>;
 };
@@ -46,11 +46,11 @@ export async function findPassages(
 ): Promise<RankedPassage[]> {
   const [queries, { indexed, missing }] = await Promise.all([
     deps.embedder.embedQuestions(questions),
-    splitByIndex(files, deps.own),
+    splitByIndex(files, deps.passages),
   ]);
   const [known, ...added] = await Promise.all([
     indexed.length > 0
-      ? deps.own.search(
+      ? deps.passages.search(
           indexed.map(({ id }) => id),
           queries,
         )
@@ -72,7 +72,7 @@ export async function indexMissing(
   files: File[],
   deps: IndexDeps,
 ): Promise<void> {
-  const { missing } = await splitByIndex(files, deps.own);
+  const { missing } = await splitByIndex(files, deps.passages);
   for (const file of missing) await indexFile(file, deps);
 }
 
@@ -92,11 +92,11 @@ async function splitByIndex(files: File[], own: OwnPassages) {
 
 async function indexFile(
   file: File,
-  { embedder, records, readPages }: IndexDeps,
+  { embedder, passageRecords, readPages }: IndexDeps,
 ): Promise<EmbeddedPassage[]> {
   try {
     const passages = await embedFile(file, await readPages(file.id), embedder);
-    await records.save(file.id, passages).catch((error: unknown) => {
+    await passageRecords.save(file.id, passages).catch((error: unknown) => {
       console.error(`Quelle ${file.id}: Abschnitte nicht gespeichert`, error);
     });
     return passages;

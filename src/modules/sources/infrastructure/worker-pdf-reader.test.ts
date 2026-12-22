@@ -104,13 +104,15 @@ it.each([
   await expect(checkPdf(pdf, reader)).resolves.toMatchObject({ pageCount });
 });
 
-it("liefert den Text aller Seiten mit Zeilen, für die Zusammenfassung", async () => {
+it("liefert den Text jeder Seite mit Zeilen", async () => {
   const pdf = await openAsBlob("tests/fixtures/retrieval/testaufgabe.pdf");
-  const { text } = (await checkPdf(pdf, reader)) as { text: string };
-  expect(text.split("\n").length).toBeGreaterThan(20);
-  expect(text).toContain("NotebookLM");
-  // Steht auf der letzten Seite.
-  expect(text).toContain("Loom");
+  const checked = await checkPdf(pdf, reader);
+  if ("error" in checked) throw new Error(checked.error);
+  const { pages, pageCount } = checked;
+  expect(pages).toHaveLength(pageCount);
+  expect(pages.join("\n").split("\n").length).toBeGreaterThan(20);
+  expect(pages[0]).toContain("NotebookLM");
+  expect(pages.at(-1)).toContain("Loom");
 });
 
 it("zählt den Text aller Seiten zusammen", async () => {

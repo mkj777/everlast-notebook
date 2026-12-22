@@ -16,6 +16,8 @@ export type SourceError =
   | "interrupted"
   | "import_limit"
   | "import_unavailable"
+  /** In der Datenbank ist kein Platz für weitere Abschnitte. */
+  | "import_full"
   | "import_timeout"
   | "import_failed";
 
@@ -24,6 +26,7 @@ const RETRYABLE: readonly SourceError[] = [
   "interrupted",
   "import_limit",
   "import_unavailable",
+  "import_full",
   "import_timeout",
   "import_failed",
 ];

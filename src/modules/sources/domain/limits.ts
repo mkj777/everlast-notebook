@@ -8,3 +8,6 @@ export const PDF_LIMITS = {
   /** Google rechnet nach Textmenge ab. Dicht bedruckte Seiten haben rund 5.000 Zeichen. */
   maxChars: 3_000_000,
 };
+
+/** So viele Dateien passen in ein Notebook. Die Grenze prüft die Datenbank (Migration `passages`). */
+export const MAX_FILES = 30;

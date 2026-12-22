@@ -1,6 +1,3 @@
-import { SupabaseNotebookStores } from "@/modules/retrieval/infrastructure/supabase-notebook-stores";
-import { SupabaseOwnSources } from "@/modules/sources/infrastructure/supabase-sources";
-import { SupabaseOwnSummaries } from "@/modules/sources/infrastructure/supabase-summaries";
 import type { AnswerModel } from "@/modules/conversation/application/ports";
 import { FakeAnswerModel } from "@/modules/conversation/infrastructure/fake-answer-model";
 import { GeminiAnswerModel } from "@/modules/conversation/infrastructure/gemini-answer-model";
@@ -10,7 +7,7 @@ import {
   type QuestionLimits,
 } from "@/modules/conversation/infrastructure/supabase-conversation";
 import { getSessionClient } from "./session";
-import { getAdminClient } from "./sources";
+import { getAdminClient, getSourceDeps } from "./sources";
 
 /**
  * Google erlaubt weit mehr (ADR 002). Diese Grenzen schützen vor Missbrauch und vor hohen Kosten. Den
@@ -21,7 +18,7 @@ const GEMINI_LIMITS: QuestionLimits = { perUser: 30, forEveryone: 100 };
 let provider: { model: AnswerModel; limits: QuestionLimits } | undefined;
 
 function getProvider() {
-  // Derselbe Schalter wie für den Suchindex: Beides gibt es nur zusammen.
+  // Derselbe Schalter wie für die Vektoren: Beides gibt es nur zusammen.
   return (provider ??=
     process.env.SEARCH_INDEX === "fake"
       ? {
@@ -40,11 +37,11 @@ export async function getConversationDeps() {
   const session = await getSessionClient();
   const admin = getAdminClient();
   const { model, limits } = getProvider();
+  const { own: sources, ...sourceDeps } = await getSourceDeps();
   return {
+    ...sourceDeps,
+    sources,
     own: new SupabaseOwnConversation(session),
-    sources: new SupabaseOwnSources(session),
-    summaries: new SupabaseOwnSummaries(session),
-    stores: new SupabaseNotebookStores(admin),
     records: new SupabaseQuestionRecords(admin, limits),
     model,
   };

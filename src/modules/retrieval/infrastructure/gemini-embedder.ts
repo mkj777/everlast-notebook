@@ -1,4 +1,4 @@
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI, type HttpOptions } from "@google/genai";
 import {
   RetrievalError,
   type Embedder,
@@ -11,7 +11,11 @@ export const DIMENSIONS = 768;
 /** Mehr Texte nimmt Google pro Anfrage nicht an. */
 const BATCH = 100;
 const PARALLEL = 4;
-const REQUEST_MS = 20_000;
+
+/** Bei 429 und 503 noch zweimal. Ein Handbuch mit 300 Seiten braucht zehn Anfragen, eine davon kann haken. */
+const PATIENT = { timeout: 20_000, retryOptions: { attempts: 3 } };
+/** Auf eine Antwort wartet jemand, und die ganze Frage hat 60 s. */
+const QUICK = { timeout: 5_000, retryOptions: { attempts: 2 } };
 
 const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
@@ -23,30 +27,28 @@ export class GeminiEmbedder implements Embedder {
 
   constructor(
     apiKey: string,
-    private readonly timing = { requestMs: REQUEST_MS },
+    private readonly options = { patient: PATIENT, quick: QUICK },
   ) {
-    this.ai = new GoogleGenAI({
-      apiKey,
-      // Bei 429 und 503 noch zweimal. Ein Handbuch mit 300 Seiten braucht zehn Anfragen, eine davon kann haken.
-      httpOptions: {
-        timeout: this.timing.requestMs,
-        retryOptions: { attempts: 3 },
-      },
-    });
+    this.ai = new GoogleGenAI({ apiKey });
   }
 
   embedPassages(filename: string, texts: string[]) {
     return this.embed(
       texts.map((text) => `${filename}\n${text}`),
       "RETRIEVAL_DOCUMENT",
+      this.options.patient,
     );
   }
 
   embedQuestions(texts: string[]) {
-    return this.embed(texts, "RETRIEVAL_QUERY");
+    return this.embed(texts, "RETRIEVAL_QUERY", this.options.quick);
   }
 
-  private async embed(texts: string[], taskType: string): Promise<number[][]> {
+  private async embed(
+    texts: string[],
+    taskType: string,
+    httpOptions: HttpOptions,
+  ): Promise<number[][]> {
     const batches = Array.from(
       { length: Math.ceil(texts.length / BATCH) },
       (_, index) => texts.slice(index * BATCH, (index + 1) * BATCH),
@@ -56,19 +58,27 @@ export class GeminiEmbedder implements Embedder {
     const work = async () => {
       while (next < batches.length) {
         const index = next++;
-        results[index] = await this.request(batches[index]!, taskType);
+        results[index] = await this.request(
+          batches[index]!,
+          taskType,
+          httpOptions,
+        );
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, work));
     return results.flat();
   }
 
-  private async request(contents: string[], taskType: string) {
+  private async request(
+    contents: string[],
+    taskType: string,
+    httpOptions: HttpOptions,
+  ) {
     try {
       const { embeddings } = await this.ai.models.embedContent({
         model: MODEL,
         contents,
-        config: { taskType, outputDimensionality: DIMENSIONS },
+        config: { taskType, outputDimensionality: DIMENSIONS, httpOptions },
       });
       const vectors = embeddings?.map(({ values }) => values ?? []) ?? [];
       if (

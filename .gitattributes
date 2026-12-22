@@ -1,2 +1,5 @@
 # scripts/check.sh muss auch nach einem Checkout unter Windows in Git Bash laufen.
 * text=auto eol=lf
+
+# In PDFs stehen Byte-Positionen. Eine Umwandlung der Zeilenenden würde sie verschieben.
+*.pdf binary

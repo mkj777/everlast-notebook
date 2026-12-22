@@ -214,7 +214,12 @@ test("auf dem Handy: ein Bereich zur Zeit, nichts läuft über", async ({
   await expect(page.getByText("Diese Datei enthält keinen")).toBeVisible();
   await page.getByRole("button", { name: "Dokument schließen" }).click();
   await page.getByRole("tab", { name: "Chat" }).click();
-  await expect(page.getByText("Füge zuerst eine Datei hinzu")).toBeVisible();
+  const question = page.getByRole("textbox", { name: "Frage" });
+  await expect(question).toBeDisabled();
+  await expect(question).toHaveAttribute(
+    "placeholder",
+    "Füge zuerst eine Datei hinzu",
+  );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - innerWidth,
   );

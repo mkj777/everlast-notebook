@@ -139,6 +139,23 @@ describe("Antworten speichern", () => {
     expect(await conversation(other)).toEqual([]);
   });
 
+  it("zeigt auch mehr Nachrichten, als Supabase in einer Abfrage liefert", async () => {
+    await admin
+      .from("messages")
+      .insert(
+        Array.from({ length: 1001 }, (_, index) => ({
+          user_id: me.userId,
+          notebook_id: me.notebookId,
+          role: "user",
+          content: `Frage ${index}`,
+        })),
+      )
+      .throwOnError();
+    const shown = await conversation();
+    expect(shown).toHaveLength(1001);
+    expect(shown.at(-1)?.question).toBe("Frage 1000");
+  });
+
   it("nach einem Fehler lässt sich dieselbe Frage wiederholen, nach einer Antwort nicht", async () => {
     const question = await started();
     const retry = () =>

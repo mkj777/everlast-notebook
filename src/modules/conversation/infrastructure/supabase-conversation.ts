@@ -39,6 +39,13 @@ type QuestionRow = {
   asked_at: string | null;
 };
 
+type MessageRow = AnswerRow & {
+  id: number;
+  role: "user" | "assistant";
+  answer_to: number | null;
+  asked_at: string | null;
+};
+
 const toRow = (answer: Answer): AnswerRow => ({
   kind: answer.kind,
   content:
@@ -80,21 +87,7 @@ export class SupabaseOwnConversation implements OwnConversation {
   constructor(private readonly session: SupabaseClient) {}
 
   async list(notebookId: string): Promise<Exchange[]> {
-    const { data } = await this.session
-      .from("messages")
-      .select("id, role, kind, content, citations, answer_to, asked_at")
-      .eq("notebook_id", notebookId)
-      .order("id")
-      .overrideTypes<
-        (AnswerRow & {
-          id: number;
-          role: "user" | "assistant";
-          answer_to: number | null;
-          asked_at: string | null;
-        })[],
-        { merge: false }
-      >()
-      .throwOnError();
+    const data = await this.rows(notebookId);
     const answers = new Map(
       data
         .filter(({ role }) => role === "assistant")
@@ -114,6 +107,26 @@ export class SupabaseOwnConversation implements OwnConversation {
           now,
         ),
       }));
+  }
+
+  /**
+   * Supabase liefert pro Abfrage höchstens 1000 Zeilen. Geladen wird darum ab der letzten `id` weiter, bis
+   * nichts mehr kommt, auch wenn jemand die Grenze kleiner stellt.
+   */
+  private async rows(notebookId: string) {
+    const rows: MessageRow[] = [];
+    for (;;) {
+      const { data } = await this.session
+        .from("messages")
+        .select("id, role, kind, content, citations, answer_to, asked_at")
+        .eq("notebook_id", notebookId)
+        .gt("id", rows.at(-1)?.id ?? 0)
+        .order("id")
+        .overrideTypes<MessageRow[], { merge: false }>()
+        .throwOnError();
+      if (data.length === 0) return rows;
+      rows.push(...data);
+    }
   }
 }
 

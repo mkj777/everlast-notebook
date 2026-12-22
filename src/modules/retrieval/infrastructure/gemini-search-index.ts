@@ -19,7 +19,10 @@ const GRPC_RESOURCE_EXHAUSTED = 8;
 export class GeminiSearchIndex implements SearchIndex {
   private readonly ai: GoogleGenAI;
 
-  constructor(apiKey: string) {
+  constructor(
+    apiKey: string,
+    private readonly importMs = IMPORT_MS,
+  ) {
     this.ai = new GoogleGenAI({
       apiKey,
       httpOptions: { timeout: REQUEST_MS },
@@ -34,7 +37,7 @@ export class GeminiSearchIndex implements SearchIndex {
   }
 
   importPdf(input: { store: string; sourceId: string; pdf: Blob }) {
-    const signal = AbortSignal.timeout(IMPORT_MS);
+    const signal = AbortSignal.timeout(this.importMs);
     // Das SDK gibt das Signal beim Hochladen der Datei nicht weiter. Deshalb endet auch das Warten damit.
     const expired = new Promise<never>((_resolve, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason));
@@ -92,7 +95,7 @@ export class GeminiSearchIndex implements SearchIndex {
         displayName: `${sourceId}.pdf`,
         mimeType: "application/pdf",
         customMetadata: [{ key: "source_id", stringValue: sourceId }],
-        httpOptions: { timeout: IMPORT_MS },
+        httpOptions: { timeout: this.importMs },
       },
     });
     while (!operation.done) {

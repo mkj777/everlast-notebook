@@ -6,6 +6,22 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### ⭐ Der Schutz vor teuren PDFs brauchte drei Anläufe
+
+- **Problem:** Google rechnet das Indexieren nach Textmenge ab, und Text lässt sich in einem PDF stark packen. Eine Datei mit 20 MB konnte rechnerisch 4 bis 5 $ kosten.
+- **Anlauf 1, Audit 2:** Eine Grenze von 3 Millionen Zeichen pro Datei. Gezählt wurde nur Text im sichtbaren Bereich der Seite.
+- **Anlauf 2, Audit 3:** Eine Testdatei mit einer Million Zeichen, die meisten unterhalb des Seitenrands, kam weiter durch, und Google indexierte auch diesen Text. Seitdem zählt jedes Zeichen, das die Seite zeichnet.
+- **Anlauf 3, Review:** Die genauere Zählung lehnte Karten und Pläne ab, weil pdf.js dabei auch jede Linie sammelte. Ein kleiner Patch an pdf.js überspringt die Linien. Ohne ihn dauerte die Prüfung von 300 solchen Seiten 22 statt 3 Sekunden.
+- **Was bleibt:** Mit einer absichtlich kaputten Schrift lässt sich die Zählung noch umgehen. Das zu schließen hieße, auch echte PDFs mit kleinen Fehlern abzulehnen. Den Schaden soll deshalb ein Ausgabenlimit bei Google begrenzen.
+- **Beleg:** [Audit 2, Fund 1](security/audit-02-uploads.md), [PR #58](https://github.com/mkj777/everlast-notebook/pull/58), [PR #56](https://github.com/mkj777/everlast-notebook/pull/56)
+
+### Zwei Agenten bauten gleichzeitig dieselbe Grenze
+
+- **Problem:** Audit 2 und Audit 3 liefen parallel. Beide begrenzten die Textmenge pro PDF, jeder auf seine Art, und die Branches passten in fünf Dateien nicht mehr zusammen.
+- **Ursache:** Die Aufträge trennten die Themen, aber Kosten durch große PDFs gehören zu beiden.
+- **Lösung:** Vor dem Mergen alle offenen Branches probeweise zusammengeführt und den Konflikt so gefunden. Der zweite Agent übernahm die Lösung des ersten und behielt nur, was dort fehlte.
+- **Beleg:** [PR #56](https://github.com/mkj777/everlast-notebook/pull/56)
+
 ### ⭐ Der Chat lehnte Fragen nach einer Meinung ab
 
 - **Problem:** Beim ersten Test in der Live-App kam auf „Wie findest du die Testaufgabe?“ die Antwort „Dazu steht nichts in deinen Dateien“. Auf „Siehst du eine Datei?“ kam eine Antwort mit Zitat. Die Datei war also lesbar, aber die App wirkte, als könnte sie nicht damit arbeiten.
@@ -19,7 +35,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
   | neuer Prompt | 0 von 3 |
   | neuer Prompt mit Zusammenfassung | 3 von 3, mit Zitaten |
 
-- **Lösung, Stand 22.12.2026 noch nicht gemergt:** [PR #57](https://github.com/mkj777/everlast-notebook/pull/57) lässt den Prompt Tatsachen von Einschätzungen trennen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung aus diesem PR stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
+- **Lösung:** Der Prompt trennt Tatsachen von Einschätzungen. Tatsachen kommen weiter nur aus den Dateien. In der größeren Messung stiegen beantwortete Einschätzungen von 2 auf 23 von 26, fehlende Tatsachen lehnt das Modell weiter jedes Mal ab. Die Zusammenfassung folgt als eigenes Feature.
 - **Verworfen:** ein teureres Modell, und eine zusätzliche Anfrage, die jede Frage erst einordnet. Beides kostet mehr und war nach den Messwerten nicht nötig.
 - **Beleg:** [#55](https://github.com/mkj777/everlast-notebook/issues/55), [PR #57](https://github.com/mkj777/everlast-notebook/pull/57), [#59](https://github.com/mkj777/everlast-notebook/issues/59)
 

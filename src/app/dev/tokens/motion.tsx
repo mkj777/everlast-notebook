@@ -7,10 +7,10 @@ import { LoginForm } from "@/app/login/login-form";
 import { Farewell } from "@/app/logout-button";
 import { Button } from "@/components/button";
 import { REPLAY } from "@/components/intro-script";
+import { Question } from "@/components/chat";
 import { Mark, type MarkState } from "@/components/mark";
 import { NotebooksSkeleton } from "@/components/skeleton";
 import { Waiting } from "@/components/waiting";
-import { Question } from "./chat";
 import { Scene } from "./scene";
 
 /** Das Zeichen und alles, was sich bewegt. Jede Animation lässt sich noch einmal abspielen. */

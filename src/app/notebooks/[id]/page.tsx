@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readId } from "@/app/api/responses";
 import { getConversationDeps } from "@/app/conversation";
+import { Profile } from "@/app/profile";
 import { getSessionClient, requireUser } from "@/app/session";
 import { SupabaseOwnNotebooks } from "@/modules/notebooks/infrastructure/supabase-notebooks";
 import { listSources } from "@/modules/sources/application/list-sources";
@@ -36,6 +37,7 @@ async function Notebook(props: Props) {
       notebook={notebook}
       initialSources={sources}
       initialExchanges={exchanges}
+      profile={<Profile align="start" />}
     />
   );
 }

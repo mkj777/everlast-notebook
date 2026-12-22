@@ -17,6 +17,12 @@ export async function submitLogin(page: Page, user = TEST_USER) {
   await page.getByRole("button", { name: "Anmelden" }).click();
 }
 
+/** Das Profil zeigt, wer angemeldet ist. */
+export async function openProfile(page: Page) {
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  return page.getByRole("dialog");
+}
+
 export async function signIn(page: Page) {
   await page.goto("/login");
   await submitLogin(page);

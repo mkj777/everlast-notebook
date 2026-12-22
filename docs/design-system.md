@@ -23,7 +23,7 @@ Sie stammen aus einem Vergleich von elf Seiten am 21.12.2026 (Henge, Vipp, Buste
 | Linear: Struktur spürt man, man sieht sie nicht | Bereiche trennen sich durch Helligkeit und 8 px Abstand, nicht durch Linien |
 | Linear richtet Beschriftungen, Symbole und Buttons streng aneinander aus | Kopfzeilen sind 60 px hoch, Kacheln und Papier beginnen auf derselben Höhe |
 | Höhe heißt im Dunklen heller, nicht mehr Schatten (Hallmark, interface-design) | `canvas`, `surface`, `surface-raised`, `surface-hover`. Schatten hat nur, was über der Seite schwebt |
-| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Buttons sind beschriftet, Symbole allein stehen nur für Schließen, Entfernen, Senden, Blättern und das Menü „Optionen“ |
+| Was man bedienen kann, muss so aussehen (Web Interface Guidelines) | Bedienbares liegt auf `surface-raised` oder hat einen Rahmen. Buttons sind beschriftet, Symbole allein stehen nur für Schließen, Entfernen, Senden, Blättern, das Menü „Optionen“ und das Profil |
 
 Daran erkennt man einen Verstoß:
 
@@ -101,7 +101,20 @@ Zwei Bereiche wie in der App: links das große Zeichen, rechts das Formular. Auf
 | Falsches Passwort | Beide Felder mit Rahmen in `danger`, eine Meldung darunter. Ihr Platz ist immer frei, nichts rutscht | verblasst, die Linien finden nicht zusammen |
 | Erfolg | Die Startseite ist sofort da | wandert in ihre Kopfzeile |
 
-Beim **Abmelden** geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
+Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
+
+## Profil
+
+Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover mit der E-Mail-Adresse und „Abmelden“, mehr steht dort nicht.
+
+| Seite | Platz |
+| --- | --- |
+| Startseite, „Dieses Notebook gibt es nicht“ | Oben rechts |
+| Notebook | Unten links in der Seitenleiste mit den Dateien. Er bleibt stehen, wenn die Kacheln scrollen |
+
+- **Wo die Seitenleiste nicht zu sehen ist,** fehlt auch der Button: auf dem Handy im Tab „Chat“, und unter 1200 px, solange ein Dokument offen ist. Chat und Dokument behalten so ihren ganzen Platz.
+- **Fokus:** Beim Öffnen geht er auf das Popover, damit ein Screenreader zuerst die Adresse nennt und ein zweites Enter niemanden abmeldet. Tab führt zu „Abmelden“, Escape zurück zum Button.
+- **Lange Adressen** brechen um.
 
 ## Flächen
 
@@ -250,7 +263,7 @@ Umfang für [#16](https://github.com/mkj777/everlast-notebook/issues/16), in `sr
 | Bestätigungsdialog | `AlertDialog` | Nennt, was verloren geht. Fokus zuerst auf „Abbrechen“ |
 | Menü | `Menu` | `bg-surface-raised rounded-control shadow-popup z-popup`, Einträge 44 px hoch, Löschen in `danger` und zuletzt, davor je ein Icon aus `lucide-react` |
 | Tabs | `Tabs` | In einer Leiste auf `surface`, gewählt: `ink` auf `surface-raised`, sonst `ink-muted` |
-| Popover, Tooltip | `Popover`, `Tooltip` | `bg-surface-raised rounded-control shadow-popup z-popup`. Tooltip nur für Symbole ohne Text. Der Auszug zu einem Zitat steht im Beleg und braucht kein Popover |
+| Popover, Tooltip | `Popover`, `Tooltip` | `bg-surface-raised rounded-control shadow-popup z-popup`. Tooltip nur für Symbole ohne Text. Der Auszug zu einem Zitat steht im Beleg und braucht kein Popover. Unter dem Inhalt eines Popovers kann ein Button stehen |
 | Toast | `Toast` | Bestätigung nach einer Aktion, `z-toast`. Steht unten über dem Eingabefeld. Fehler stehen am Ort des Geschehens, nicht im Toast |
 | Leerzustand | eigenes Markup | Icon, ein Satz, eine Hauptaktion |
 | Dateikachel mit Status | eigenes Markup | siehe [Dateien](#dateien) |

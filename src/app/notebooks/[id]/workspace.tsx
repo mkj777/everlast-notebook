@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { NotebookMenu } from "@/app/notebooks/notebook-menu";
 import { TitleField } from "@/app/notebooks/title-field";
@@ -30,10 +30,12 @@ export function Workspace({
   notebook,
   initialSources,
   initialExchanges,
+  profile,
 }: {
   notebook: Notebook;
   initialSources: Source[];
   initialExchanges: Exchange[];
+  profile: ReactNode;
 }) {
   const { files, add, remove, retry, isLocal } = useFiles(
     notebook.id,
@@ -161,6 +163,7 @@ export function Workspace({
               onAdd={(added) => void add(added)}
               onOpen={({ id }) => openFile(id)}
               onRemove={askToRemove}
+              profile={profile}
             />
           </TabArea>
           <TabArea

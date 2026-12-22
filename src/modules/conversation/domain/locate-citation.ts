@@ -188,12 +188,23 @@ function toRanges(
     const text = pages.find(({ page }) => page === range.page)!.items[
       range.item
     ]!;
-    while (range.start > 0 && PUNCTUATION.test(text[range.start - 1]!))
-      range.start--;
-    while (range.end < text.length && PUNCTUATION.test(text[range.end]!))
-      range.end++;
+    // Ganze Zeichen: Die Hälfte eines Surrogatpaars sähe wie ein Satzzeichen aus.
+    let before;
+    while ((before = charBefore(text, range.start)) && PUNCTUATION.test(before))
+      range.start -= before.length;
+    while (range.end < text.length) {
+      const after = String.fromCodePoint(text.codePointAt(range.end)!);
+      if (!PUNCTUATION.test(after)) break;
+      range.end += after.length;
+    }
   }
   return ranges;
+}
+
+/** Das Zeichen, das vor `index` endet, auch wenn es aus zwei UTF-16-Einheiten besteht. */
+function charBefore(text: string, index: number): string {
+  const pair = text.slice(Math.max(0, index - 2), index);
+  return pair.codePointAt(0)! > 0xffff ? pair : pair.slice(-1);
 }
 
 /** Geht der Satz auf der nächsten Seite weiter, zitiert die Suche die Fuß- und Kopfzeile dazwischen mit. */

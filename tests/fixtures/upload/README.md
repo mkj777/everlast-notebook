@@ -13,6 +13,7 @@ Alle Dateien erzeugt `node tests/fixtures/upload/generate.ts`, ohne fremde Inhal
 | `speicherbombe.pdf` | `too_complex`: wenige KB, entpackt 1 GB |
 | `spaete-bombe.pdf` | `too_complex`: Seite 1 ist harmlos, die Bombe steckt in Seite 2 |
 | `bildbombe.pdf` | bereit, 1 Seite. Das Bild mit 80 Millionen Pixeln lässt der Viewer weg |
+| `maskenbombe.pdf` | bereit, 1 Seite. Die Maske mit 100 Millionen Pixeln zeichnet der Viewer verkleinert |
 | `verschachtelt.pdf` | bereit, 1 Seite. Sie zu zeichnen dauert ewig, Schließen beendet es |
 | `textflut.pdf` | `too_complex`: auf Seite 2 stehen rund 150.000 Zeichen |
 

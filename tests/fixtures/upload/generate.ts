@@ -200,6 +200,32 @@ const files: Record<string, Buffer> = {
       },
     ),
   ),
+  // Ein Bild von einem Pixel mit einer Maske von 10.000 mal 10.000. Nur die Maske ist zu groß.
+  "maskenbombe.pdf": pdf(
+    document(
+      stream(
+        "",
+        Buffer.from(
+          `BT /F 12 Tf 72 760 Td (${LINE}) Tj ET q 595 0 0 420 0 0 cm /I Do Q`,
+        ),
+      ),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</I 5 0 R>>`,
+        extra: [
+          stream(
+            "/Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceGray/BitsPerComponent 8/SMask 6 0 R",
+            Buffer.from([0x00]),
+          ),
+          stream(
+            "/Type/XObject/Subtype/Image/Width 10000/Height 10000/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode",
+            deflateSync(Buffer.alloc((10_000 / 8) * 10_000, 0xff), {
+              level: 9,
+            }),
+          ),
+        ],
+      },
+    ),
+  ),
   // 2.000 Zeilen übereinander, zusammen rund 150.000 Zeichen.
   "textflut.pdf": secondPage(
     stream(

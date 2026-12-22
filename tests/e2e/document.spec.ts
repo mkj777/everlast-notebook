@@ -430,6 +430,31 @@ test("ein riesiges Bild lässt der Viewer weg, der Text bleibt lesbar", async ({
   expect(pixel).toEqual([255, 255, 255, 255]);
 });
 
+test("ein Bild mit riesiger Maske zeichnet der Viewer", async ({
+  page,
+  user,
+  notebookId,
+}) => {
+  await addPdf(user.id, notebookId, fixture("maskenbombe.pdf"), {
+    name: "maskenbombe",
+    pages: 1,
+  });
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.getByRole("button", { name: /^maskenbombe PDF/ }).click();
+  await expect(pageOf(page, 1)).toContainText("Dieses PDF hat eine Textebene");
+  const canvas = pageOf(page, 1).locator("canvas");
+  // Das schwarze Bild, durch die Maske ganz deckend.
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => [
+        ...element
+          .getContext("2d")!
+          .getImageData(element.width / 2, element.height * 0.75, 1, 1).data,
+      ]),
+    )
+    .toEqual([0, 0, 0, 255]);
+});
+
 test("Schließen beendet auch eine Datei, die sich nicht zeichnen lässt", async ({
   page,
   user,

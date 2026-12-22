@@ -5,7 +5,14 @@ import { openProfile, signIn, submitLogin, test } from "./test";
 const WRONG = "E-Mail oder Passwort ist falsch.";
 
 test.describe("ohne Session", () => {
-  for (const path of ["/", "/gibt-es-nicht", "/_next/image?url=/x.png"]) {
+  for (const path of [
+    "/gibt-es-nicht",
+    "/notebooks/00000000-0000-4000-8000-000000000000",
+    "/index",
+    "/landing",
+    "/_next/image?url=/x.png",
+    "/_next/image?url=%2F&w=640&q=75",
+  ]) {
     test(`Seite ${path} leitet auf /login um`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(303);
@@ -14,6 +21,19 @@ test.describe("ohne Session", () => {
       );
     });
   }
+
+  test("Seite / zeigt die Landingpage, aber nur zum Lesen", async ({
+    request,
+  }) => {
+    const response = await request.get("/", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    const html = await response.text();
+    expect(html).toContain("Jede Antwort zeigt ihre Quelle.");
+    expect(html).not.toContain("Neues Notebook");
+    const post = await request.post("/", { maxRedirects: 0 });
+    expect(post.status()).toBe(303);
+  });
 
   // Bis auf keep-alive gibt es die Routen nicht. 401 statt 404 belegt: Auch eine neue Route ist sofort geschützt.
   for (const path of [
@@ -52,8 +72,10 @@ test("Login führt immer zur Startseite und setzt sichere Cookies", async ({
   // Mit Session kommt die Anfrage bei der (fehlenden) Route an.
   expect((await page.request.get("/api/neu")).status()).toBe(404);
   // Wer angemeldet ist, sieht das Formular nicht mehr.
-  await page.goto("/login");
-  expect(new URL(page.url()).pathname).toBe("/");
+  for (const path of ["/login", "/landing"]) {
+    await page.goto(path);
+    expect(new URL(page.url()).pathname).toBe("/");
+  }
 });
 
 test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async ({
@@ -67,8 +89,9 @@ test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async (
     await expect(page.getByLabel("E-Mail")).toHaveValue(email);
     await expect(page.getByText(WRONG)).toBeVisible();
   }
+  // Weiter nicht angemeldet.
   await page.goto("/");
-  expect(new URL(page.url()).pathname).toBe("/login");
+  await expect(page.getByRole("link", { name: "Anmelden" })).toBeVisible();
 });
 
 test("Nach zehn Versuchen hilft auch das richtige Passwort nicht", async ({
@@ -102,7 +125,7 @@ test("Logout beendet die Session, auch der Zurück-Button zeigt nichts", async (
   expect(await page.context().cookies()).toEqual([]);
 
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Anmelden" })).toBeVisible();
   await expect(page.getByText(TEST_USER.email)).toHaveCount(0);
 
   // Vorher kopierte Cookies helfen nicht: Die Session ist auch auf dem Server beendet.

@@ -8,10 +8,12 @@ import {
 import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
 
 const LOGIN = "/login";
+const HOME = "/";
+const LANDING = "/landing";
 
 /**
- * Erneuert die Session und lässt ohne sie nur die Login-Seite durch. Eine neue Seite oder API-Route ist
- * damit geschützt, ohne dass jemand daran denken muss.
+ * Erneuert die Session und lässt ohne sie nur die Landingpage und die Login-Seite durch. Eine neue Seite oder
+ * API-Route ist damit geschützt, ohne dass jemand daran denken muss.
  */
 export async function proxy(request: NextRequest) {
   if (isFromOtherSite(request))
@@ -57,15 +59,31 @@ function isFromOtherSite({ method, headers }: NextRequest) {
 
 function respond(request: NextRequest, signedIn: boolean) {
   const { pathname } = request.nextUrl;
+  // Umschreiben statt weiterleiten: Die Adresse bleibt `/`, und die Startseite muss nichts entscheiden. Sie ist
+  // mit Session sofort da, ohne dass vorher die Landingpage aufblitzt.
+  if (!signedIn && isReadingHome(request))
+    return NextResponse.rewrite(new URL(LANDING, request.url), { request });
   if (!signedIn && pathname !== LOGIN) {
     return pathname === "/api" || pathname.startsWith("/api/")
       ? NextResponse.json({ error: "unauthorized" }, { status: 401 })
       : redirectTo(LOGIN, request);
   }
-  if (signedIn && pathname === LOGIN && request.method === "GET") {
-    return redirectTo("/", request);
+  if (
+    signedIn &&
+    [LOGIN, LANDING].includes(pathname) &&
+    request.method === "GET"
+  ) {
+    return redirectTo(HOME, request);
   }
   return NextResponse.next({ request });
+}
+
+/**
+ * Nur Lesen: Die Landingpage schickt nichts ab. Läuft auf der Startseite die Session ab, führt die nächste
+ * Aktion deshalb weiter zum Login.
+ */
+function isReadingHome({ method, nextUrl }: NextRequest) {
+  return nextUrl.pathname === HOME && ["GET", "HEAD"].includes(method);
 }
 
 /** 303, damit der Browser aus einem POST ein GET macht und keine Formulardaten weiterschickt. */

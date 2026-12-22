@@ -71,6 +71,7 @@ Berechnet nach WCAG 2.2, abgerundet. Schrift braucht 4,5 (AA), Rahmen, Punkte un
 | `danger` | `surface` | 7.80 | 4.5 |
 | `danger` | `surface-raised` | 7.03 | 4.5 |
 | `danger` | `surface-hover` | 6.27 | 4.5 |
+| `accent` | `canvas` | 8.50 | 3 |
 | `accent` | `surface` | 7.89 | 3 |
 | `accent` | `surface-raised` | 7.10 | 3 |
 | `line-strong` | `surface` | 4.06 | 3 |

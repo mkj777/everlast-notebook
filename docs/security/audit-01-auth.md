@@ -73,6 +73,10 @@ Je 500 Zeilen in einem Aufruf an die Datenbank-API gingen durch. Das kostet nur 
 
 Wer an den Pfad eines anderen hochlädt, wird immer abgelehnt. Die Meldung ist aber eine andere, wenn dort gerade ein Upload erwartet wird. Ausnutzen lässt sich das nur, wenn man drei zufällige UUIDs kennt.
 
+## Nachtrag: Landingpage (22.12.2026, #60)
+
+Seit [#60](https://github.com/mkj777/everlast-notebook/issues/60) ist neben `/login` auch genau `/` ohne Session erreichbar, nur mit `GET` und `HEAD`. Der Proxy zeigt dort eine eigene Seite ohne Nutzerdaten, die Startseite selbst läuft ohne Session nie. Alles andere bleibt zu, auch `/landing` und `/_next/image`. Tests: `tests/e2e/login.spec.ts`, `tests/e2e/landing.spec.ts`
+
 ## Was geprüft wurde und in Ordnung war
 
 | Bereich | Wie | Ergebnis |

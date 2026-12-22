@@ -90,6 +90,17 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 - **Umrisse** sind `surface-hover` und atmen versetzt, so läuft die Bewegung durch den Bereich. Das Dokument bleibt beim Laden dunkel. Eine leere helle Seite wäre das Auffälligste im Bild. Das gilt auch beim Scrollen: Eine Seite wird erst hell, wenn sie gezeichnet ist.
 - **Kopfzeilen bleiben stehen.** Was man schon weiß oder schon bedienen kann, wird nicht durch Umrisse ersetzt.
 
+## Landingpage
+
+Zeigt `/` ohne Anmeldung. Mit Anmeldung stehen dort die Notebooks. Sie erklärt in einem Blick, was die App kann, und bleibt klein.
+
+- **Inhalt:** Kopfzeile mit „Anmelden“, ein Satz, drei Schritte, ein Bild der App. Mehr kommt nicht dazu.
+- **„Anmelden“ statt „Testen“:** Eine Registrierung gibt es nicht. Der Hinweis „Zugänge legt der Betreiber an.“ steht deshalb gleich unter dem Satz.
+- **Überschrift:** auf dem Handy `text-display`, ab `tablet` 64 px. So groß ist Schrift nur hier.
+- **Schritte:** je ein Icon in `accent` und wenige Worte, ohne Kachel, denn man kann sie nicht anklicken.
+- **Bild:** Füllt den Rest des Fensters und wird unten abgeschnitten. Am Handy zeigt der Ausschnitt die markierte Stelle statt der ganzen, dann unlesbaren App.
+- **Bild erneuern,** wenn sich das Notebook sichtbar ändert: lokale Supabase starten, die Umgebungsvariablen wie für die Browsertests setzen, `pnpm build`, dann `pnpm landing:image`. Zu sehen sind nur die Beispieldateien aus dem Repo. Gemini ist nicht nötig.
+
 ## Login und Logout
 
 Zwei Bereiche wie in der App: links das große Zeichen, rechts das Formular. Auf dem Handy liegt das Zeichen darüber.

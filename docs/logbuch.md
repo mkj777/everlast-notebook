@@ -6,6 +6,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Eine Adresse, zwei Seiten
+
+- **Problem:** `/` zeigt ohne Anmeldung die Landingpage, mit Anmeldung die Notebooks. Im ersten Versuch fragte die Seite selbst, wer da ist. Danach blieb beim Zurückgehen aus einem Notebook kurz die alte Seite stehen, statt dass sofort die Übersicht erschien.
+- **Ursache:** Die Seite wartete auf die Session, bevor sie irgendetwas zeigen konnte. Vorher kam ihr Rahmen sofort und nur die Liste später.
+- **Lösung:** Der Proxy kennt die Session schon und wählt die Seite aus. Die Adresse bleibt `/`, die Startseite ist unverändert, und die Landingpage steckt in keiner Antwort an Angemeldete.
+- **Beleg:** Aufgefallen ist es einem alten Test (`tests/e2e/overview.spec.ts`), neu ist `tests/e2e/landing.spec.ts`
+
 ### Die Handy-Tests waren grün, die App in Safari aber nicht
 
 - **Problem:** Beim Drehen des Handys rutschte die zitierte Stelle in Safari aus dem Bild. In Chrome blieb sie stehen, und nur dort laufen die Tests der CI.

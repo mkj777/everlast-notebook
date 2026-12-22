@@ -49,7 +49,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 **Akzeptanzkriterien:**
 - [x] Login mit E-Mail und Passwort läuft über Supabase Auth mit `@supabase/ssr`. Die Session liegt in httpOnly-Cookies
-- [x] Ohne Login leiten alle App-Seiten auf `/login` um, und alle API-Routen antworten mit 401
+- [x] Ohne Login zeigt `/` die Landingpage, alle anderen Seiten leiten auf `/login` um, und alle API-Routen antworten mit 401
 - [x] Ein falsches Passwort führt zu einer verständlichen Meldung, die nicht verrät, ob die E-Mail existiert
 - [x] Nach dem Logout ist die Session ungültig, und der Zurück-Button zeigt keine geschützten Daten
 - [x] Es gibt keine offene Registrierung (Frage 9.3), auch nicht über die Auth-API. Der Testzugang funktioniert
@@ -347,7 +347,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 ## 4. Funktionale Anforderungen
 
-- FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Alle Seiten außer `/login` (und gegebenenfalls `/signup`) verlangen eine Session.
+- FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Ohne Session sind nur `/login` und genau `/` erreichbar. `/` zeigt dann die Landingpage, mit Session die Notebooks.
 - FR-2: Das System muss jede Datenbankzeile und jede Storage-Datei einem `user_id` zuordnen. Lesen und Schreiben ist nur dem Besitzer möglich, durchgesetzt per RLS.
 - FR-3: Das System muss Notebooks anlegen, auflisten, umbenennen (Titel mit 1 bis 120 Zeichen) und löschen. Beim Löschen verschwinden alle zugehörigen Daten und Dateien.
 - FR-4: Das System muss PDF-Uploads direkt in einen privaten Storage-Bucket annehmen, an einen Pfad, den der Server vergibt.

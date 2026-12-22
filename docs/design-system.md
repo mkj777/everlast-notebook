@@ -105,10 +105,14 @@ Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an d
 
 ## Profil
 
-Oben rechts auf jeder Seite nach dem Login sitzt ein Button mit dem Icon `UserRound`, 44 × 44 px groß und 16 px vom Rand. Er öffnet ein Popover mit der E-Mail-Adresse und „Abmelden“, mehr steht dort nicht.
+Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover mit der E-Mail-Adresse und „Abmelden“, mehr steht dort nicht.
 
-- **Immer dieselbe Stelle:** Der Button liegt über der Seite und wartet beim Laden auf nichts. Auf der Startseite scrollt nur die Liste, sonst würde ihn der Scrollbalken des Fensters verschieben.
-- **Er verdeckt nichts:** Was oben rechts liegt, hält ihm Platz frei. Tabs und die Kopfzeilen von Chat und Dokument enden mit `pr-16` davor. Die Kopfzeile des Chats steht ab `tablet` deshalb auch bei leerem Verlauf. Auf dem Handy steht der Button neben den Tabs und kostet 8 px Höhe.
+| Seite | Platz |
+| --- | --- |
+| Startseite, „Dieses Notebook gibt es nicht“ | Oben rechts |
+| Notebook | Unten links in der Seitenleiste mit den Dateien. Er bleibt stehen, wenn die Kacheln scrollen |
+
+- **Wo die Seitenleiste nicht zu sehen ist,** fehlt auch der Button: auf dem Handy im Tab „Chat“, und unter 1200 px, solange ein Dokument offen ist. Chat und Dokument behalten so ihren ganzen Platz.
 - **Fokus:** Beim Öffnen geht er auf das Popover, damit ein Screenreader zuerst die Adresse nennt und ein zweites Enter niemanden abmeldet. Tab führt zu „Abmelden“, Escape zurück zum Button.
 - **Lange Adressen** brechen um.
 

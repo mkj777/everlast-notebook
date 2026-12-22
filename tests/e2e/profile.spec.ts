@@ -1,11 +1,11 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { addAnswer, addPdf, realAnswer } from "./document-setup";
-import { test, type Page } from "./notebook";
+import { addReadySource, test, type Page } from "./notebook";
 import { openProfile } from "./test";
 
 const BDSG = "tests/fixtures/retrieval/bdsg.pdf";
 
-/** Eine Antwort mit zwei Stellen in einem echten PDF: Die Kopfzeile des Dokuments ist damit voll. */
+/** Eine Antwort, deren Zitat ein echtes PDF öffnet. */
 async function addCitedPdf(userId: string, notebookId: string) {
   const bdsg = await addPdf(userId, notebookId, BDSG, {
     name: "Bundesdatenschutzgesetz",
@@ -39,95 +39,54 @@ test("öffnen und schließen mit Tastatur und Maus, der Fokus kehrt zurück", as
 
     await profile(page).click();
     await expect(popup).toBeVisible();
+    // Auf den leeren Rand. Was selbst den Fokus nimmt, etwa der Verlauf, behält ihn.
     await page.mouse.click(5, 400);
     await expect(popup).toHaveCount(0);
     await expect(profile(page)).toBeFocused();
   }
 });
 
-/** Ein Klick käme an: Nichts liegt darüber, auch nicht der Profil-Button. */
-const reachable = (control: Locator) => control.click({ trial: true });
-
 for (const [width, height] of [
   [375, 700],
   [800, 1000],
   [1440, 900],
 ] as const) {
-  test(`bei ${width} px überall an derselben Stelle, und nichts liegt darunter`, async ({
+  test(`bei ${width} px: oben rechts, im Notebook unten links in der Seitenleiste`, async ({
     page,
     user,
     notebookId,
   }) => {
     await page.setViewportSize({ width, height });
-    const place = { x: width - 60, y: 16, width: 44, height: 44 };
-
-    /** Was man bedienen oder lesen kann, liegt neben dem Button und nicht darunter. */
-    const expectFree = async () => {
-      expect(await profile(page).boundingBox()).toEqual(place);
-      const covered = await page.evaluate(({ x, y, width, height }) => {
-        const elements = document.querySelectorAll<HTMLElement>(
-          "main :is(a, button, input, textarea, h1, h2, h3, p, [role=tab], [role=log])",
-        );
-        return [...elements]
-          .filter((element) => {
-            const box = element.getBoundingClientRect();
-            return (
-              box.width > 0 &&
-              box.right > x &&
-              box.left < x + width &&
-              box.bottom > y &&
-              box.top < y + height
-            );
-          })
-          .map((element) => element.outerHTML.slice(0, 120));
-      }, place);
-      expect(covered).toEqual([]);
-    };
+    const topRight = { x: width - 60, y: 16, width: 44, height: 44 };
+    const bottomLeft = { x: 20, y: height - 64, width: 44, height: 44 };
 
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /Verträge/ })).toBeVisible();
-    await expectFree();
+    await expect(profile(page)).toBeVisible();
+    expect(await profile(page).boundingBox()).toEqual(topRight);
+    await page.goto("/notebooks/gibt-es-nicht");
+    await expect(page.getByText("Dieses Notebook gibt es nicht")).toBeVisible();
+    expect(await profile(page).boundingBox()).toEqual(topRight);
 
     await page.goto(`/notebooks/${notebookId}`);
     await expect(page.getByText("Füge deine erste Datei hinzu")).toBeVisible();
-    await expectFree();
+    expect(await profile(page).boundingBox()).toEqual(bottomLeft);
 
-    await addCitedPdf(user.id, notebookId);
+    // Mehr Kacheln, als hineinpassen: Sie scrollen über dem Button, nicht darunter.
+    for (let count = 0; count < 14; count++)
+      await addReadySource(user.id, notebookId, `Vertrag ${count}.pdf`);
     await page.reload();
-    const button = (name: string) =>
-      page.getByRole("button", { name, exact: true });
-    await reachable(button("Verlauf leeren"));
-    await expectFree();
-    if (width === 375) {
-      await page.getByRole("tab", { name: "Dateien" }).click();
-      await expectFree();
-      await page.getByRole("tab", { name: "Chat" }).click();
-    }
-    await page.getByRole("button", { name: "Zitat 1" }).first().click();
-    const close = button(
-      width === 375 ? "Zurück zum Chat" : "Dokument schließen",
-    );
-    for (const control of [
-      button("Vorige Stelle"),
-      button("Nächste Stelle"),
-      close,
-    ])
-      await reachable(control);
-    // Neben allen Knöpfen bleibt Platz für die Seite.
-    const info = page.getByText("Seite 7 von 46", { exact: true });
-    expect(
-      await info.evaluate(
-        (element) => element.scrollWidth - element.clientWidth,
-      ),
-    ).toBe(0);
-    await expectFree();
-    if (width === 1440) await reachable(button("Verlauf leeren"));
-    await close.click();
-    await expect(close).toBeHidden();
+    const tiles = page.getByRole("button", { name: /^Vertrag \d+ PDF/ });
+    await expect(tiles).toHaveCount(14);
+    await tiles.last().scrollIntoViewIfNeeded();
+    // Ein Klick käme an, nichts liegt darüber.
+    await tiles.last().click({ trial: true });
+    expect(await profile(page).boundingBox()).toEqual(bottomLeft);
 
-    await page.goto("/notebooks/gibt-es-nicht");
-    await expect(page.getByText("Dieses Notebook gibt es nicht")).toBeVisible();
-    await expectFree();
+    const popup = await openProfile(page);
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    await popup
+      .getByRole("button", { name: "Abmelden" })
+      .click({ trial: true });
   });
 }
 
@@ -206,16 +165,19 @@ test("holt der Browser das Notebook aus seinem Speicher, entscheidet der Server 
 test("auf dem Handy passt auch eine lange E-Mail-Adresse ins Profil", async ({
   page,
   user,
+  notebookId,
 }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto("/");
-  const popup = await openProfile(page);
-  // Die Adresse des Testnutzers hat 48 Zeichen ohne Leerzeichen.
-  await expect(popup.getByText(user.email)).toBeVisible();
-  await expect(popup).toBeInViewport({ ratio: 1 });
-  expect(
-    await popup.evaluate(
-      (element) => element.scrollWidth - element.clientWidth,
-    ),
-  ).toBeLessThanOrEqual(0);
+  for (const path of ["/", `/notebooks/${notebookId}`]) {
+    await page.goto(path);
+    const popup = await openProfile(page);
+    // Die Adresse des Testnutzers hat 48 Zeichen ohne Leerzeichen.
+    await expect(popup.getByText(user.email)).toBeVisible();
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    expect(
+      await popup.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  }
 });

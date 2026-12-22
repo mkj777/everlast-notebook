@@ -64,16 +64,13 @@ export function ChatPanel({
 
   return (
     <>
-      {/* Ab `tablet` steht die Kopfzeile immer da: Rechts daneben sitzt der Profil-Button. */}
-      <div
-        className={`flex min-h-[3.75rem] shrink-0 items-center justify-end px-3 tablet:pr-16 ${entries.length > 0 ? "" : "max-tablet:hidden"}`}
-      >
-        {entries.length > 0 && (
+      {entries.length > 0 && (
+        <div className="flex min-h-[3.75rem] items-center justify-end px-3">
           <IconButton label="Verlauf leeren" onClick={clearing.ask}>
             <Trash />
           </IconButton>
-        )}
-      </div>
+        </div>
+      )}
       <div
         ref={scroller}
         role="log"

@@ -5,7 +5,6 @@ import {
   useEffect,
   useId,
   useState,
-  type DragEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -16,15 +15,19 @@ import { Popover } from "@/components/popover";
 import { Strands } from "@/components/strands";
 
 /**
- * Steht auf jeder Seite an derselben Stelle. Was oben rechts liegt, hält ihm mit `pr-16` den
- * Platz frei, siehe docs/design-system.md.
- *
  * Beim Abmelden geht das Formular sofort raus. Die Animation läuft, solange der Server
  * arbeitet, und den Rest spielt die Login-Seite, siehe intro-script.ts. Der Vorhang nimmt die
  * Inhalte gleich beim Klick aus dem Bild. Formular und Vorhang liegen außerhalb des Popovers:
  * Es darf sich dabei schließen.
  */
-export function ProfileButton({ email }: { email: ReactNode }) {
+export function ProfileButton({
+  email,
+  align,
+}: {
+  email: ReactNode;
+  /** An welcher Kante des Buttons das Popover beginnt. */
+  align: "start" | "end";
+}) {
   const [leaving, setLeaving] = useState(false);
   const form = useId();
 
@@ -48,13 +51,9 @@ export function ProfileButton({ email }: { email: ReactNode }) {
   };
 
   return (
-    <div
-      className="absolute top-4 right-4 z-sticky"
-      onDragOver={refuseDrop}
-      onDrop={refuseDrop}
-    >
+    <>
       <Popover
-        align="end"
+        align={align}
         trigger={
           <IconButton label="Profil" variant="standard">
             <UserRound aria-hidden className="size-icon" />
@@ -73,16 +72,10 @@ export function ProfileButton({ email }: { email: ReactNode }) {
           </Button>
         }
       />
-      <form id={form} action="/logout" method="post" onSubmit={leave} />
+      <form id={form} action="/logout" method="post" onSubmit={leave} hidden />
       {leaving && createPortal(<Farewell />, document.body)}
-    </div>
+    </>
   );
-}
-
-/** Eine Datei, die hier statt im Notebook landet, würde der Browser statt der App öffnen. */
-function refuseDrop(event: DragEvent) {
-  event.preventDefault();
-  event.dataTransfer.dropEffect = "none";
 }
 
 /** Der Auftakt rückwärts: Die beiden Linien laufen aus dem Zeichen hinaus. */

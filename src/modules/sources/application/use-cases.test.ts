@@ -254,6 +254,18 @@ describe("Verarbeiten", () => {
     await run(id);
     expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
   });
+
+  it("räumt auch auf, wenn der Import danach scheitert und trotzdem ankam", async () => {
+    const { id } = w.addSource({}, pdf);
+    const arrive = w.search.importPdf.bind(w.search);
+    vi.spyOn(w.search, "importPdf").mockImplementation(async (input) => {
+      await removeSource(id, w.deps);
+      await arrive(input);
+      throw new SearchIndexError("timeout");
+    });
+    await run(id);
+    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+  });
 });
 
 describe("Abbrechen", () => {

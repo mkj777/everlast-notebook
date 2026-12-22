@@ -47,23 +47,27 @@ export async function processSource(
   },
 ): Promise<void> {
   const { records, files, index } = deps;
+  const outcome = await checkAndImport(source, deps).catch((error: unknown) => {
+    console.error(`Quelle ${source.id}: Verarbeitung abgebrochen`, error);
+    return { error: "interrupted" as const };
+  });
   try {
-    const result = await checkAndImport(source, deps);
-    if ("error" in result) {
-      if (!canRetry(result.error)) await files.remove([source.path]);
-      await records.markFailed(source.id, "processing", result.error);
-      return;
-    }
-    if (await records.markReady(source.id, result)) return;
-    // Der Nutzer hat die Quelle inzwischen gelöscht. Das Dokument gab es da noch nicht.
-    await index.remove({ ...source, ...result, sourceId: source.id });
+    const failed = "error" in outcome;
+    if (failed && !canRetry(outcome.error)) await files.remove([source.path]);
+    const recorded = failed
+      ? await records.markFailed(source.id, "processing", outcome.error)
+      : await records.markReady(source.id, outcome);
+    if (recorded) return;
+    // Der Nutzer hat die Quelle inzwischen gelöscht. Was seitdem bei Google ankam, kennt nur noch dieser Lauf.
+    await index.remove({
+      notebookId: source.notebookId,
+      sourceId: source.id,
+      document: failed ? null : outcome.document,
+    });
     await files.remove([source.path]);
   } catch (error) {
-    console.error(`Quelle ${source.id}: Verarbeitung abgebrochen`, error);
-    await records
-      .markFailed(source.id, "processing", "interrupted")
-      // Dann zeigt `currentState` nach einigen Minuten dasselbe an.
-      .catch((reason: unknown) => console.error(reason));
+    // Der Status bleibt stehen. Nach einigen Minuten macht `currentState` daraus einen Fehler.
+    console.error(`Quelle ${source.id}: Ergebnis nicht gespeichert`, error);
   }
 }
 

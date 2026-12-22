@@ -298,6 +298,19 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
     return () => removeEventListener("popstate", back);
   }, []);
 
+  // Ein Neuladen vergisst das offene Dokument, der Verlauf behält seinen Eintrag. Der wird abgeräumt.
+  const checkedHistory = useRef(false);
+  useEffect(() => {
+    if (checkedHistory.current) return;
+    checkedHistory.current = true;
+    if (history.state?.document) history.back();
+  }, []);
+  // `router.refresh` überschreibt den Stand im Eintrag. Ohne neue Marke ginge er beim Neuladen nicht weg.
+  useEffect(() => {
+    if (inHistory.current && !history.state?.document)
+      history.replaceState({ ...history.state, document: true }, "");
+  });
+
   const gone = open !== undefined && !file;
   useEffect(() => {
     // Die offene Datei wurde entfernt. Ihr Eintrag im Verlauf täte nichts mehr.
@@ -308,7 +321,7 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
 
   function show(next: OpenDocument) {
     if (!inHistory.current && matchMedia("(width < 48rem)").matches) {
-      history.pushState(null, "");
+      history.pushState({ document: true }, "");
       inHistory.current = true;
     }
     opener.current = document.activeElement;

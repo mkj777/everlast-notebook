@@ -13,21 +13,27 @@ export function useAboveKeyboard() {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const view = window.visualViewport;
-    if (!view) return;
+    // Im Cleanup eines versteckten `<Activity>` ist `element.current` schon leer.
+    const style = element.current?.style;
+    if (!view || !style) return;
     const fit = () => {
-      const style = element.current?.style;
       // Vergrößert mit zwei Fingern ist der Ausschnitt auch kleiner. Dann bleibt alles, wie es ist.
-      if (!style || view.scale > 1.01) return;
+      if (view.scale > 1.01) return;
       const covered =
         document.documentElement.clientHeight - view.height > MIN_KEYBOARD_PX;
       style.height = covered ? `${view.height}px` : "";
       style.translate = covered ? `0 ${Math.max(0, view.pageTop)}px` : "";
     };
+    // Die Tastatur kann schon offen sein, wenn das Element wieder sichtbar wird.
+    fit();
     view.addEventListener("resize", fit);
     view.addEventListener("scroll", fit);
     return () => {
       view.removeEventListener("resize", fit);
       view.removeEventListener("scroll", fit);
+      // Ob die Tastatur noch zugeht, erfährt hier niemand mehr.
+      style.height = "";
+      style.translate = "";
     };
   }, []);
   return element;

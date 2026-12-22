@@ -139,6 +139,26 @@ test.describe("Handy", { tag: "@handy" }, () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("nach dem Neuladen mit offenem Dokument führt einmal „Zurück“ zur Übersicht", async ({
+    page,
+    user,
+    notebookId,
+  }) => {
+    await addReadySource(user.id, notebookId);
+    await page.goto("/");
+    await page.getByRole("link", { name: "Verträge" }).tap();
+    await page.getByRole("button", { name: /PDF/ }).first().tap();
+    await expect(viewer(page)).toBeVisible();
+
+    await page.reload();
+    await expect
+      .poll(() => page.evaluate(() => Boolean(history.state?.document)))
+      .toBe(false);
+    await expect(viewer(page)).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+  });
+
   test("Login und Notebooks passen, hoch und quer", async ({
     page,
     user,
@@ -280,5 +300,20 @@ test.describe("Handy", { tag: "@handy" }, () => {
     expect((await chatTab(page).boundingBox())!.y).toBeGreaterThanOrEqual(250);
     await setIosKeyboard(page, 0);
     await expectBetween(500, 667);
+
+    // Die Tastatur geht erst zu, wenn das Notebook schon verlassen ist. Zurück ist es wieder ganz da.
+    await page.goto("/");
+    await page.getByRole("link", { name: "Verträge" }).tap();
+    await field(page).tap();
+    await setIosKeyboard(page, 300, 250);
+    await expectBetween(250, 250 + 367);
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    await setIosKeyboard(page, 0);
+    await page.goForward();
+    await expectBetween(500, 667);
+    // Nicht nach unten verschoben: Die Reiter stehen wieder ganz oben.
+    await expect(chatTab(page)).toBeInViewport();
+    expect((await chatTab(page).boundingBox())!.y).toBeLessThan(50);
   });
 });

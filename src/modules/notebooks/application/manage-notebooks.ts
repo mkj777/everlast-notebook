@@ -1,4 +1,4 @@
-import type { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
+import type { OldStores } from "@/modules/retrieval/application/ports";
 import type {
   OwnSources,
   SourceFiles,
@@ -32,27 +32,22 @@ export async function renameNotebook(
 }
 
 /**
- * Löscht zuerst Dateien und Store, dann die Zeile. Scheitert das Aufräumen, ist das Notebook noch da und der
+ * Löscht zuerst die Dateien, dann die Zeile. Scheitert das Aufräumen, ist das Notebook noch da und der
  * Nutzer kann es wiederholen. `false`, wenn es das Notebook für ihn nicht gibt.
  */
 export async function deleteNotebook(
   notebookId: string,
   deps: {
     records: NotebookRecords;
-    sources: { own: OwnSources; files: SourceFiles; index: NotebookIndex };
+    sources: { own: OwnSources; files: SourceFiles; oldStores: OldStores };
   },
 ): Promise<boolean> {
   if (!(await removeNotebookContents(notebookId, deps.sources))) return false;
   const left = await deps.records.remove(notebookId);
-  // Lief währenddessen ein Upload, kamen nach dem Aufräumen noch eine Datei oder ein Store dazu. Ab jetzt
-  // nimmt die Datenbank nichts mehr an, deshalb reicht ein zweites Mal.
-  const { files, index } = deps.sources;
-  const swept = await Promise.allSettled([
-    files.remove(left.paths),
-    left.store && index.removeStore(left.store),
-  ]);
-  for (const result of swept)
-    if (result.status === "rejected")
-      console.error(`Reste von Notebook ${notebookId}`, result.reason);
+  // Lief währenddessen ein Upload, kam nach dem Aufräumen noch eine Datei dazu. Ab jetzt nimmt der Storage
+  // nichts mehr an, deshalb reicht ein zweites Mal.
+  await deps.sources.files.remove(left).catch((error: unknown) => {
+    console.error(`Reste von Notebook ${notebookId}`, error);
+  });
   return true;
 }

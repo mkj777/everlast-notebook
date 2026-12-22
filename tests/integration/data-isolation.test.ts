@@ -332,16 +332,12 @@ describe("Felder, die nur der Server setzt", () => {
     expect((await read(b)).data).toEqual([]);
   });
 
-  it("eine Quelle wird nur mit Seitenzahl und Dokument bereit", async () => {
+  it("eine Quelle wird nur mit Seitenzahl bereit", async () => {
     const update = (values: object) =>
       admin.from("sources").update(values).eq("id", ofA.sources.id);
     const incomplete = await update({ status: "ready" });
     expect(incomplete.error?.code).toBe(CHECK_VIOLATION);
-    const complete = await update({
-      status: "ready",
-      page_count: 3,
-      file_search_document: "documents/bericht",
-    });
+    const complete = await update({ status: "ready", page_count: 3 });
     expect(complete.error).toBeNull();
   });
 });
@@ -439,10 +435,7 @@ describe("Bucket sources", () => {
   // Die signierte URL gilt zwei Stunden. Nützen darf sie nur, solange die Quelle auf ihre Datei wartet.
   it.each([
     ["während der Prüfung", { status: "processing" }],
-    [
-      "wenn sie bereit ist",
-      { status: "ready", page_count: 1, file_search_document: "documents/x" },
-    ],
+    ["wenn sie bereit ist", { status: "ready", page_count: 1 }],
     ["nach einem Fehler", { status: "failed", error_code: "not_pdf" }],
     ["nach dem Löschen", null],
   ])("nimmt %s keine Datei mehr an", async (_case, values) => {

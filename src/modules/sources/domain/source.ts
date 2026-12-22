@@ -16,6 +16,8 @@ export type SourceError =
   | "interrupted"
   | "import_limit"
   | "import_unavailable"
+  /** Für weitere Abschnitte ist kein Platz, in der Datenbank oder für diesen Nutzer. */
+  | "import_full"
   | "import_timeout"
   | "import_failed";
 

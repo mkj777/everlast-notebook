@@ -1,8 +1,8 @@
 import { openAsBlob } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
-import { SearchIndexError } from "@/modules/retrieval/application/search-index";
-import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-index";
+import { RetrievalError } from "@/modules/retrieval/application/ports";
+import { FakeEmbedder } from "@/modules/retrieval/infrastructure/fake-embedder";
+import { MemoryPassages } from "@/modules/retrieval/infrastructure/memory-passages";
 import { abortUpload } from "./abort-upload";
 import { listSources } from "./list-sources";
 import type { StoredSummary } from "../domain/summary";
@@ -22,13 +22,14 @@ import { catchUpSummary, startSummary } from "./summarize-source";
 
 const MINE = "mein-notebook";
 const FOREIGN = "fremdes-notebook";
-const TEXT = "Mietvertrag\nDie Kaution beträgt drei Monatsmieten.";
+const PAGES = ["Mietvertrag", "Die Kaution beträgt drei Monatsmieten.", ""];
+
+const READY = { state: { status: "ready" } } as const;
 
 /** Datenbank und Storage im Arbeitsspeicher. */
 function world() {
   const rows = new Map<string, StoredSource>();
   const blobs = new Map<string, Blob>();
-  const stores = new Map<string, string>();
   const visible = (row?: StoredSource) =>
     row?.notebookId === MINE ? { ...row } : null;
 
@@ -58,11 +59,14 @@ function world() {
         state: { status: "processing" },
         processingStartedAt: new Date(),
       }),
-    markReady: async (id, result) =>
-      change(id, "processing", { ...result, state: { status: "ready" } }),
+    markReady: async (id, pageCount) =>
+      change(id, "processing", { pageCount, state: { status: "ready" } }),
     markFailed: async (id, from, error) =>
       change(id, from, { state: { status: "failed", error } }),
-    remove: async (id) => void rows.delete(id),
+    remove: async (id) => {
+      rows.delete(id);
+      passageRecords.files.delete(id);
+    },
     list: async (id) =>
       [...rows.values()].filter((row) => row.notebookId === id),
   };
@@ -93,18 +97,22 @@ function world() {
     return row;
   }
 
-  const search = new FakeSearchIndex();
-  const index = new NotebookIndex(search, {
-    find: async (id) => stores.get(id) ?? null,
-    claim: async (id, store) => {
-      if (!stores.has(id)) stores.set(id, store);
-      return stores.get(id)!;
-    },
-  });
+  const embedder = new FakeEmbedder();
+  const passageRecords = new MemoryPassages();
+  // Wie in der Datenbank: Zu einer gelöschten Quelle nimmt sie nichts mehr an.
+  const save = passageRecords.save.bind(passageRecords);
+  passageRecords.save = async (id, passages) => {
+    if (rows.has(id)) await save(id, passages);
+  };
+  const oldStores = {
+    find: vi.fn(async (): Promise<string | null> => null),
+    deleteStore: vi.fn(async () => {}),
+    deleteDocument: vi.fn(async () => {}),
+  };
   const reader = {
     read: vi
       .fn()
-      .mockResolvedValue({ pageCount: 3, hasText: true, text: TEXT }),
+      .mockResolvedValue({ pageCount: 3, hasText: true, pages: PAGES }),
   };
 
   const known = new Map<string, StoredSummary>();
@@ -143,7 +151,9 @@ function world() {
     own,
     records,
     files,
-    index,
+    embedder,
+    passageRecords,
+    oldStores,
     reader,
     summaries,
     summaryRecords,
@@ -155,8 +165,6 @@ function world() {
     deps,
     rows,
     blobs,
-    stores,
-    search,
     addSource,
     known,
     titles,
@@ -174,8 +182,7 @@ beforeEach(async () => {
 });
 
 const stateOf = (id: string) => w.rows.get(id)?.state;
-const documents = () =>
-  [...w.search.stores.values()].flatMap((store) => [...store.values()]);
+const indexed = () => [...w.passageRecords.files.keys()];
 
 async function run(id: string) {
   const started = await startProcessing(id, w.deps);
@@ -220,24 +227,19 @@ describe("Verarbeiten", () => {
     expect(w.rows.get(id)).toMatchObject({
       state: { status: "ready" },
       pageCount: 3,
-      document: expect.stringContaining("/documents/"),
     });
-    expect(documents()).toEqual([id]);
+    expect(w.passageRecords.files.get(id)).toMatchObject([
+      { page: 1, text: "Mietvertrag" },
+      { page: 2, text: "Die Kaution beträgt drei Monatsmieten." },
+    ]);
   });
 
-  it("nutzt einen Store pro Notebook, auch bei zwei ersten Uploads zugleich", async () => {
-    const sources = [w.addSource({}, pdf), w.addSource({}, pdf)];
-    await Promise.all(sources.map(({ id }) => run(id)));
-    expect(w.search.stores.size).toBe(1);
-    expect(documents().sort()).toEqual(sources.map(({ id }) => id));
-  });
-
-  it("importiert eine abgelehnte Datei nicht und löscht sie", async () => {
+  it("macht eine abgelehnte Datei nicht durchsuchbar und löscht sie", async () => {
     w.reader.read.mockResolvedValue({ error: "damaged" });
     const { id } = w.addSource({}, pdf);
     await run(id);
     expect(stateOf(id)).toEqual({ status: "failed", error: "damaged" });
-    expect(w.search.stores.size).toBe(0);
+    expect(indexed()).toEqual([]);
     expect(w.blobs.size).toBe(0);
     // Ein zweiter Versuch hilft hier nicht.
     await expect(run(id)).resolves.toBe(false);
@@ -255,28 +257,27 @@ describe("Verarbeiten", () => {
     ["timeout", "import_timeout"],
     ["failed", "import_failed"],
   ] as const)(
-    "Import scheitert mit %s: verständlicher Fehler, Wiederholen klappt",
+    "Aufbereiten scheitert mit %s: verständlicher Fehler, Wiederholen klappt",
     async (failure, error) => {
       const { id } = w.addSource({}, pdf);
-      w.search.importError = new SearchIndexError(failure);
+      w.embedder.error = new RetrievalError(failure);
       await run(id);
       expect(stateOf(id)).toEqual({ status: "failed", error });
 
-      w.search.importError = undefined;
+      w.embedder.error = undefined;
       await expect(run(id)).resolves.toBe(true);
       expect(stateOf(id)).toEqual({ status: "ready" });
     },
   );
 
-  it("ersetzt beim Wiederholen ein Dokument, das nach dem Zeitlimit noch ankam", async () => {
+  it("ist kein Platz mehr, muss die Datei neu hochgeladen werden", async () => {
+    // Jeder Versuch kostet Geld. Beliebig viele gäbe es sonst, denn nur Uploads werden gezählt.
     const { id } = w.addSource({}, pdf);
-    w.search.importError = new SearchIndexError("timeout");
+    w.embedder.error = new RetrievalError("full");
     await run(id);
-    w.search.importError = undefined;
-    await w.search.importPdf({ store: w.stores.get(MINE)!, sourceId: id });
-
-    await run(id);
-    expect(documents()).toEqual([id]);
+    expect(stateOf(id)).toEqual({ status: "failed", error: "import_full" });
+    w.embedder.error = undefined;
+    await expect(run(id)).resolves.toBe(false);
   });
 
   it("lässt nach einem Absturz einen neuen Versuch zu, vorher nicht", async () => {
@@ -319,22 +320,10 @@ describe("Verarbeiten", () => {
     const { id } = w.addSource({}, pdf);
     w.reader.read.mockImplementation(async () => {
       await removeSource(id, w.deps);
-      return { pageCount: 3, hasText: true, text: TEXT };
+      return { pageCount: 3, hasText: true, pages: PAGES };
     });
     await run(id);
-    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
-  });
-
-  it("räumt auch auf, wenn der Import danach scheitert und trotzdem ankam", async () => {
-    const { id } = w.addSource({}, pdf);
-    const arrive = w.search.importPdf.bind(w.search);
-    vi.spyOn(w.search, "importPdf").mockImplementation(async (input) => {
-      await removeSource(id, w.deps);
-      await arrive(input);
-      throw new SearchIndexError("timeout");
-    });
-    await run(id);
-    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+    expect([w.rows.size, w.blobs.size, indexed().length]).toEqual([0, 0, 0]);
   });
 });
 
@@ -372,7 +361,6 @@ describe("Zusammenfassen", () => {
       ?.summary;
   const minutesAgo = (minutes: number) =>
     new Date(Date.now() - minutes * 60_000);
-  const READY = { state: { status: "ready" }, document: "d" } as const;
 
   async function catchUp(id: string) {
     const source = await startSummary(id, w.deps);
@@ -510,14 +498,14 @@ describe("Zusammenfassen", () => {
 });
 
 describe("Löschen", () => {
-  it("entfernt Dokument, Datei und Quelle", async () => {
+  it("entfernt Abschnitte, Datei und Quelle", async () => {
     const { id } = w.addSource({}, pdf);
     await run(id);
     await expect(removeSource(id, w.deps)).resolves.toBe(true);
-    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+    expect([w.rows.size, w.blobs.size, indexed().length]).toEqual([0, 0, 0]);
   });
 
-  it("entfernt auch ein Dokument, dessen Import während des Löschens fertig wird", async () => {
+  it("entfernt auch, was während des Löschens fertig wird", async () => {
     const { id } = w.addSource({}, pdf);
     const started = (await startProcessing(id, w.deps))!;
     const removeFiles = w.files.remove;
@@ -526,7 +514,7 @@ describe("Löschen", () => {
       await removeFiles(paths);
     });
     await removeSource(id, w.deps);
-    expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
+    expect([w.rows.size, w.blobs.size, indexed().length]).toEqual([0, 0, 0]);
   });
 
   it("entfernt auch eine Datei, deren Upload während des Löschens fertig wird", async () => {
@@ -541,30 +529,40 @@ describe("Löschen", () => {
     expect([w.rows.size, w.blobs.size]).toEqual([0, 0]);
   });
 
-  it("behält die Quelle, wenn das Dokument sich nicht löschen lässt", async () => {
-    const { id } = w.addSource({}, pdf);
-    await run(id);
-    vi.spyOn(w.search, "deleteDocument").mockRejectedValue(
-      new SearchIndexError("failed"),
-    );
-    await expect(removeSource(id, w.deps)).rejects.toThrow("Suchindex");
-    expect(stateOf(id)).toEqual({ status: "ready" });
+  it("löscht bei einer Datei von früher auch ihr Dokument bei Google, sonst fragt es dort nicht nach", async () => {
+    const old = w.addSource({ ...READY, document: "documents/alt" }, pdf);
+    w.oldStores.deleteDocument.mockRejectedValueOnce(new Error("Google weg"));
+    await expect(removeSource(old.id, w.deps)).rejects.toThrow("Google weg");
+    expect(stateOf(old.id)).toEqual({ status: "ready" });
+
+    await expect(removeSource(old.id, w.deps)).resolves.toBe(true);
+    await removeSource(w.addSource(READY, pdf).id, w.deps);
+    expect(w.oldStores.deleteDocument.mock.calls).toEqual([
+      ["documents/alt"],
+      ["documents/alt"],
+    ]);
   });
 
-  it("räumt vor dem Löschen eines Notebooks Store und Dateien auf", async () => {
-    await run(w.addSource({}, pdf).id);
+  it("räumt vor dem Löschen eines Notebooks die Dateien und einen alten Store auf", async () => {
     w.addSource({}, pdf);
     await expect(removeNotebookContents(MINE, w.deps)).resolves.toBe(true);
-    expect([w.search.stores.size, w.blobs.size]).toEqual([0, 0]);
+    expect(w.blobs.size).toBe(0);
+    expect(w.oldStores.deleteStore).not.toHaveBeenCalled();
+
+    w.oldStores.find.mockResolvedValue("fileSearchStores/alt");
+    await removeNotebookContents(MINE, w.deps);
+    expect(w.oldStores.deleteStore).toHaveBeenCalledWith(
+      "fileSearchStores/alt",
+    );
   });
 
   it("lässt Fremdes liegen", async () => {
-    const { id } = w.addSource({ notebookId: FOREIGN }, pdf);
-    w.stores.set(FOREIGN, await w.search.createStore());
+    const { id } = w.addSource({ notebookId: FOREIGN, document: "d" }, pdf);
+    w.oldStores.find.mockResolvedValue("fileSearchStores/fremd");
     await expect(removeSource(id, w.deps)).resolves.toBe(false);
     await expect(removeNotebookContents(FOREIGN, w.deps)).resolves.toBe(false);
-    expect([w.rows.size, w.blobs.size, w.search.stores.size]).toEqual([
-      1, 1, 1,
-    ]);
+    expect([w.rows.size, w.blobs.size]).toEqual([1, 1]);
+    expect(w.oldStores.deleteDocument).not.toHaveBeenCalled();
+    expect(w.oldStores.deleteStore).not.toHaveBeenCalled();
   });
 });

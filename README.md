@@ -19,7 +19,7 @@ pnpm dev
 
 Anmelden geht lokal mit `test@example.com` und `nur-lokal-nie-im-deployment`. Dieses Passwort steht öffentlich im Repo und gilt deshalb nie für ein Deployment. Das Skript weigert sich, den Nutzer in einer anderen als der lokalen Supabase anzulegen.
 
-Hochgeladene PDFs liegen in Supabase Storage und in einem Store von Gemini File Search, bis man sie entfernt. Wer keinen Gemini-Schlüssel hat, startet mit `SEARCH_INDEX=fake pnpm dev`. Der Suchindex liegt dann im Arbeitsspeicher, jede Frage bekommt dieselbe Beispielantwort, und nichts geht an Google.
+Hochgeladene PDFs und ihre Abschnitte für die Suche liegen in Supabase, bis man sie entfernt. An Google geht nur Text: beim Hochladen für die Vektoren und die Zusammenfassung, bei einer Frage die passenden Abschnitte. Wer keinen Gemini-Schlüssel hat, startet mit `SEARCH_INDEX=fake pnpm dev`. Dann gibt es Beispielvektoren, jede Frage bekommt dieselbe Beispielantwort, und nichts geht an Google.
 
 Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
 
@@ -32,8 +32,8 @@ Die App läuft unter <https://notebook.maximiliankielholz.de>, Vercel und Supaba
 | Was | Wo |
 | --- | --- |
 | App und Funktionen | Vercel, Region Frankfurt (`vercel.json`). Jeder Merge auf `main` geht live. |
-| Datenbank, Anmeldung, Dateien | Supabase, Region Frankfurt |
-| Suche und Antworten | Google Gemini API, Tier 1 ([ADR 002](docs/decisions/002-llm-provider.md)) |
+| Datenbank, Anmeldung, Dateien, Suche | Supabase, Region Frankfurt. Wie gesucht wird und wie gut, steht in [ADR 001](docs/decisions/001-retrieval.md) |
+| Antworten und Embeddings | Google Gemini API, Tier 1 ([ADR 002](docs/decisions/002-llm-provider.md)) |
 
 In Vercel sind die vier Variablen aus [`.env.example`](.env.example) gesetzt, nur für Production:
 
@@ -83,12 +83,13 @@ Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht n
 scripts/check.sh
 ```
 
-Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build, das Client-Bundle auf geheime Schlüssel und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
+Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen, Unit- und Integrationstests, den Build, das Client-Bundle auf geheime Schlüssel und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
 
-Zwei Prüfungen laufen getrennt. Bekannte Schwachstellen in Abhängigkeiten sucht jeden Morgen der Workflow „Dependency Audit“. Prompt Injection gegen das echte Gemini-Modell startet man von Hand, ein Lauf kostet wenige Cent:
+Drei Prüfungen laufen getrennt. Bekannte Schwachstellen in Abhängigkeiten sucht jeden Morgen der Workflow „Dependency Audit“. Prompt Injection und die Qualität der Antworten prüft man von Hand gegen das echte Gemini-Modell. Ein Lauf kostet rund 10 und rund 45 Cent:
 
 ```bash
 node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.ts
+pnpm measure
 ```
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.

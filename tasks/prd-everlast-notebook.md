@@ -16,7 +16,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 | Datenbank, Dateien, Login | Supabase (Hobby): Postgres, Storage, Auth |
 | Hosting | Vercel (Hobby) |
 | KI | Google Gemini API mit `gemini-3.5-flash-lite`, seit dem 22.12.2026 mit Abrechnung (Tier 1), siehe `docs/decisions/002-llm-provider.md` |
-| Suche in den Quellen | Gemini File Search (fertiges RAG der Gemini API), ein Store pro Notebook, hinter einem Port, siehe `docs/decisions/001-retrieval.md`. Geprüft und gemessen in US-010 |
+| Suche in den Quellen | Eigene Suche mit pgvector in Supabase und Embeddings von Gemini, bis 30 Dateien pro Notebook (US-024). Bis zum 22.12.2026 war es Gemini File Search (US-010). Siehe `docs/decisions/001-retrieval.md` |
 
 ## 2. Ziele
 
@@ -92,7 +92,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 **Akzeptanzkriterien:**
 - [x] Vor dem Löschen erscheint ein Bestätigungsdialog. Er nennt den Titel und die Zahl der Quellen
-- [x] Gelöscht werden das Notebook, seine Datenbankzeilen, die PDF-Dateien im Storage und sein File-Search-Store bei Google
+- [x] Gelöscht werden das Notebook, seine Datenbankzeilen, die Abschnitte für die Suche und die PDF-Dateien im Storage. Hat es noch einen alten File-Search-Store bei Google, verschwindet auch der
 - [x] Danach führt die App auf die Notebook-Liste zurück. Der alte Link zeigt „Dieses Notebook gibt es nicht“
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
@@ -105,7 +105,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - [x] Die Datei geht direkt vom Browser in Supabase Storage, über eine signierte Upload-URL. Sie läuft nicht durch eine Vercel-Funktion, denn deren Limit liegt bei 4,5 MB pro Request
 - [x] Der Server vergibt den Speicherpfad selbst (`{user_id}/{notebook_id}/{source_id}.pdf`). Der Dateiname des Nutzers landet nur als angezeigter Name in der Datenbank
 - [x] Jede Quelle zeigt ihren Status: hochladen → verarbeiten → bereit oder fehlgeschlagen. Statt „bereit“ stehen dort Format und Seitenzahl (`docs/design-system.md`)
-- [x] Eine Quelle lässt sich einzeln löschen, auch ihr Dokument im File-Search-Store
+- [x] Eine Quelle lässt sich einzeln löschen, mit allen ihren Abschnitten
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
@@ -115,9 +115,9 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Akzeptanzkriterien:**
 - [x] Der Server prüft die Datei selbst. Die Magic Bytes müssen `%PDF-` lauten, Größe und Seitenzahl müssen unter den Limits liegen. Dem MIME-Typ und der Endung vom Client wird nicht vertraut
 - [x] Der Server prüft mit pdf.js, ob das PDF lesbaren Text hat. Ein Scan ohne Text wird abgelehnt, weil Zitate und Hervorhebung Text brauchen
-- [x] Erst die geprüfte Datei wird in den File-Search-Store des Notebooks importiert, mit `source_id` als Metadatum. Der Server wartet, bis der Import fertig ist
-- [x] Am Ende steht `ready` mit der Seitenzahl und dem Namen des Dokuments im Store, oder `failed` mit einem Fehlercode. Ein Fehler beim Import (auch 429) wird verständlich gemeldet
-- [x] Unit-Tests decken die Prüfung ab, der Import läuft in den Tests gegen eine Fake-Implementierung des Ports
+- [x] Erst der Text der geprüften Datei wird in Abschnitte zerlegt, in Vektoren übersetzt und gespeichert. Bereit ist die Datei, wenn alle Abschnitte da sind
+- [x] Am Ende steht `ready` mit der Seitenzahl, oder `failed` mit einem Fehlercode. Ein Fehler beim Aufbereiten (auch 429) wird verständlich gemeldet
+- [x] Unit-Tests decken die Prüfung ab, die Vektoren kommen in den Tests aus einer Fake-Implementierung des Ports
 - [x] Typecheck ist grün
 
 ### US-009: Verständliche Fehler beim Upload
@@ -138,6 +138,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
 ### US-010: Gemini File Search prüfen und messen
+_Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
+
 **Beschreibung:** Als Entwickler brauche ich die Bestätigung, dass Gemini File Search im Gratis-Tarif für diese App reicht, bevor Upload und Chat darauf gebaut werden. Davon hängen US-008, US-011, US-013 und US-014 ab.
 
 **Akzeptanzkriterien:**
@@ -162,13 +164,13 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 **Akzeptanzkriterien:**
 - [x] Eingabefeld im Notebook. Enter sendet, Shift+Enter macht einen Zeilenumbruch
 - [x] Ohne Quelle im Status `ready` ist die Eingabe gesperrt, mit einem Hinweis „Füge zuerst eine Datei hinzu“
-- [x] Gesucht wird nur im File-Search-Store dieses Notebooks und nur in seinen bereiten Quellen
-- [x] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf eine Stelle, die File Search geliefert hat, also auf Quelle, Seite und zitierten Text
+- [x] Gesucht wird nur in den bereiten Quellen dieses Notebooks
+- [x] Die Antwort enthält Zitatmarken wie [1] und [2]. Jede Marke verweist auf einen Abschnitt, den die Suche geliefert hat, also auf Quelle, Seite und zitierten Text
 - [x] Der Server übernimmt nur Zitate, deren Dokument zu einer bereiten Quelle dieses Notebooks gehört. Alle anderen werden verworfen und nie angezeigt
 - [x] Unter der Antwort steht zu jeder Zitatmarke ein Beleg mit Quellname, Seite und Textausschnitt, ohne dass man etwas anklicken muss (`docs/design-system.md`)
 - [x] Während das Modell schreibt, ist ein Ladezustand sichtbar. Ein Fehler des KI-Anbieters erzeugt eine verständliche Meldung mit „Erneut versuchen“. Dazu gehören Timeouts und ein erschöpftes Kontingent (HTTP 429): „Das KI-Kontingent ist gerade aufgebraucht, versuch es in einer Minute erneut“. Bei leerem Guthaben (HTTP 402) sagt die App, dass die KI gerade nicht verfügbar ist
 - [x] Frage und Antwort samt Zitaten werden gespeichert
-- [x] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Der KI-Anbieter und File Search stecken hinter Ports und werden in den Tests ersetzt
+- [x] Unit-Tests decken das Zuordnen und Verwerfen der Zitate ab. Antwortmodell und Embeddings stecken hinter Ports und werden in den Tests ersetzt
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
@@ -187,7 +189,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 **Akzeptanzkriterien:**
 - [x] Jedes Notebook hat einen Chatverlauf. Neue Fragen hängen sich an
-- [x] Das Modell bekommt die letzten Nachrichten als Kontext. So findet File Search auch bei einer Folgefrage mit „dort“ oder „das“ die richtigen Stellen
+- [x] Das Modell bekommt die letzten Nachrichten als Kontext. Gesucht wird auch mit der vorigen Frage, so finden sich die richtigen Stellen auch bei „dort“ oder „das“
 - [x] Der Kontext ist begrenzt (Anzahl der Nachrichten oder Tokens), damit lange Verläufe nicht scheitern
 - [x] „Verlauf leeren“ entfernt alle Nachrichten des Notebooks, nach einer Bestätigung
 - [x] Typecheck und Lint sind grün
@@ -198,7 +200,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 
 **Akzeptanzkriterien:**
 - [x] Ein Klick auf eine Zitatmarke öffnet die Quelle in einem PDF-Viewer (pdf.js, zum Beispiel `react-pdf`) auf der richtigen Seite
-- [x] Der zitierte Text aus File Search ist auf der Seite hervorgehoben, über eine Suche im Textlayer von pdf.js. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
+- [x] Der zitierte Text ist auf der Seite hervorgehoben, über eine Suche im Textlayer von pdf.js. Gelingt die genaue Markierung nicht, wird mindestens die Seite angezeigt und der Ausschnitt daneben eingeblendet
 - [x] Die PDF-Datei wird über eine kurzlebige signierte URL geladen (wenige Minuten gültig). Der Bucket bleibt privat
 - [x] Auf dem Desktop steht der Viewer neben dem Chat, auf dem Handy erscheint er als Vollbild-Ansicht mit „Zurück zum Chat“
 - [x] Auch Zitate aus älteren Antworten springen nach dem Neuladen an die richtige Stelle
@@ -346,6 +348,22 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - [x] Typecheck und Lint sind grün
 - [x] Im Browser geprüft (Chrome DevTools oder Playwright)
 
+### US-024: Fragen über viele Dateien
+**Beschreibung:** Als Nutzer möchte ich Fragen über alle Dateien eines Notebooks stellen, auch über 30, und erwarte zu jeder beteiligten Datei einen Beleg.
+
+**Akzeptanzkriterien:**
+- [x] Die eigene Suche belegt bei jeder Größe bis 30 Dateien mindestens 90 % der Fragen über mehrere Dateien vollständig. Gemessen mit 56 Fragen, die nicht zum Einstellen dienten, vorher und nachher (`docs/decisions/001-retrieval.md`)
+- [x] Fehlende Tatsachen und Themenfremdes lehnt die App so zuverlässig ab wie vorher, und bei den bisherigen Fragen ist sie nicht schlechter
+- [x] Eine Antwort braucht im Median weniger als 6 Sekunden und kostet weniger als 0,5 Cent
+- [x] Die laufende App erreicht dieselben Werte, geprüft mit Notebooks von 1, 5 und 30 Dateien
+- [x] In ein Notebook passen 30 Dateien. Die 31. wird mit einem Hinweis abgelehnt, was hilft, auch wenn viele auf einmal kommen
+- [x] Dateien von früher werden von selbst durchsuchbar, sobald jemand das Notebook öffnet oder fragt. Gespeicherte Antworten und Zitate bleiben
+- [x] Abschnitte sieht und durchsucht nur der Besitzer, schreiben kann sie nur der Server, und mit der Datei verschwinden sie
+- [x] Die Datenbank bleibt unter 500 MB: höchstens 130.000 Abschnitte für alle und 65.000 pro Konto
+- [x] Die Angriffe aus `tests/live` bleiben auch mit der eigenen Suche ohne Wirkung
+- [x] Typecheck und Lint sind grün
+- [x] Im Browser geprüft (Chrome DevTools oder Playwright)
+
 ## 4. Funktionale Anforderungen
 
 - FR-1: Das System muss Login mit E-Mail und Passwort über Supabase Auth anbieten. Ohne Session sind nur `/login` und genau `/` erreichbar. `/` zeigt dann die Landingpage, mit Session die Notebooks.
@@ -353,8 +371,8 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - FR-3: Das System muss Notebooks anlegen, auflisten, umbenennen (Titel mit 1 bis 120 Zeichen) und löschen. Beim Löschen verschwinden alle zugehörigen Daten und Dateien.
 - FR-4: Das System muss PDF-Uploads direkt in einen privaten Storage-Bucket annehmen, an einen Pfad, den der Server vergibt.
 - FR-5: Das System muss jede hochgeladene Datei serverseitig prüfen (Magic Bytes, Größe, Seitenzahl, lesbarer Text) und mit einem dieser Status markieren: `processing`, `ready`, `failed` plus Fehlercode.
-- FR-6: Das System muss geprüfte PDFs in den File-Search-Store ihres Notebooks importieren und beim Löschen von Quelle oder Notebook dort wieder entfernen.
-- FR-7: Das System muss zu einer Frage nur im Store des aktuellen Notebooks und nur in seinen `ready`-Quellen suchen.
+- FR-6: Das System muss den Text geprüfter PDFs in Abschnitte zerlegen, mit ihren Vektoren speichern und beim Löschen von Quelle oder Notebook wieder entfernen.
+- FR-7: Das System muss zu einer Frage nur in den `ready`-Quellen des aktuellen Notebooks suchen, mit den Rechten des Nutzers.
 - FR-8: Das System muss Antworten erzeugen, deren Zitate ausschließlich auf Dokumente bereiter Quellen dieses Notebooks verweisen. Jedes andere Zitat wird verworfen.
 - FR-9: Das System muss den Fall „keine passende Stelle“ erkennen und als eigene Antwortart anzeigen.
 - FR-10: Das System muss Fragen, Antworten und Zitate pro Notebook speichern und beim Laden in der richtigen Reihenfolge anzeigen.
@@ -366,11 +384,12 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - FR-16: Das System muss Anfragen an den KI-Anbieter pro Nutzer begrenzen: 30 Fragen pro Minute und Nutzer, 100 für alle zusammen. Sonst verursacht ein einzelner Nutzer unbegrenzt Kosten und verbraucht das Guthaben für alle, auch für die Prüfer.
 - FR-17: Das System muss den KI-Anbieter nur über ein eigenes Interface ansprechen. Ein Anbieterwechsel ändert dann nur eine Implementierung und die Umgebungsvariablen.
 - FR-18: Das System muss jede bereite Quelle zusammenfassen, den Überblick im Chat zeigen und bei jeder Frage als Material mitschicken, nie als Beleg.
+- FR-19: Das System muss Notebooks auf 30 Dateien begrenzen und die nächste mit einer verständlichen Meldung ablehnen.
 
 ## 5. Nicht im Umfang
 
-- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Einzige Ausnahme ist die Gemini API inklusive File Search, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
-- Eine eigene RAG-Pipeline (Zerlegen, Embeddings, eigene Suche). Sie ist nur der Ausweg aus `docs/decisions/001-retrieval.md`
+- Kostenpflichtige Dienste oder Werkzeuge. Erlaubt sind Open Source und die Hobby-Tarife von Vercel und Supabase. Einzige Ausnahme ist die Gemini API, sie läuft seit dem 22.12.2026 mit Abrechnung und einem Ausgabenlimit (`docs/decisions/002-llm-provider.md`)
+- Mehr als 30 Dateien pro Notebook. Eine eigene Suche gehört seit dem 22.12.2026 dazu (US-024), eine zusätzliche Suche nach Stichwörtern nicht: Sie fand in der Messung nichts, was die Suche nach Bedeutung nicht auch fand
 - Andere Dateitypen als PDF (Word, Webseiten, YouTube, Audio)
 - Texterkennung (OCR) für gescannte PDFs. Sie werden als „kein lesbarer Text“ abgelehnt
 - Notebooks mit anderen teilen und gemeinsames Bearbeiten
@@ -394,7 +413,7 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - **Domain-Driven Design.** Die Fachlogik ist nach Fachbereichen getrennt. Ein Vorschlag, die genaue Struktur legt US-001 fest:
   - `notebooks`: Notebooks und ihre Regeln
   - `sources`: Upload und Prüfung der PDFs
-  - `retrieval`: Index und Suche, als Port mit einem Adapter für Gemini File Search
+  - `retrieval`: Zerlegen, Embeddings und Suche, mit Ports zu Gemini und Supabase
   - `conversation`: Fragen, Antworten, Zitate, Verlauf
   - `identity`: Nutzer und Session, dünn über Supabase Auth
 - **Schichten pro Fachbereich:**
@@ -407,12 +426,13 @@ Das Projekt ist die Testaufgabe einer Bewerbung, der Wortlaut steht in [docs/tes
 - Der KI-Anbieter steckt hinter einem Port. Tests und E2E laufen mit einer Fake-Implementierung, ohne Schlüssel und Kosten.
 
 **Datenmodell (Entwurf)**
-- `notebooks`: id, user_id, title, named (hatte schon einen Namen), file_search_store (Name des Stores bei Google), created_at, updated_at
-- `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (Name des Dokuments im Store), created_at
+- `notebooks`: id, user_id, title, named (hatte schon einen Namen), file_search_store (alter Store bei Google, nur noch zum Löschen), created_at, updated_at
+- `sources`: id, notebook_id, user_id, filename, storage_path, size_bytes, page_count, status, error_code, file_search_document (altes Dokument bei Google, nur noch zum Löschen), created_at
+- `passages`: source_id, position, page, content, embedding. Die Abschnitte für die Suche. Nur ein Zwischenspeicher: Fehlen sie, entstehen sie neu aus dem PDF
 - `summaries`: source_id, status, started_at, content, topic. Eigene Tabelle, damit Dateien auch ohne sie funktionieren
 - `messages`: id, notebook_id, user_id, role (`user` | `assistant`), kind (`answer` | `no_match` | `error`), content, citations (jsonb: source_id, page, quoted_text), created_at
 
-Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich der Store später ändert.
+Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neuladen auch dann, wenn sich die Suche später ändert.
 
 **Grenzen von Vercel Hobby**
 - Ein Request darf höchstens 4,5 MB groß sein. Deshalb gehen Uploads direkt an Supabase Storage (US-007).
@@ -430,7 +450,7 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 - Eingaben werden mit zod validiert. Fremde Notebook-IDs führen zu 404, nicht zu 403, damit nicht verraten wird, ob die ID existiert.
 - Rate Limit auf den Endpunkt, der Fragen beantwortet (FR-16).
 - Prompt Injection aus den Quellen: Der Quelltext geht als Daten an das Modell, nicht als Anweisung. Zitate werden gegen die Quellen des Notebooks geprüft (FR-8).
-- File Search: Der Gemini-Schlüssel bleibt auf dem Server. Jede Anfrage nennt nur den Store des Notebooks, dessen Besitz vorher über die Session geprüft wurde. Ein Store pro Notebook verhindert, dass ein falscher Filter fremde Stellen liefert.
+- Suche: Der Gemini-Schlüssel bleibt auf dem Server. Gesucht wird mit der Session des Nutzers, Row Level Security verhindert auch bei einem Fehler im Code fremde Stellen.
 
 **Tests**
 - Unit-Tests (Vitest): PDF-Prüfung, Zuordnen und Verwerfen der Zitate, Erkennen von „keine passende Stelle“, Validierung.
@@ -452,8 +472,8 @@ Die Zitate werden mit der Antwort gespeichert. So funktionieren sie nach dem Neu
 ## 9. Offene Fragen
 
 1. **KI-Anbieter:** entschieden, es ist Google Gemini mit `gemini-3.5-flash-lite` (`docs/decisions/002-llm-provider.md`). Seit dem 22.12.2026 läuft es mit Abrechnung (Tier 1) statt im Gratis-Tarif.
-2. **Suche:** entschieden und gemessen, es ist Gemini File Search (`docs/decisions/001-retrieval.md`).
+2. **Suche:** entschieden und gemessen. Seit dem 22.12.2026 sucht die App selbst, vorher war es Gemini File Search (`docs/decisions/001-retrieval.md`).
 3. **Registrierung:** entschieden, es gibt nur vorab angelegte Konten wie den Testzugang.
-4. **Limits pro PDF:** entschieden, es sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren nach 25 s importiert.
+4. **Limits pro PDF:** entschieden, es sind 20 MB und 300 Seiten. Das Laufzeitlimit auf Vercel Hobby (300 s) reicht: 325 Seiten waren mit File Search nach 25 s importiert, mit der eigenen Suche sind 30 Dateien, eine davon mit 300 Seiten, nach 12 s bereit.
 5. **Streaming:** Soll die Antwort beim Schreiben schon erscheinen? Für ein besseres Gefühl ja, aber die Zitate müssen dann am Ende geprüft werden. Nicht gefordert.
 6. **Verarbeitung:** entschieden, sie läuft auf Vercel nach der Antwort auf den Request weiter (`after()` in Next.js, höchstens 300 s).

@@ -1,12 +1,22 @@
-import type { NotebookStores } from "@/modules/retrieval/application/notebook-index";
+import { findPassages } from "@/modules/retrieval/application/find-passages";
+import {
+  RetrievalError,
+  type Embedder,
+  type OwnPassages,
+  type PassageRecords,
+} from "@/modules/retrieval/application/ports";
 import { listSources } from "@/modules/sources/application/list-sources";
 import type {
   OwnSources,
   OwnSummaries,
 } from "@/modules/sources/application/ports";
+import {
+  readOwnPages,
+  type ReadDeps,
+} from "@/modules/sources/application/read-pages";
 import { citeAnswer } from "../domain/citations";
-import { contextOf } from "../domain/context";
-import type { Answer, Exchange } from "../domain/exchange";
+import { contextOf, searchTextsOf, type Turn } from "../domain/context";
+import type { Answer, AnswerError, Exchange } from "../domain/exchange";
 import { overviewOf } from "../domain/overview";
 import { parseQuestion } from "../domain/question";
 import {
@@ -27,6 +37,15 @@ export type AskRefusal =
   | "no_sources";
 
 type SourceDeps = { sources: OwnSources; summaries: OwnSummaries };
+
+type AnswerDeps = SourceDeps &
+  ReadDeps & {
+    embedder: Embedder;
+    passages: OwnPassages;
+    passageRecords: PassageRecords;
+    model: AnswerModel;
+    own: OwnConversation;
+  };
 
 /** Nimmt eine Frage an. Ab jetzt steht sie im Verlauf, und `answerQuestion` muss folgen. */
 export async function startQuestion(
@@ -49,20 +68,12 @@ export async function startQuestion(
 /** Sucht, antwortet und speichert. Wirft nicht: Ein Fehler ist auch eine Antwort. */
 export async function answerQuestion(
   question: StartedQuestion,
-  deps: SourceDeps & {
-    stores: NotebookStores;
-    model: AnswerModel;
-    records: QuestionRecords;
-    own: OwnConversation;
-  },
+  deps: AnswerDeps & { records: QuestionRecords },
 ): Promise<Exchange> {
   const answer = await findAnswer(question, deps).catch(
     (error: unknown): Answer => {
       console.error(`Frage ${question.id}: keine Antwort`, error);
-      return {
-        kind: "error",
-        error: error instanceof AnswerModelError ? error.failure : "failed",
-      };
+      return { kind: "error", error: reasonOf(error) };
     },
   );
   try {
@@ -74,35 +85,50 @@ export async function answerQuestion(
   return { id: question.id, question: question.question, answer };
 }
 
+function reasonOf(error: unknown): AnswerError {
+  if (error instanceof AnswerModelError) return error.failure;
+  if (error instanceof RetrievalError && error.failure !== "full")
+    return error.failure;
+  return "failed";
+}
+
 async function findAnswer(
   { id, notebookId, question }: StartedQuestion,
-  deps: SourceDeps & {
-    stores: NotebookStores;
-    model: AnswerModel;
-    own: OwnConversation;
-  },
+  deps: AnswerDeps,
 ): Promise<Answer> {
-  const [store, searched, exchanges] = await Promise.all([
-    deps.stores.find(notebookId),
+  const [searched, exchanges] = await Promise.all([
     readySources(notebookId, deps),
     deps.own.list(notebookId),
   ]);
-  if (!store || searched.length === 0) return { kind: "no_match" };
+  if (searched.length === 0) return { kind: "no_match" };
   // Eine wiederholte Frage kennt nur, was vor ihr stand.
   const earlier = exchanges.filter((exchange) => exchange.id < id);
+  const turns: Turn[] = [
+    ...contextOf(earlier, idsOf(searched)),
+    { role: "user", text: question },
+  ];
+  const passages = await findPassages(
+    { files: searched, questions: searchTextsOf(turns) },
+    {
+      ...deps,
+      readPages: (sourceId) => readOwnPages(sourceId, deps.sources, deps),
+    },
+  );
+  const names = new Map(searched.map(({ id, filename }) => [id, filename]));
   const found = await deps.model.answer({
-    store,
-    sourceIds: searched.map((source) => source.id),
+    passages: passages.map(({ sourceId, page, text }) => ({
+      sourceId,
+      filename: names.get(sourceId)!,
+      page,
+      text,
+    })),
     overview: overviewOf(
       searched.map(({ filename, summary }) => ({
         filename,
         summary: summary.status === "ready" ? summary : undefined,
       })),
     ),
-    turns: [
-      ...contextOf(earlier, idsOf(searched)),
-      { role: "user", text: question },
-    ],
+    turns,
   });
   if (!found) return { kind: "no_match" };
   // Noch einmal gelesen: Der Nutzer kann inzwischen eine Datei entfernt haben.

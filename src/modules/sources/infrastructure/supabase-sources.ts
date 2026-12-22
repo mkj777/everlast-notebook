@@ -46,6 +46,7 @@ const FOREIGN_KEY_VIOLATION = "23503";
 /** Fehler aus dem Trigger `sources_limit_uploads`. */
 const LIMITS = new Set<string>([
   "too_many_uploads",
+  "notebook_full",
   "user_storage_full",
   "app_storage_full",
 ] satisfies UploadRefusal[]);
@@ -140,18 +141,11 @@ export class SupabaseSourceRecords implements SourceRecords {
     );
   }
 
-  markReady(
-    sourceId: string,
-    result: { pageCount: number; document: string },
-  ): Promise<boolean> {
+  markReady(sourceId: string, pageCount: number): Promise<boolean> {
     return changed(
       this.admin
         .from("sources")
-        .update({
-          status: "ready",
-          page_count: result.pageCount,
-          file_search_document: result.document,
-        })
+        .update({ status: "ready", page_count: pageCount })
         .eq("id", sourceId)
         .eq("status", "processing")
         .select("id")

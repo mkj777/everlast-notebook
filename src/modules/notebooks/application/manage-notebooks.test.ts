@@ -1,6 +1,4 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { NotebookIndex } from "@/modules/retrieval/application/notebook-index";
-import { FakeSearchIndex } from "@/modules/retrieval/infrastructure/fake-search-index";
 import type { StoredSource } from "@/modules/sources/application/ports";
 import {
   createNotebook,
@@ -12,7 +10,7 @@ import {
 const MINE = "mein-notebook";
 const FOREIGN = "fremdes-notebook";
 
-async function world() {
+function world() {
   const titles = new Map([
     [MINE, "Meins"],
     [FOREIGN, "Fremdes"],
@@ -27,8 +25,8 @@ async function world() {
       return true;
     }),
   };
-  const search = new FakeSearchIndex();
-  const store = await search.createStore();
+  // Ein Notebook aus der Zeit mit Gemini File Search.
+  const stores = new Set(["fileSearchStores/alt"]);
   const blobs = new Set(["ich/a.pdf", "ich/b.pdf"]);
   const sources = {
     own: {
@@ -45,23 +43,24 @@ async function world() {
         paths.forEach((path) => blobs.delete(path)),
       ),
     },
-    index: new NotebookIndex(search, {
-      find: async () => store,
-      claim: async () => store,
-    }),
+    oldStores: {
+      find: async () => "fileSearchStores/alt",
+      deleteStore: vi.fn(async (name: string) => void stores.delete(name)),
+      deleteDocument: vi.fn(),
+    },
   };
   const records = {
     remove: vi.fn(async (id: string) => {
       titles.delete(id);
-      return { paths: [...blobs], store: store as string | null };
+      return [...blobs];
     }),
   };
-  return { titles, own, search, blobs, sources, records };
+  return { titles, own, stores, blobs, sources, records };
 }
 
-let w: Awaited<ReturnType<typeof world>>;
-beforeEach(async () => {
-  w = await world();
+let w: ReturnType<typeof world>;
+beforeEach(() => {
+  w = world();
 });
 
 it("legt ein Notebook mit dem Standardtitel an", async () => {
@@ -100,7 +99,7 @@ it("lehnt ungültige Titel und fremde Notebooks ab", async () => {
 it("löscht Dateien, Store und Notebook", async () => {
   expect(await deleteNotebook(MINE, w)).toBe(true);
   expect(w.blobs.size).toBe(0);
-  expect(w.search.stores.size).toBe(0);
+  expect(w.stores.size).toBe(0);
   expect(w.titles.has(MINE)).toBe(false);
 });
 
@@ -108,20 +107,17 @@ it("räumt auch weg, was ein laufender Upload während des Löschens anlegt", as
   w.sources.files.remove.mockImplementationOnce(async () => {
     w.blobs.clear();
     w.blobs.add("ich/spaet.pdf");
-    w.records.remove.mockResolvedValueOnce({
-      paths: ["ich/spaet.pdf"],
-      store: await w.search.createStore(),
-    });
+    w.records.remove.mockResolvedValueOnce(["ich/spaet.pdf"]);
   });
   expect(await deleteNotebook(MINE, w)).toBe(true);
   expect(w.blobs.size).toBe(0);
-  expect(w.search.stores.size).toBe(0);
+  expect(w.stores.size).toBe(0);
 });
 
 it("rührt ein fremdes Notebook nicht an", async () => {
   expect(await deleteNotebook(FOREIGN, w)).toBe(false);
   expect(w.blobs.size).toBe(2);
-  expect(w.search.stores.size).toBe(1);
+  expect(w.stores.size).toBe(1);
   expect(w.records.remove).not.toHaveBeenCalled();
 });
 
@@ -129,7 +125,7 @@ it.each(["Google", "Storage"])(
   "behält das Notebook, wenn %s ausfällt, und klappt beim zweiten Versuch",
   async (where) => {
     if (where === "Google")
-      vi.spyOn(w.search, "deleteStore").mockRejectedValueOnce(new Error());
+      w.sources.oldStores.deleteStore.mockRejectedValueOnce(new Error());
     else w.sources.files.remove.mockRejectedValueOnce(new Error());
 
     await expect(deleteNotebook(MINE, w)).rejects.toThrow();

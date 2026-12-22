@@ -1,5 +1,5 @@
 import type { UploadRefusal } from "@/modules/sources/application/ports";
-import { PDF_LIMITS } from "@/modules/sources/domain/limits";
+import { MAX_FILES, PDF_LIMITS } from "@/modules/sources/domain/limits";
 import type {
   Source,
   SourceError,
@@ -106,6 +106,11 @@ export const PROBLEMS: Record<
     title: "Die KI ist gerade nicht verfügbar",
     help: "An der Datei liegt es nicht. Sie bleibt hier, versuch es später noch einmal.",
   },
+  import_full: {
+    short: "Kein Platz mehr",
+    title: "Für diese Datei ist gerade kein Platz",
+    help: "Entferne Dateien, die du nicht mehr brauchst, und füge sie dann noch einmal hinzu.",
+  },
   import_timeout: {
     short: "Hat zu lange gedauert",
     title: "Die Verarbeitung hat zu lange gedauert",
@@ -130,6 +135,11 @@ export const PROBLEMS: Record<
     short: "Zu viele Uploads",
     title: "Du hast gerade sehr viele Dateien hochgeladen",
     help: "Füge die Datei in einer Stunde noch einmal hinzu.",
+  },
+  notebook_full: {
+    short: `Mehr als ${MAX_FILES} Dateien`,
+    title: `In ein Notebook passen höchstens ${MAX_FILES} Dateien`,
+    help: "Entferne Dateien, die du nicht mehr brauchst, auch fehlgeschlagene, oder lege ein neues Notebook an.",
   },
   user_storage_full: {
     short: "Kein Platz mehr",

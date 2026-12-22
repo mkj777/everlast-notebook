@@ -45,10 +45,11 @@ const QUOTED = /„[^„“”]+[“”]|“[^“”]+”|"[^"]+"|«[^«»]+»|�
 const contains = (words: string[], quote: string[]) =>
   quote.length > 0 && ` ${words.join(" ")} `.includes(` ${quote.join(" ")} `);
 
-const MONTH = "(?:jan|feb|märz|apr|mai|jun|jul|aug|sep|okt|nov|dez)";
+/** Ganze Namen und Abkürzungen, sonst wären „Junior“ und „Mainz“ Monate. */
+const MONTH = String.raw`(?:januar|january|jan|februar|february|feb|märz|april|apr|mai|juni|june|jun|juli|july|jul|august|aug|september|sept|sep|oktober|okt|november|nov|dezember|dez)(?!\p{L})`;
 /** Ein Datum ist ein Wort. Als drei zöge es jede Aussage zur Überschrift „Protokoll vom 16. April 2026“. */
 const WORD = new RegExp(
-  String.raw`\d{1,2}\. ?${MONTH}\p{L}*(?: \d{4})?|\p{N}+(?:[.,]\p{N}+)*|[\p{L}\p{N}]+`,
+  String.raw`\d{1,2}\. ?${MONTH}(?: \d{4})?|\p{N}+(?:[.,]\p{N}+)*|[\p{L}\p{N}]+`,
   "gu",
 );
 /** Mit Komma oder Punkt, also „12,90“, „1.410“ und „1.410,00“. Hausnummern und Jahre gehören nicht dazu. */
@@ -73,7 +74,7 @@ const FILLERS = new Set(
 
 /**
  * Wörter ab drei Buchstaben und alle Zahlen, ohne Füllwörter. „1.410,00“, „1,410“ und „1410“ sind dieselbe
- * Zahl.
+ * Zahl, „3,5“ und „35“ nicht.
  */
 const wordsOf = (text: string): string[] =>
   (text.toLowerCase().match(WORD) ?? [])
@@ -86,9 +87,13 @@ const amountsOf = (text: string): string[] =>
     .filter((word) => AMOUNT_WORD.test(word))
     .map(digitsOnly);
 
+/** Ohne Tausendertrennzeichen und Nullen am Ende, die Nachkommastellen hinter einem Punkt. */
 const digitsOnly = (word: string) =>
   AMOUNT_WORD.test(word)
-    ? word.replace(/[.,]00?$/, "").replace(/[.,]/g, "")
+    ? word
+        .replace(/[.,](?=\d{3}(?!\d))/g, "")
+        .replace(",", ".")
+        .replace(/\.0+$|(\.\d)0$/, "$1")
     : word;
 
 const sentences = new Intl.Segmenter("de", { granularity: "sentence" });
@@ -99,14 +104,20 @@ const ABBREVIATION =
 const DAY = /(?<![\p{L}\p{N}])\d{1,2}\.\s*$/u;
 const STARTS_WITH_MONTH = new RegExp(`^${MONTH}`, "iu");
 
+/** Nach diesen Wörtern zählt eine Zahl mit Punkt nur durch: „im 1. Quartal“. */
+const ARTICLE = String.raw`(?<!\p{L})(?:im|in|am|der|die|das|den|dem|des|vom|von|zum|zur|beim|seit)\s`;
+const AFTER_ARTICLE = new RegExp(`${ARTICLE}$`, "iu");
+const ORDINAL = new RegExp(String.raw`${ARTICLE}\d{1,2}\.\s*$`, "iu");
+
 /** „5. Versand“ */
 const NUMBER = /(?<!\S)(\d{1,2})\. (?=(\p{Lu}\p{L}*))/gu;
 
 const CURRENCY = String.raw`(?:€|EUR|Euro|CHF|USD|\$|%)`;
-/** Eine Zahl mit Nachkommastellen, oft mit Währung. */
-const AMOUNT = String.raw`\d+(?:[.,]\d+)+(?: ?${CURRENCY})?(?![\p{L}\p{N}])`;
+/** Eine Zahl mit Nachkommastellen, oft mit Währung. Ein Datum wie „01.05.2026“ ist keine. */
+const AMOUNT = String.raw`(?<![\d.,])(?!\d{1,2}\.\d{1,2}\.)\d+(?:[.,]\d+)+(?: ?${CURRENCY})?(?![\p{L}\p{N}])`;
+const UNIT = String.raw`(?:Std|h|Stk|St|Stück|Tg|Tage|x|×|mal|kg|g|t|km|m|m²|m³|l|Psch)`;
 /** Der nächste Betrag derselben Zeile. Dazwischen steht höchstens eine Einheit oder Menge: „12,90 Std 60,00 EUR“. */
-const NEXT_CELL = String.raw` (?:(?:\p{L}{1,3}\.?|\d+|${CURRENCY}) ){0,3}${AMOUNT}`;
+const NEXT_CELL = String.raw` (?:(?:${UNIT}\.?|\d+|${CURRENCY}) ){0,3}${AMOUNT}`;
 /** Zwei Beträge hintereinander stehen nur in Tabellen. */
 const ROW = new RegExp(AMOUNT + NEXT_CELL, "u");
 const ROW_END = new RegExp(
@@ -134,7 +145,9 @@ function splitPassages(text: string): string[] {
 /** Vor „1.“, „2.“, „3.“. Eine Zahl ohne Nachbarn ist keine Nummerierung. */
 function splitNumbered(text: string): string[] {
   const numbers = [...text.matchAll(NUMBER)].filter(
-    ([, , word]) => !STARTS_WITH_MONTH.test(word!),
+    ({ 2: word, index }) =>
+      !STARTS_WITH_MONTH.test(word!) &&
+      !AFTER_ARTICLE.test(text.slice(Math.max(0, index - 8), index)),
   );
   const starts = numbers
     .filter(([, number], index) =>
@@ -154,6 +167,7 @@ function splitSentences(text: string): string[] {
       before !== undefined &&
       (ABBREVIATION.test(before) ||
         /^\d{1,2}\.\s*$/.test(before) ||
+        ORDINAL.test(before) ||
         (DAY.test(before) && STARTS_WITH_MONTH.test(segment)));
     if (goesOn) parts[parts.length - 1] += segment;
     else parts.push(segment);

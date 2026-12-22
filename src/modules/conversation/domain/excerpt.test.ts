@@ -100,6 +100,42 @@ describe("Fließtext", () => {
     );
   });
 
+  it.each([
+    [
+      "eine Spanne aus Daten ist keine Tabellenzeile",
+      "Der Kurs läuft vom 01.05.2026 bis zum 31.07.2026 in den Räumen der Volkshochschule.",
+      "Er findet in der Volkshochschule statt",
+    ],
+    [
+      "eine Preisspanne ist keine Tabellenzeile",
+      "Die Miete steigt von 12,50 auf 14,00 Euro pro Quadratmeter im Bestand.",
+      "Das betrifft den Bestand",
+    ],
+    [
+      "eine Ordnungszahl ist keine Nummerierung",
+      "Der Umsatz stieg im 1. Quartal um acht Prozent und fiel im 2. Quartal wegen der Lieferprobleme deutlich.",
+      "Im 1. Quartal stieg der Umsatz",
+    ],
+  ])("%s", (_case, text, claim) => {
+    expect(findExcerpt(text, claim)).toBe(text);
+  });
+
+  it("„Junior“ ist kein Monat", () => {
+    const text =
+      "1. Senior Entwickler in Berlin 2. Junior Entwickler in Hamburg 3. Designer in Köln";
+    expect(findExcerpt(text, "Gesucht wird ein Junior")).toBe(
+      "2. Junior Entwickler in Hamburg",
+    );
+  });
+
+  it("„3,5“ ist nicht „35“", () => {
+    const text =
+      "Die Frist beträgt 35 Tage. Der Zinssatz liegt bei 3,5 Prozent.";
+    expect(findExcerpt(text, "Die Zinsen betragen 3,5 %")).toBe(
+      "Der Zinssatz liegt bei 3,5 Prozent.",
+    );
+  });
+
   it("nummerierte Einträge behalten ihre Nummer", () => {
     const text =
       "Dort trägst du ein: 1. Den Link zum Repository. 2. Den Link zur Anwendung 3. Einen Testzugang";

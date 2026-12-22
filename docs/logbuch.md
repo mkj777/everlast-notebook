@@ -17,7 +17,7 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 - **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.
 - **Ursache:** Abschnitte wurden in Zeichen gemessen, gezählt wurde nur das Gezeichnete, und der Platz fiel erst beim Speichern auf.
-- **Lösung:** Abschnitte werden nach Bytes geteilt, pro Seite zählt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist.
+- **Lösung:** Abschnitte und Text zählen in Bytes, pro Seite gilt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist. Danach nachgeprüft: Bei 100 von 100 Fragen wählt die Suche weiter alle nötigen Seiten aus.
 - **Beleg:** `passages.test.ts`, `worker-pdf-reader.test.ts`, `ask-question.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
 
 ### ⭐ Erst die fertige Suche, dann gezielt eine eigene

@@ -58,8 +58,9 @@ async function read() {
       },
     );
     // Der Text kann länger sein als das Gezeichnete: `getTextContent` normalisiert Unicode, und aus einem
-    // Zeichen werden bis zu 18. An Google geht der Text, deshalb zählt, was größer ist.
-    const counted = Math.max(drawn, text.length);
+    // Zeichen werden bis zu 18. An Google geht der Text, deshalb zählt, was größer ist. Er zählt in Bytes, denn
+    // danach richtet sich, wie viele Abschnitte daraus werden (`splitPages`).
+    const counted = Math.max(drawn, Buffer.byteLength(text));
     chars += counted;
     if (counted > MAX_CHARS_PER_PAGE || chars > maxChars)
       return { error: "too_complex" };

@@ -1,9 +1,25 @@
 import { randomInt } from "node:crypto";
-import { test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import { TEST_USER } from "../../scripts/seed";
 
-/** Jeder Test bekommt eine eigene IP. Sonst teilen sich alle das Limit für Loginversuche. */
-export const test = base.extend({
+export const test = base.extend<{ blocked: string[] }>({
+  /**
+   * Was die Content-Security-Policy aufgehalten hat. Bleibt die Liste nicht leer, scheitert der Test: Dann
+   * sperrt die Policy etwas, das die App braucht.
+   */
+  blocked: [
+    async ({ context }, provide) => {
+      const blocked: string[] = [];
+      context.on("console", (message) => {
+        if (message.text().includes("Content Security Policy"))
+          blocked.push(message.text());
+      });
+      await provide(blocked);
+      expect(blocked).toEqual([]);
+    },
+    { auto: true },
+  ],
+  // Jeder Test bekommt eine eigene IP. Sonst teilen sich alle das Limit für Loginversuche.
   // Playwright verlangt hier ein Objektmuster, auch wenn keine andere Fixture gebraucht wird.
   extraHTTPHeaders: async ({}, provide) => {
     const ip = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;

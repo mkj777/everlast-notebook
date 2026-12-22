@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   // Sonst legt `next dev` eine AGENTS.md an. Regeln für Agenten stehen nur in der CLAUDE.md.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Der Browser nimmt eine Datei nur als das, was im `Content-Type` steht. Gilt auch für gebaute Dateien, an
+  // denen der Proxy nicht vorbeikommt. Die CSP setzt er, denn sie ist bei jeder Anfrage anders.
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+    },
+  ],
   // pdf.js liest die CMaps erst zur Laufzeit, das erkennt der Build nicht von selbst.
   outputFileTracingIncludes: {
     "/api/sources/\\[id\\]/process": ["./node_modules/pdfjs-dist/cmaps/*"],

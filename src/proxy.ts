@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { SetAllCookies } from "@supabase/ssr";
 import { clientIp } from "@/app/client-ip";
+import {
+  contentSecurityPolicy,
+  NONCE_HEADER,
+} from "@/app/content-security-policy";
 import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
 
 const LOGIN = "/login";
@@ -27,7 +31,13 @@ export async function proxy(request: NextRequest) {
   );
 
   const signedIn = (await auth.currentUser()) !== null;
+  const nonce = crypto.randomUUID();
+  const policy = contentSecurityPolicy(nonce);
+  // In den Request für Next.js und den Auftakt, in die Antwort für den Browser.
+  request.headers.set(NONCE_HEADER, nonce);
+  request.headers.set("Content-Security-Policy", policy);
   const response = respond(request, signedIn);
+  response.headers.set("Content-Security-Policy", policy);
   for (const { name, value, options } of changed)
     response.cookies.set(name, value, options);
   // Weder CDN noch Browser heben etwas auf. Sonst zeigt der Zurück-Button nach dem Logout die alte Seite.

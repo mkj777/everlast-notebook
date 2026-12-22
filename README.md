@@ -19,7 +19,7 @@ pnpm dev
 
 Anmelden geht lokal mit `test@example.com` und `nur-lokal-nie-im-deployment`. Dieses Passwort steht öffentlich im Repo und gilt deshalb nie für ein Deployment. Das Skript weigert sich, den Nutzer in einer anderen als der lokalen Supabase anzulegen.
 
-Hochgeladene PDFs liegen in Supabase Storage und in einem Store von Gemini File Search, bis man sie entfernt. Wer keinen Gemini-Schlüssel hat, startet mit `SEARCH_INDEX=fake pnpm dev`. Der Suchindex liegt dann im Arbeitsspeicher, und nichts geht an Google.
+Hochgeladene PDFs liegen in Supabase Storage und in einem Store von Gemini File Search, bis man sie entfernt. Wer keinen Gemini-Schlüssel hat, startet mit `SEARCH_INDEX=fake pnpm dev`. Der Suchindex liegt dann im Arbeitsspeicher, jede Frage bekommt dieselbe Beispielantwort, und nichts geht an Google.
 
 Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
 

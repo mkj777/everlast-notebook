@@ -1,6 +1,6 @@
-### Für Everlast Prüfer
+### Für Everlast-Prüfer
 
-_Meine Globale **CLAUDE.md** ist in **@CLAUDE_GLOBAL.md**. Sie wird in all meinen Projekten geladen und ist meine Baseline für meine Arbeitsweise._
+_Meine Arbeitsweise in allen Projekten steht in [`CLAUDE_GLOBAL.md`](CLAUDE_GLOBAL.md). Das ist eine Kopie meiner globalen `CLAUDE.md`, ohne Privates und nur für euch. Claude soll sie nicht lesen: Agenten bekommen das Original aus ihrer eigenen Konfiguration._
 
 ---
 

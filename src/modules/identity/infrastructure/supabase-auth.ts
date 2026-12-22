@@ -1,29 +1,45 @@
-import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
+import {
+  createServerClient,
+  type CookieMethodsServer,
+  type CookieOptionsWithName,
+} from "@supabase/ssr";
 import type { LoginResult, PasswordAuth } from "../application/login";
 import type { User } from "../domain/user";
+
+const cookieOptions: CookieOptionsWithName = {
+  // Standard von @supabase/ssr ist false. JavaScript im Browser braucht die Session nicht.
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+};
 
 /** Supabase mit der Session aus den Cookies. Row Level Security gilt. Pro Request ein neuer Client. */
 export function createSessionClient(cookies: CookieMethodsServer) {
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-    {
-      cookies,
-      cookieOptions: {
-        // Standard von @supabase/ssr ist false. JavaScript im Browser braucht die Session nicht.
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-      },
-    },
+    { cookies, cookieOptions },
   );
 }
 
 export class SupabaseAuth implements PasswordAuth {
   private readonly auth;
 
-  constructor(cookies: CookieMethodsServer) {
-    this.auth = createSessionClient(cookies).auth;
+  /**
+   * Supabase Auth begrenzt Login und Erneuern pro IP und sähe sonst für alle Nutzer nur unseren Server. Wer
+   * erfundene Sessions schickt, könnte so allen den Login sperren. Die IP des Nutzers glaubt Supabase nur mit
+   * dem geheimen Schlüssel. Nur `auth` verlässt den Client: Für Daten gälte damit keine Row Level Security.
+   */
+  constructor(cookies: CookieMethodsServer, clientIp: string) {
+    this.auth = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+      process.env.SUPABASE_SECRET_KEY ?? "",
+      {
+        cookies,
+        cookieOptions,
+        global: { headers: { "Sb-Forwarded-For": clientIp } },
+      },
+    ).auth;
   }
 
   /** Fragt den Auth-Server, statt dem Inhalt des Cookies zu vertrauen. */

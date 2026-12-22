@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { SetAllCookies } from "@supabase/ssr";
+import { clientIp } from "@/app/client-ip";
 import { SupabaseAuth } from "@/modules/identity/infrastructure/supabase-auth";
 
 const LOGIN = "/login";
@@ -10,14 +11,17 @@ const LOGIN = "/login";
  */
 export async function proxy(request: NextRequest) {
   const changed: Parameters<SetAllCookies>[0] = [];
-  const auth = new SupabaseAuth({
-    getAll: () => request.cookies.getAll(),
-    setAll: (items) => {
-      // In den Request für die Seite dahinter, in die Antwort für den Browser.
-      for (const { name, value } of items) request.cookies.set(name, value);
-      changed.push(...items);
+  const auth = new SupabaseAuth(
+    {
+      getAll: () => request.cookies.getAll(),
+      setAll: (items) => {
+        // In den Request für die Seite dahinter, in die Antwort für den Browser.
+        for (const { name, value } of items) request.cookies.set(name, value);
+        changed.push(...items);
+      },
     },
-  });
+    clientIp(request.headers),
+  );
 
   const signedIn = (await auth.currentUser()) !== null;
   const response = respond(request, signedIn);

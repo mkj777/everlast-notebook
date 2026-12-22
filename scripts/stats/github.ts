@@ -188,7 +188,9 @@ async function readReviewCosts(runs: Run[]) {
           () => "",
         );
         const costs = readCosts(log);
-        if (costs.calls === 0) sum.withoutLog++;
+        // War das Review schon da, startet der Lauf kein Modell. Dann fehlt auch nichts.
+        const started = log.includes("Run anthropics/claude-code-action@");
+        if (!log || (started && costs.calls === 0)) sum.withoutLog++;
         sum.review += costs.review;
         sum.fixer += costs.fixer;
         sum.calls += costs.calls;

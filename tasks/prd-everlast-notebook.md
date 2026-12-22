@@ -237,14 +237,14 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
   - ein Screenshot
   - ein Inhaltsverzeichnis
   - kurze Abschnitte, Tabellen, Mermaid-Diagramme
-- [ ] Ein Abschnitt „Für Prüfer“ führt die Pflichtfunktionen der Aufgabe als Checkliste, jeweils mit einem Link auf Code oder Test
-- [ ] Ein Abschnitt „Arbeitsweise mit KI-Agenten“ beschreibt:
+- [x] Ein Abschnitt „Für Prüfer“ führt die Pflichtfunktionen der Aufgabe als Checkliste, jeweils mit einem Link auf Code oder Test
+- [x] Ein Abschnitt „Arbeitsweise mit KI-Agenten“ beschreibt:
   - Umgebung
   - Ablauf von Issue bis Merge als Diagramm
   - Modellwahl und Labels
   - `CLAUDE.md` und `CLAUDE_GLOBAL.md`, PRD und Entscheidungen
   - wie Ergebnisse geprüft wurden
-- [ ] Ein Abschnitt „Kennzahlen“ nennt:
+- [x] Ein Abschnitt „Kennzahlen“ nennt:
   - Zeitraum und aktive Arbeitszeit
   - Issues, PRs, Commits
   - Agenten-Sessions und Tokens nach Modell, umgerechnete Kosten

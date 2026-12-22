@@ -6,6 +6,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Die Kennzahlen hätten sich leicht verdoppelt
+
+- **Problem:** Das README soll zeigen, wie viel Arbeit der Agenten hier drinsteckt. Einfach alle Transkripte zusammenzuzählen ergibt zu viel.
+- **Ursache:** Drei Konfigurationsordner zeigen auf dieselben Dateien, fortgesetzte Sessions kopieren ihren alten Verlauf, und eine Antwort steht in mehreren Zeilen, jede mit allen Tokens.
+- **Lösung:** Jede Datei, jeder Eintrag und jede Anfrage zählt einmal. Als Gegenprobe dient die Kostensumme, die Claude Code selbst pro Session führt: Sie lag für 45 Sessions bei 245 $, unsere für 48 bei 253 $.
+- **Beleg:** `tests/scripts/stats.test.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
+
 ### Die Grenzen zählten nicht das, was sie begrenzen sollten
 
 - **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.

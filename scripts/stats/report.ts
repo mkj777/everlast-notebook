@@ -62,6 +62,14 @@ const money = (value: number) => `${number(value, value < 1 ? 2 : 0)} $`;
 const tokens = (value: number) =>
   value >= 100_000 ? `${number(value / 1e6, 1)} Mio.` : number(value);
 
+const agents = ({ sessions, subagents }: Numbers["models"][number]) =>
+  [
+    sessions > 0 && `${number(sessions)} Sessions`,
+    subagents > 0 && `${number(subagents)} Subagenten`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
 /** „claude-opus-5-6“ wird zu „Opus 5.6“. */
 export const modelName = (id: string) =>
   id.replace(
@@ -143,14 +151,13 @@ export function report(numbers: Numbers): string {
     "",
     "Tokens der lokalen Agenten nach Modell:",
     "",
-    "| Modell | Sessions | Subagenten | Eingabe | Ausgabe | Cache geschrieben | Cache gelesen | Kosten |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Modell | Läufe | Eingabe | Ausgabe | Cache geschrieben | Cache gelesen | Kosten |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
     ...models.map(
       (row) =>
         `| ${[
           modelName(row.model),
-          number(row.sessions),
-          number(row.subagents),
+          agents(row),
           tokens(row.tokens.input),
           tokens(row.tokens.output),
           tokens(row.tokens.cacheWrite5m + row.tokens.cacheWrite1h),

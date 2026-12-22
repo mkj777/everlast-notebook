@@ -31,17 +31,17 @@ Den Testzugang bekommen die Prüfer von mir direkt. Eine Registrierung gibt es n
 
 ## Für Prüfer: die Anforderungen
 
-| Aus der Aufgabe | So gelöst | Beleg |
-| --- | --- | --- |
-| ✅ Notebooks anlegen, umbenennen, löschen | Löschen entfernt auch Dateien und Verlauf | [`notebooks.spec.ts`](tests/e2e/notebooks.spec.ts) |
-| ✅ PDFs hochladen und verarbeiten | Prüfen, in Abschnitte teilen, Vektoren berechnen, zusammenfassen | [`upload.spec.ts`](tests/e2e/upload.spec.ts), [`process-source.ts`](src/modules/sources/application/process-source.ts) |
-| ✅ Antworten mit Zitaten | Der Server prüft jedes Zitat. Ohne Zitat gibt es keine Antwort | [`chat.spec.ts`](tests/e2e/chat.spec.ts), [`citations.ts`](src/modules/conversation/domain/citations.ts) |
-| ✅ Vom Zitat zur Stelle | Das PDF öffnet sich auf der Seite, der Satz ist markiert | [`document.spec.ts`](tests/e2e/document.spec.ts), [`locate-citation.ts`](src/modules/conversation/domain/locate-citation.ts) |
-| ✅ Folgefragen | „Und was kostet das?“ versteht die App aus dem Verlauf | [`chat.spec.ts`](tests/e2e/chat.spec.ts), [`context.ts`](src/modules/conversation/domain/context.ts) |
-| ✅ Nach dem Neuladen ist alles da | Auch eine Antwort, die beim Neuladen noch läuft | [`chat.spec.ts`](tests/e2e/chat.spec.ts) |
-| ✅ Login, nur eigene Notebooks | Prüfung im Server und Row Level Security in der Datenbank | [`data-isolation.test.ts`](tests/integration/data-isolation.test.ts), [`login.spec.ts`](tests/e2e/login.spec.ts) |
-| ✅ Verständliche Fehler | Kaputt, ohne Text, mit Passwort, zu groß, keine passende Stelle, KI überlastet | [`upload.spec.ts`](tests/e2e/upload.spec.ts), [`file-entry.ts`](src/app/notebooks/%5Bid%5D/file-entry.ts) |
-| ✅ Am Handy benutzbar | Dateien, Chat und Dokument als eigene Ansichten, die Zurück-Geste funktioniert | [`mobile.spec.ts`](tests/e2e/mobile.spec.ts) |
+| Aus der Aufgabe | So gelöst, mit Beleg |
+| --- | --- |
+| ✅ Notebooks anlegen, umbenennen, löschen | Löschen entfernt auch Dateien und Verlauf.<br>[`notebooks.spec.ts`](tests/e2e/notebooks.spec.ts) |
+| ✅ PDFs hochladen und verarbeiten | Prüfen, in Abschnitte teilen, Vektoren berechnen, zusammenfassen.<br>[`upload.spec.ts`](tests/e2e/upload.spec.ts), [`process-source.ts`](src/modules/sources/application/process-source.ts) |
+| ✅ Antworten mit Zitaten | Der Server prüft jedes Zitat. Ohne Zitat gibt es keine Antwort.<br>[`chat.spec.ts`](tests/e2e/chat.spec.ts), [`citations.ts`](src/modules/conversation/domain/citations.ts) |
+| ✅ Vom Zitat zur Stelle | Das PDF öffnet sich auf der Seite, der Satz ist markiert.<br>[`document.spec.ts`](tests/e2e/document.spec.ts), [`locate-citation.ts`](src/modules/conversation/domain/locate-citation.ts) |
+| ✅ Folgefragen | „Und was kostet das?“ versteht die App aus dem Verlauf.<br>[`chat.spec.ts`](tests/e2e/chat.spec.ts), [`context.ts`](src/modules/conversation/domain/context.ts) |
+| ✅ Nach dem Neuladen ist alles da | Auch eine Antwort, die beim Neuladen noch läuft.<br>[`chat.spec.ts`](tests/e2e/chat.spec.ts) |
+| ✅ Login, nur eigene Notebooks | Prüfung im Server und Row Level Security in der Datenbank.<br>[`data-isolation.test.ts`](tests/integration/data-isolation.test.ts), [`login.spec.ts`](tests/e2e/login.spec.ts) |
+| ✅ Verständliche Fehler | Kaputt, ohne Text, mit Passwort, zu groß, keine passende Stelle, KI überlastet.<br>[`upload.spec.ts`](tests/e2e/upload.spec.ts), [`file-entry.ts`](src/app/notebooks/%5Bid%5D/file-entry.ts) |
+| ✅ Am Handy benutzbar | Dateien, Chat und Dokument als eigene Ansichten, die Zurück-Geste funktioniert.<br>[`mobile.spec.ts`](tests/e2e/mobile.spec.ts) |
 
 Was darüber hinausgeht und warum, steht mit allen Kriterien im [PRD](tasks/prd-everlast-notebook.md).
 
@@ -51,16 +51,13 @@ Ich arbeite im Terminal mit [Claude Code](https://code.claude.com/docs/en/overvi
 
 ```mermaid
 flowchart TB
-  issue["Issue<br>Ziel, Warum, Fertig wenn"] --> agent["Ein Agent<br>eigener Branch"]
-  agent --> draft["PR als Entwurf"]
-  draft --> check{"scripts/check.sh<br>lokal und in der CI"}
+  issue["Issue: Ziel, Warum, Fertig wenn"] --> agent["Ein Agent, eigener Branch,<br>PR als Entwurf"]
+  agent --> check{"scripts/check.sh"}
   check -->|rot| agent
-  check -->|grün| ready["Ready for review"]
-  ready --> review["Ein Review<br>Opus 5.6, kommentiert nur"]
-  review -->|Funde| fixer["Ein Fixer<br>Sonnet 5.6"]
-  fixer --> retest{"check.sh<br>vor dem Push"}
-  retest --> max
-  review -->|keine Funde| max["Ich lese und merge"]
+  check -->|"grün, ready for review"| review["Ein Review in der CI<br>Opus 5.6, kommentiert nur"]
+  review -->|Funde| fixer["Ein Fixer, Sonnet 5.6<br>check.sh vor dem Push"]
+  fixer --> max["Ich lese und merge"]
+  review -->|keine Funde| max
   max --> live["Live auf Vercel"]
 ```
 
@@ -142,33 +139,31 @@ Google rechnet nach Textmenge ab, und Text lässt sich in einem PDF stark packen
 ## Kennzahlen
 
 <!-- stats:start -->
-**Stand: 22.12.2026, 18:29 Uhr**, erzeugt mit `pnpm stats --write`.
+**Stand: 22.12.2026, 18:34 Uhr**, erzeugt mit `pnpm stats --write`.
 
 | Was | Wert | Quelle |
 | --- | --- | --- |
-| Zeitraum | 21.12.2026, 18:48 bis 22.12.2026, 18:29 | Git, erster Commit bis zur Messung |
+| Zeitraum | 21.12.2026, 18:48 bis 22.12.2026, 18:34 | Git, erster Commit bis zur Messung |
 | Zeit, in der mindestens ein Agent gearbeitet hat | 13,3 h | Transkripte |
-| Arbeitszeit aller Agenten zusammen | 25,1 h, höchstens 6 zugleich | Transkripte |
+| Arbeitszeit aller Agenten zusammen | 25,6 h, höchstens 6 zugleich | Transkripte |
 | Sessions | 48, dazu 20 Subagenten | Transkripte |
 | Issues | 32, davon 24 erledigt | GitHub |
 | Pull Requests | 32 gemergt, 5 offen | GitHub |
 | Commits auf `main` | 198 ohne Merges | Git |
 | Automatische Reviews | 31 PRs, davon 8 ohne Fund | GitHub |
-| Funde aus den Reviews | 42: 33 hat der Fixer behoben, 9 blieben ganz oder zum Teil offen und gingen an mich oder einen Agenten, davon 7 in `.github/`, das er nicht ändern darf | GitHub, Meldung des Fixers |
-| Läufe in GitHub Actions | 191 mit zusammen 11,0 h | GitHub |
+| Funde aus den Reviews | 42: 33 behob der Fixer, 9 nicht oder nur zum Teil, davon 7 in `.github/`, wo er nichts ändern darf | GitHub, Meldung des Fixers |
+| Läufe in GitHub Actions | 198 mit zusammen 11,5 h | GitHub |
 | Tests | 507 Unit- und Integrationstests, 112 im Browser | Vitest, Playwright |
-| Umgerechnete Kosten der Agenten | 277 $: 259 $ lokal, 13 $ Reviews, 5,38 $ Fixer | Tokens mal Listenpreis, Logs der Reviews |
+| Umgerechnete Kosten der Agenten | 281 $: 262 $ lokal, 13 $ Reviews, 5 $ Fixer | Tokens mal Listenpreis, Logs der Reviews |
 
 Tokens der lokalen Agenten nach Modell:
 
-| Modell | Sessions | Subagenten | Eingabe | Ausgabe | Cache geschrieben | Cache gelesen | Kosten |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Opus 5.6 | 46 | 0 | 3.868 | 3,0 Mio. | 14,2 Mio. | 344,3 Mio. | 242 $ |
-| Opus 5.5 | 3 | 0 | 474 | 0,2 Mio. | 0,4 Mio. | 38,7 Mio. | 15 $ |
-| Sonnet 5.6 | 0 | 4 | 42 | 18.285 | 0,6 Mio. | 1,2 Mio. | 1,74 $ |
-| Haiku 5.5 | 0 | 16 | 98 | 84.884 | 0,7 Mio. | 0,5 Mio. | 0,19 $ |
-
-Bei 3 Läufen des Review-Workflows steht keine Summe im Log. Sie fehlen in den Kosten.
+| Modell | Läufe | Eingabe | Ausgabe | Cache geschrieben | Cache gelesen | Kosten |
+| --- | --- | --- | --- | --- | --- | --- |
+| Opus 5.6 | 46 Sessions | 3.934 | 3,0 Mio. | 14,3 Mio. | 351,4 Mio. | 245 $ |
+| Opus 5.5 | 3 Sessions | 474 | 0,2 Mio. | 0,4 Mio. | 38,7 Mio. | 15 $ |
+| Sonnet 5.6 | 4 Subagenten | 42 | 18.285 | 0,6 Mio. | 1,2 Mio. | 2 $ |
+| Haiku 5.5 | 16 Subagenten | 98 | 84.884 | 0,7 Mio. | 0,5 Mio. | 0,19 $ |
 <!-- stats:end -->
 
 <details>
@@ -264,7 +259,7 @@ Kein Fund war schwer, drei waren mittel. Einer davon ist akzeptiert: Wer den Tes
 
 - **Fremde Daten:** Row Level Security auf jeder Tabelle, dazu eine Prüfung im Server. Tests greifen als zweiter Nutzer an.
 - **Dateien:** Jedes PDF wird vor der Verarbeitung in einem eigenen Thread mit begrenztem Speicher geprüft. Skripte in PDFs laufen nicht.
-- **Prompt Injection:** Anweisungen in einem PDF blieben in unseren Tests ohne Wirkung. Einen vollständigen Schutz gibt es nicht. Das Modell hat aber keine Werkzeuge und kann nichts verschicken oder löschen.
+- **Prompt Injection:** Anweisungen in einem PDF blieben in unseren letzten Tests ohne Wirkung. Einen vollständigen Schutz gibt es nicht. Das Modell hat aber keine Werkzeuge und kann nichts verschicken oder löschen.
 - **Schlüssel:** Der Build bricht ab, wenn einer im Code für den Browser landet.
 
 ## Lokal starten

@@ -12,7 +12,11 @@ import type {
   SourceRecords,
   StoredSource,
 } from "./ports";
-import { summarizeNew, type SummaryDeps } from "./summarize-source";
+import {
+  nameNotebook,
+  summarizeNew,
+  type SummaryDeps,
+} from "./summarize-source";
 
 const IMPORT_ERRORS: Record<SearchIndexFailure, SourceError> = {
   limit: "import_limit",
@@ -58,6 +62,8 @@ export async function processSource(
   await makeReady(source, deps, (text) => {
     summary = summarizeNew(source, text, deps);
   });
+  // Ist diese Datei gescheitert, gibt vielleicht die nächste den Titel.
+  await nameNotebook(source.notebookId, deps);
   await summary;
 }
 

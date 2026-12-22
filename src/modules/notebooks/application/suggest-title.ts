@@ -6,7 +6,7 @@ export interface NotebookNames {
   nameOnce(notebookId: string, title: string): Promise<void>;
 }
 
-/** Gibt einem Notebook ohne Namen einen. Scheitert das, heißt es weiter „Unbenanntes Notebook“. */
+/** Gibt einem Notebook ohne Namen einen. */
 export async function suggestTitle(
   notebookId: string,
   suggestion: string,
@@ -14,9 +14,5 @@ export async function suggestTitle(
 ): Promise<void> {
   const parsed = parseTitle(suggestion);
   if ("error" in parsed || parsed.title === DEFAULT_TITLE) return;
-  try {
-    await names.nameOnce(notebookId, parsed.title);
-  } catch (error) {
-    console.error(`Notebook ${notebookId}: kein Titel`, error);
-  }
+  await names.nameOnce(notebookId, parsed.title);
 }

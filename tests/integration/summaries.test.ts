@@ -63,7 +63,11 @@ beforeEach(async () => {
 const start = (id = sourceId) => records.start(id, summaryCutoffs(new Date()));
 const list = (user = me) =>
   new SupabaseOwnSummaries(user.client).list(notebookId);
-const SUMMARY = { text: "Ein Mietvertrag.", topic: "Miete" };
+const SUMMARY = {
+  text: "Ein Mietvertrag.",
+  topic: "Miete",
+  title: "Wohnung",
+};
 
 describe("Zusammenfassungen", () => {
   it("gibt es einmal pro Datei, auch bei gleichzeitigen Versuchen", async () => {
@@ -72,8 +76,10 @@ describe("Zusammenfassungen", () => {
     await records.finish(sourceId, SUMMARY);
     expect((await list()).get(sourceId)?.state).toEqual({
       status: "ready",
-      ...SUMMARY,
+      text: SUMMARY.text,
+      topic: SUMMARY.topic,
     });
+    expect(await records.findTitle(sourceId)).toBe("Wohnung");
     expect(await start()).toBe(false);
     // Ein zu später Lauf ändert nichts mehr.
     await records.finish(sourceId, null);

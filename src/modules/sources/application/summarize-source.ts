@@ -9,13 +9,14 @@ import type {
   OwnSources,
   PdfReader,
   SourceFiles,
+  SourceRecords,
   StoredSource,
   SummaryModel,
   SummaryRecords,
 } from "./ports";
 
 export type SummaryDeps = {
-  own: OwnSources;
+  records: Pick<SourceRecords, "list">;
   summaryRecords: SummaryRecords;
   summaryModel: SummaryModel;
   names: NotebookNames;
@@ -67,41 +68,44 @@ export async function summarizeNew(
 const claim = (source: StoredSource, records: SummaryRecords) =>
   records.start(source.id, summaryCutoffs(new Date()));
 
-/** Den Titel gibt nur die erste Datei: die älteste im Notebook, die nicht gescheitert ist. */
-async function isFirst({ id, notebookId }: StoredSource, own: OwnSources) {
-  try {
-    const now = new Date();
-    // `list` liefert die ältesten zuerst.
-    const sources = await own.list(notebookId);
-    const first = sources.find(
-      (source) => currentState(source, now).status !== "failed",
-    );
-    return first?.id === id;
-  } catch (error) {
-    console.error(`Quelle ${id}: kein Titel`, error);
-    return false;
-  }
-}
-
-/** Fasst zusammen. Die erste Datei schlägt dem Notebook auch einen Titel vor. */
 async function summarize(
   source: StoredSource,
   readText: () => Promise<string>,
-  { own, summaryRecords, summaryModel, names }: SummaryDeps,
+  deps: SummaryDeps,
 ) {
-  const found = await readText()
-    .then((text) => summaryModel.summarize(excerptOf(text)))
+  const summary = await readText()
+    .then((text) => deps.summaryModel.summarize(excerptOf(text)))
+    .then(parseSummary)
     .catch((error: unknown) => {
       console.error(`Quelle ${source.id}: keine Zusammenfassung`, error);
       return null;
     });
-  // Zuerst der Titel: Sieht der Browser die Zusammenfassung, lädt er ihn gleich mit.
-  if (found && (await isFirst(source, own)))
-    await suggestTitle(source.notebookId, found.title, names);
   try {
-    await summaryRecords.finish(source.id, found && parseSummary(found));
+    await deps.summaryRecords.finish(source.id, summary);
   } catch (error) {
     // „running“ bleibt stehen. Nach zwei Minuten erlaubt `currentSummary` einen neuen Versuch.
     console.error(`Quelle ${source.id}: Zusammenfassung verloren`, error);
+  }
+  await nameNotebook(source.notebookId, deps);
+}
+
+/**
+ * Ein Notebook ohne Namen heißt nach seiner ersten Datei: der ältesten, die nicht gescheitert ist. Welche das
+ * ist, kann sich noch ändern, solange mehrere in Arbeit sind. Deshalb läuft das nach jeder fertigen und nach
+ * jeder gescheiterten Datei. Hat die erste keine Zusammenfassung, bleibt es bei „Unbenanntes Notebook“.
+ */
+export async function nameNotebook(
+  notebookId: string,
+  { records, summaryRecords, names }: Omit<SummaryDeps, "summaryModel">,
+): Promise<void> {
+  try {
+    const now = new Date();
+    const first = (await records.list(notebookId)).find(
+      (source) => currentState(source, now).status !== "failed",
+    );
+    const title = first && (await summaryRecords.findTitle(first.id));
+    if (title) await suggestTitle(notebookId, title, names);
+  } catch (error) {
+    console.error(`Notebook ${notebookId}: kein Titel`, error);
   }
 }

@@ -6,6 +6,9 @@ export type Summary = {
   topic: string;
 };
 
+/** Dazu der Vorschlag für den Titel des Notebooks. Nur der Server braucht ihn. */
+export type TitledSummary = Summary & { title: string | null };
+
 export type SummaryState =
   | ({ status: "ready" } & Summary)
   | { status: "running" }
@@ -63,12 +66,16 @@ export function excerptOf(text: string): string {
 
 const MAX_TEXT = 600;
 const MAX_TOPIC = 160;
+const MAX_TITLE = 80;
 
 /** Räumt die Antwort des Modells auf. `null`, wenn nichts Brauchbares übrig bleibt. */
-export function parseSummary(raw: Summary): Summary | null {
+export function parseSummary(
+  raw: Summary & { title: string },
+): TitledSummary | null {
   const text = shorten(raw.text, MAX_TEXT);
   const topic = shorten(raw.topic, MAX_TOPIC);
-  return text && topic ? { text, topic } : null;
+  const title = shorten(raw.title, MAX_TITLE) || null;
+  return text && topic ? { text, topic, title } : null;
 }
 
 /** Eine Zeile ohne unsichtbare Zeichen. Zu Langes endet nach einem ganzen Wort. */

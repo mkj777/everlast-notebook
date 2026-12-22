@@ -22,8 +22,10 @@ it("eine Zeile Text ohne unsichtbare Zeichen, zu Langes endet nach einem Wort", 
     parseSummary({
       topic: " Miete\u202E\n und\u0000 Kaution ",
       text: "Wort ".repeat(200),
+      title: "",
     }),
   ).toEqual({
+    title: null,
     topic: "Miete und Kaution",
     text: `${"Wort ".repeat(119)}Wort …`,
   });
@@ -33,5 +35,5 @@ it.each([
   { text: "", topic: "Miete" },
   { text: "Ein Mietvertrag.", topic: "\u200b \n" },
 ])("ohne Text oder Thema ist es keine: %o", (raw) => {
-  expect(parseSummary(raw)).toBeNull();
+  expect(parseSummary({ ...raw, title: "Miete" })).toBeNull();
 });

@@ -63,6 +63,8 @@ function world() {
     markFailed: async (id, from, error) =>
       change(id, from, { state: { status: "failed", error } }),
     remove: async (id) => void rows.delete(id),
+    list: async (id) =>
+      [...rows.values()].filter((row) => row.notebookId === id),
   };
   const files = {
     createUploadUrl: async (path: string) => `https://storage.test/${path}`,
@@ -106,6 +108,7 @@ function world() {
   };
 
   const known = new Map<string, StoredSummary>();
+  const suggested = new Map<string, string>();
   const summaries: OwnSummaries = { list: async () => known };
   const summaryRecords: SummaryRecords = {
     start: async (id, abandonedBefore) => {
@@ -120,14 +123,21 @@ function world() {
       if (!rows.has(id)) return;
       known.set(id, {
         startedAt: new Date(),
-        state: summary ? { status: "ready", ...summary } : { status: "failed" },
+        state: summary
+          ? { status: "ready", text: summary.text, topic: summary.topic }
+          : { status: "failed" },
       });
+      if (summary?.title) suggested.set(id, summary.title);
     },
+    findTitle: async (id) => suggested.get(id) ?? null,
   };
   const summaryModel = new FakeSummaryModel();
   const titles: string[] = [];
   const names = {
-    nameOnce: async (_id: string, title: string) => void titles.push(title),
+    // Wie in der Datenbank: Nur der erste zählt.
+    nameOnce: async (_id: string, title: string) => {
+      if (titles.length === 0) titles.push(title);
+    },
   };
   const deps = {
     own,
@@ -389,10 +399,23 @@ describe("Zusammenfassen", () => {
     expect(w.titles).toEqual(["Mietvertrag"]);
   });
 
-  it("eine gescheiterte Datei zählt nicht als erste", async () => {
-    w.addSource({ state: { status: "failed", error: "damaged" } });
-    await run(w.addSource({}, pdf).id);
+  it("scheitert die erste erst danach, gibt ihn die nächste", async () => {
+    const first = w.addSource({}, new Blob(["kein PDF"]));
+    const second = w.addSource({}, pdf);
+    await run(second.id);
+    expect(w.titles).toEqual([]);
+    await run(first.id);
+    expect(stateOf(first.id)).toMatchObject({ status: "failed" });
     expect(w.titles).toEqual(["Mietvertrag"]);
+  });
+
+  it("scheitert nur ihre Zusammenfassung, bleibt das Notebook ohne Namen", async () => {
+    const [first, second] = [w.addSource({}, pdf), w.addSource({}, pdf)];
+    vi.spyOn(w.summaryModel, "summarize").mockRejectedValueOnce("Nein");
+    await run(first.id);
+    await run(second.id);
+    expect(stateOf(first.id)).toEqual({ status: "ready" });
+    expect(w.titles).toEqual([]);
   });
 
   it("die Datei ist bereit, auch wenn die Zusammenfassung noch läuft", async () => {

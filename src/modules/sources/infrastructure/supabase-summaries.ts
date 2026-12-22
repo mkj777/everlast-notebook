@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { OwnSummaries, SummaryRecords } from "../application/ports";
-import type { StoredSummary, Summary } from "../domain/summary";
+import type { StoredSummary, TitledSummary } from "../domain/summary";
 
 type Row = {
   source_id: string;
@@ -66,16 +66,32 @@ export class SupabaseSummaryRecords implements SummaryRecords {
     return data.length > 0;
   }
 
-  async finish(sourceId: string, summary: Summary | null): Promise<void> {
+  async finish(sourceId: string, summary: TitledSummary | null): Promise<void> {
     await this.admin
       .from("summaries")
       .update(
         summary
-          ? { status: "ready", content: summary.text, topic: summary.topic }
+          ? {
+              status: "ready",
+              content: summary.text,
+              topic: summary.topic,
+              title: summary.title,
+            }
           : { status: "failed" },
       )
       .eq("source_id", sourceId)
       .eq("status", "running")
       .throwOnError();
+  }
+
+  async findTitle(sourceId: string): Promise<string | null> {
+    const { data } = await this.admin
+      .from("summaries")
+      .select("title")
+      .eq("source_id", sourceId)
+      .eq("status", "ready")
+      .overrideTypes<{ title: string | null }[], { merge: false }>()
+      .throwOnError();
+    return data[0]?.title ?? null;
   }
 }

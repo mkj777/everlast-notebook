@@ -33,6 +33,9 @@ const hasFiles = (event: DragEvent) =>
   event.dataTransfer.types.includes("Files");
 
 /** Ein Notebook: Dateien, Chat und die geöffnete Datei. Die Aufteilung steht in docs/design-system.md. */
+/** Der Server vergibt den Titel, gleich nachdem er das Ergebnis der Datei gespeichert hat. */
+const TITLE_DELAY_MS = 2_000;
+
 export function Workspace({
   notebook,
   initialSources,
@@ -67,17 +70,27 @@ export function Workspace({
   const shown = area === "document" && !open ? "files" : area;
 
   const router = useRouter();
-  // Mit einer Zusammenfassung kommt vielleicht auch der Titel. `refresh` erneuert auch die Übersicht, zu der
-  // „Zurück“ führt.
-  const summarized = files.filter(
-    ({ summary }) => summary.status === "ready",
+  // Mit jeder fertigen oder gescheiterten Datei kann auch der Titel kommen, vielleicht einen Moment später.
+  // `refresh` erneuert auch die Übersicht, zu der „Zurück“ führt.
+  const settled = files.filter(
+    ({ state, summary }) =>
+      state.status === "failed" || summary.status === "ready",
   ).length;
-  const seenSummaries = useRef(summarized);
+  const seenSettled = useRef(settled);
   const unnamed = notebook.title === DEFAULT_TITLE;
   useEffect(() => {
-    if (summarized > seenSummaries.current && unnamed) router.refresh();
-    seenSummaries.current = summarized;
-  }, [summarized, unnamed, router]);
+    if (settled === seenSettled.current) return;
+    if (!unnamed) {
+      seenSettled.current = settled;
+      return;
+    }
+    router.refresh();
+    const again = setTimeout(() => {
+      seenSettled.current = settled;
+      router.refresh();
+    }, TITLE_DELAY_MS);
+    return () => clearTimeout(again);
+  }, [settled, unnamed, router]);
 
   const menuButton = useRef<HTMLButtonElement>(null);
   const [editingTitle, setEditingTitle] = useState(false);

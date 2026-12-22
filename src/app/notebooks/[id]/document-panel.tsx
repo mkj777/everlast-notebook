@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type RefObject } from "react";
+import { useMemo, useState, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { DocumentHeader } from "@/components/document-header";
 import { EmptyState } from "@/components/empty-state";
@@ -54,16 +54,12 @@ export function DocumentPanel({
       ),
     [citations, file.id],
   );
-  const [seen, setSeen] = useState<{ file: string; page: number }>();
+  const [seen, setSeen] = useState<number>();
   // Beim Laden steht schon da, wohin es geht.
   const page =
-    seen?.file === file.id
-      ? seen.page
-      : (passages.find(({ number }) => number === citation?.number)?.page ?? 1);
-  const onPage = useCallback(
-    (page: number) => setSeen({ file: file.id, page }),
-    [file.id],
-  );
+    seen ??
+    passages.find(({ number }) => number === citation?.number)?.page ??
+    1;
 
   const ready = file.state.status === "ready";
   return (
@@ -89,7 +85,7 @@ export function DocumentPanel({
           passages={passages}
           current={citation}
           scroller={scroller}
-          onPage={onPage}
+          onPage={setSeen}
         />
       ) : (
         <Condition file={file} onRemove={onRemove} onRetry={onRetry} />

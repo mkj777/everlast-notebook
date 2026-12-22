@@ -81,6 +81,8 @@ export function PdfView({
   const [near, setNear] = useState<ReadonlySet<number>>(new Set());
   const [width, setWidth] = useState(0);
   const [ready, setReady] = useState(false);
+  /** Gezeichnete Seiten in der Nähe. */
+  const painted = useRef(new Set<number>());
 
   useLayoutEffect(() => {
     const view = scroller.current;
@@ -113,7 +115,10 @@ export function PdfView({
           for (const { target, isIntersecting } of entries) {
             const page = Number((target as HTMLElement).dataset.page);
             if (isIntersecting) after.add(page);
-            else after.delete(page);
+            else {
+              after.delete(page);
+              painted.current.delete(page);
+            }
           }
           return after;
         }),
@@ -128,6 +133,8 @@ export function PdfView({
   const follow = useCallback(() => {
     place.current = placeAt(scroller.current!, list.current!);
     onPage(place.current.page);
+    // Die Seite kann schon fertig sein, bevor man zu ihr scrollt.
+    if (painted.current.has(place.current.page)) setReady(true);
   }, [scroller, onPage]);
 
   useEffect(() => {
@@ -154,6 +161,7 @@ export function PdfView({
 
   const onPainted = useCallback(
     (page: number) => {
+      painted.current.add(page);
       if (page === placeAt(scroller.current!, list.current!).page)
         setReady(true);
     },

@@ -187,6 +187,8 @@ export function Workspace({
               className={`${PANEL} ${visible("document")} desktop:flex`}
             >
               <DocumentPanel
+                // Jede Datei beginnt ohne die gemerkte Seite der vorigen.
+                key={open.id}
                 file={open}
                 citation={citation}
                 back={
@@ -249,7 +251,11 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
     from: open?.from,
     panel,
     scroller,
-    openFile: (id: string) => show({ id, from: "files" }),
+    openFile(id: string) {
+      show({ id, from: "files" });
+      // War die Datei schon offen, bliebe sie sonst an der alten Stelle.
+      scroller.current?.scrollTo({ top: 0, behavior: "instant" });
+    },
     openCitation: (citation: OpenCitation) =>
       show({ id: fileOf(citation), citation, from: "chat" }),
     /** Zur nächsten Stelle derselben Datei. Der Fokus bleibt auf dem Knopf. */

@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NoMatch, Question, Searching } from "./chat";
+import { NoMatch, Question } from "./chat";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FileIcon } from "@/components/file-icon";
 import { Plus } from "@/components/icons";
+import { Waiting } from "@/components/waiting";
 
 /** Leer, lädt, Fehler und keine Treffer nebeneinander. */
 export function States() {
@@ -36,7 +37,7 @@ export function States() {
       </State>
       <State>
         <Question>Wie viele Stunden sind pro Woche erlaubt?</Question>
-        <Searching files={3} />
+        <Waiting busy label="Sucht in 3 Dateien" />
       </State>
       <State>
         <Question>Gilt das auch für Azubis?</Question>

@@ -35,6 +35,14 @@ jobs:
       ran: ${{ steps.test.outputs.ran }}
       log: ${{ steps.test.outputs.log }}
     steps:
+      # The scripts come from the same merge commit as this workflow, not from the branch, which may still have older ones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: mv workflow/.github/scripts "$RUNNER_TEMP/scripts" && rm -rf workflow
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.head }}
@@ -45,7 +53,6 @@ jobs:
         env:
           PATCH: ${{ inputs.patch }}
         run: |
-          cp -r .github/scripts "$RUNNER_TEMP/scripts"
           printf '%s\n' "$PATCH" > "$RUNNER_TEMP/patch"
           PATCH_FILE="$RUNNER_TEMP/patch" bash "$RUNNER_TEMP/scripts/fixer-test.sh" prepare >> "$GITHUB_OUTPUT"
 

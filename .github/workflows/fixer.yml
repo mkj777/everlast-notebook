@@ -55,17 +55,23 @@ jobs:
       result: ${{ steps.fix.outputs.structured_output }}
       outcome: ${{ steps.fix.outcome }}
     steps:
+      # The scripts come from the same merge commit as this workflow, not from the branch, which may still have older ones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: mv workflow/.github/scripts "$RUNNER_TEMP/scripts" && rm -rf workflow
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.head }}
           persist-credentials: false
 
       # The model can write anywhere on this runner, so the scripts are checked against the hash taken before it ran.
-      - name: Stage scripts
+      - name: Hash of the scripts
         id: stage
-        run: |
-          cp -r .github/scripts "$RUNNER_TEMP/scripts"
-          echo "sum=$(cat "$RUNNER_TEMP"/scripts/*.sh | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "sum=$(cat "$RUNNER_TEMP"/scripts/*.sh | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Findings
         env:

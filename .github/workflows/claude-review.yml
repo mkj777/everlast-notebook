@@ -33,9 +33,9 @@ jobs:
       fixer: ${{ steps.start.outputs.fixer }}
       reason: ${{ steps.start.outputs.reason }}
     steps:
+      # Without `ref`: the merge commit this workflow comes from. The branch may still have older scripts or none.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           sparse-checkout: .github/scripts
           persist-credentials: false
       - id: start
@@ -64,6 +64,14 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       HEAD: ${{ needs.start.outputs.head }}
     steps:
+      # The scripts come from the same merge commit as this workflow, not from the branch, which may still have older ones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: mv workflow/.github/scripts "$RUNNER_TEMP/scripts" && rm -rf workflow
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.start.outputs.head }}
@@ -141,7 +149,7 @@ jobs:
         if: failure()
         env:
           KNOWN: ${{ steps.publish.outputs.reason }}
-        run: LOG="$RUNNER_TEMP/claude-execution-output.json" bash .github/scripts/review-reason.sh >> "$GITHUB_OUTPUT"
+        run: LOG="$RUNNER_TEMP/claude-execution-output.json" bash "$RUNNER_TEMP/scripts/review-reason.sh" >> "$GITHUB_OUTPUT"
 
   report:
     needs: [start, review]
@@ -154,7 +162,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           sparse-checkout: .github/scripts
           persist-credentials: false
       - name: Comment on the pull request
@@ -225,12 +232,19 @@ jobs:
       BRANCH: ${{ github.event.pull_request.head.ref }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
+      # The scripts come from the same merge commit as this workflow, not from the branch, which may still have older ones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - run: mv workflow/.github/scripts "$RUNNER_TEMP/scripts" && rm -rf workflow
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.start.outputs.head }}
           persist-credentials: false
 
-      # The patch may change files of the checkout, scripts included, so the script runs from a copy.
       - name: Push and report
         env:
           GIT_CONFIG_GLOBAL: /dev/null
@@ -246,5 +260,4 @@ jobs:
         run: |
           GH_CONFIG_DIR=$(mktemp -d)
           export GH_CONFIG_DIR
-          cp -r .github/scripts "$RUNNER_TEMP/scripts"
           bash "$RUNNER_TEMP/scripts/fixer-push.sh"

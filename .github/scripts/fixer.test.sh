@@ -324,6 +324,12 @@ done
 for name in test retest; do check "the job $name passes no secret on" '! job claude-review.yml $name | has secret'; done
 check "the workflow of the fixer does not see FIXER_TOKEN" '! grep -q "secrets\.FIXER_TOKEN" "$workflows/fixer.yml"'
 check "the workflow of the tests sees no secret and may only read" '! grep -q "secrets\.\|github\.token\|: write" "$workflows/fixer-test.yml" && grep -q "contents: read" "$workflows/fixer-test.yml"'
+for name in start report; do
+  check "the job $name takes its scripts from the commit of the workflow" 'job claude-review.yml $name | has "sparse-checkout: .github/scripts" && ! job claude-review.yml $name | has "ref:"'
+done
+for file in "claude-review.yml review" "claude-review.yml push" "fixer.yml fix" "fixer-test.yml test"; do
+  check "the job of $file runs no script from the branch" 'job $file | has "mv workflow/.github/scripts" && ! job $file | has -E "(bash( -p)?|cp -r) \.github/scripts"'
+done
 check "no secret is inherited as a whole" '! grep -rq "secrets: inherit" "$workflows"'
 
 fresh

@@ -109,19 +109,21 @@ export function PdfView({
   useEffect(() => {
     if (!started) return;
     const observer = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
+        const changes = entries.map(({ target, isIntersecting }) => ({
+          page: Number((target as HTMLElement).dataset.page),
+          isIntersecting,
+        }));
+        for (const { page, isIntersecting } of changes)
+          if (!isIntersecting) painted.current.delete(page);
         setNear((before) => {
           const after = new Set(before);
-          for (const { target, isIntersecting } of entries) {
-            const page = Number((target as HTMLElement).dataset.page);
+          for (const { page, isIntersecting } of changes)
             if (isIntersecting) after.add(page);
-            else {
-              after.delete(page);
-              painted.current.delete(page);
-            }
-          }
+            else after.delete(page);
           return after;
-        }),
+        });
+      },
       { root: scroller.current, rootMargin: "50% 0px" },
     );
     for (const page of list.current!.children) observer.observe(page);

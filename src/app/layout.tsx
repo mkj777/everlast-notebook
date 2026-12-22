@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { StaticImageData } from "next/image";
 import { Intro } from "@/components/intro";
@@ -16,6 +16,15 @@ export const metadata: Metadata = {
   icons: {
     icon: { url: (mark as StaticImageData).src, type: "image/svg+xml" },
   },
+};
+
+export const viewport: Viewport = {
+  // Die Seite reicht bis an den Rand des Displays. Den Abstand zu Kerbe und Home-Leiste hält `p-safe`.
+  viewportFit: "cover",
+  // Chrome und Firefox auf Android: Die Tastatur verkleinert auch `dvh`. Für iOS siehe use-above-keyboard.ts.
+  interactiveWidget: "resizes-content",
+  // Sonst zoomt Chrome heraus, wenn ein offenes Menü beim Drehen kurz übersteht.
+  minimumScale: 1,
 };
 
 /**

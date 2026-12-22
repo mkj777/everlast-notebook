@@ -248,6 +248,22 @@
   }
 }
 
+/*
+ * Niedrig: Querformat oder offene Tastatur. Gemessen wird das Notebook (`@container-size`) und nicht das
+ * Fenster, denn auf iOS wird das Fenster durch die Tastatur nicht kleiner.
+ */
+@custom-variant short (@container (height < 30rem));
+/* Querformat mit offener Tastatur: Es passt kaum mehr als das Eingabefeld. */
+@custom-variant tiny (@container (height < 15rem));
+
+/* Rand der Seite: 8 px, neben Kerbe und Home-Leiste so viel, wie das Gerät braucht. */
+@utility p-safe {
+  padding: max(var(--spacing-2), env(safe-area-inset-top))
+    max(var(--spacing-2), env(safe-area-inset-right))
+    max(var(--spacing-2), env(safe-area-inset-bottom))
+    max(var(--spacing-2), env(safe-area-inset-left));
+}
+
 @layer base {
   :root {
     color-scheme: dark;

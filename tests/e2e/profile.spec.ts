@@ -162,22 +162,21 @@ test("holt der Browser das Notebook aus seinem Speicher, entscheidet der Server 
   }).toPass();
 });
 
-test("auf dem Handy passt auch eine lange E-Mail-Adresse ins Profil", async ({
-  page,
-  user,
-  notebookId,
-}) => {
-  await page.setViewportSize({ width: 375, height: 700 });
-  for (const path of ["/", `/notebooks/${notebookId}`]) {
-    await page.goto(path);
-    const popup = await openProfile(page);
-    // Die Adresse des Testnutzers hat 48 Zeichen ohne Leerzeichen.
-    await expect(popup.getByText(user.email)).toBeVisible();
-    await expect(popup).toBeInViewport({ ratio: 1 });
-    expect(
-      await popup.evaluate(
-        (element) => element.scrollWidth - element.clientWidth,
-      ),
-    ).toBeLessThanOrEqual(0);
-  }
-});
+test(
+  "auf dem Handy passt auch eine lange E-Mail-Adresse ins Profil",
+  { tag: "@handy" },
+  async ({ page, user, notebookId }) => {
+    for (const path of ["/", `/notebooks/${notebookId}`]) {
+      await page.goto(path);
+      const popup = await openProfile(page);
+      // Die Adresse des Testnutzers hat 48 Zeichen ohne Leerzeichen.
+      await expect(popup.getByText(user.email)).toBeVisible();
+      await expect(popup).toBeInViewport({ ratio: 1 });
+      expect(
+        await popup.evaluate(
+          (element) => element.scrollWidth - element.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+  },
+);

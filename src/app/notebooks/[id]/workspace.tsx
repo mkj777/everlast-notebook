@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type DragEvent,
@@ -15,6 +16,7 @@ import { useNotebookRemoval } from "@/app/notebooks/use-notebook-removal";
 import { ConfirmDialog } from "@/components/dialog";
 import { Tab, TabArea, TabList, Tabs } from "@/components/tabs";
 import { showToast } from "@/components/toast";
+import { useAboveKeyboard } from "@/components/use-above-keyboard";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
 import type { Notebook } from "@/modules/notebooks/domain/notebook";
 import { DEFAULT_TITLE } from "@/modules/notebooks/domain/title";
@@ -27,7 +29,9 @@ import { useFiles } from "./use-files";
 
 type Area = "files" | "chat" | "document";
 
-const PANEL = "min-h-0 flex-col overflow-hidden rounded-panel bg-surface";
+// Niedrig scrollt der ganze Bereich. Zwischen Kopf und Profil bliebe sonst kaum Platz.
+const PANEL =
+  "min-h-0 flex-col overflow-hidden rounded-panel bg-surface short:overflow-y-auto";
 
 const hasFiles = (event: DragEvent) =>
   event.dataTransfer.types.includes("Files");
@@ -69,6 +73,7 @@ export function Workspace({
   // Ist die offene Datei weg, bleibt auf dem Handy sonst ein leerer Bildschirm.
   const shown = area === "document" && !open ? "files" : area;
 
+  const root = useAboveKeyboard();
   const router = useRouter();
   // Mit jeder fertigen oder gescheiterten Datei kann auch der Titel kommen, vielleicht einen Moment später.
   // `refresh` erneuert auch die Übersicht, zu der „Zurück“ führt.
@@ -133,12 +138,13 @@ export function Workspace({
       }}
     >
       <Tabs
+        ref={root}
         value={shown}
         onValueChange={setArea}
-        className="flex h-dvh flex-col gap-2 p-2"
+        className="@container-size flex h-dvh flex-col gap-2 p-safe"
       >
         {shown !== "document" && (
-          <TabList label="Bereich" className="tablet:hidden">
+          <TabList label="Bereich" className="tablet:hidden tiny:hidden">
             <Tab value="files">Dateien</Tab>
             <Tab value="chat">Chat</Tab>
           </TabList>
@@ -167,7 +173,7 @@ export function Workspace({
                       type="button"
                       title="Umbenennen"
                       onClick={() => setEditingTitle(true)}
-                      className="w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
+                      className="min-h-target w-full cursor-text rounded-control px-3 py-2 text-left wrap-anywhere -outline-offset-2 transition-colors hover:bg-surface-raised"
                     >
                       {/* Eigenes Element: Im Innenabstand wäre sonst die dritte Zeile angeschnitten zu sehen. */}
                       <span className="line-clamp-2">{notebook.title}</span>
@@ -259,15 +265,65 @@ type OpenDocument = {
   from: "files" | "chat";
 };
 
-/** Welche Datei offen ist, an welchem Zitat, und wohin der Fokus beim Öffnen und Schließen geht. */
+/**
+ * Welche Datei offen ist, an welchem Zitat, und wohin der Fokus beim Öffnen und Schließen geht. Auf dem Handy
+ * füllt sie den Bildschirm wie eine eigene Seite. Dort bekommt sie einen Eintrag im Verlauf, damit „Zurück“
+ * sie schließt und nicht das Notebook.
+ */
 function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
   const [open, setOpen] = useState<OpenDocument>();
   const file = files.find(({ id }) => id === open?.id);
   const panel = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  /** Der oberste Eintrag im Verlauf gehört dem Dokument. */
+  const inHistory = useRef(false);
+
+  function hide() {
+    flushSync(() => {
+      setOpen(undefined);
+      setArea(open?.from ?? "files");
+    });
+    if (opener.current instanceof HTMLElement) opener.current.focus();
+  }
+
+  const onBack = useEffectEvent(() => {
+    if (!inHistory.current) return;
+    inHistory.current = false;
+    hide();
+  });
+  useEffect(() => {
+    const back = () => onBack();
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+
+  // Ein Neuladen vergisst das offene Dokument, der Verlauf behält seinen Eintrag. Der wird abgeräumt.
+  const checkedHistory = useRef(false);
+  useEffect(() => {
+    if (checkedHistory.current) return;
+    checkedHistory.current = true;
+    if (history.state?.document) history.back();
+  }, []);
+  // `router.refresh` überschreibt den Stand im Eintrag. Ohne neue Marke ginge er beim Neuladen nicht weg.
+  useEffect(() => {
+    if (inHistory.current && !history.state?.document)
+      history.replaceState({ ...history.state, document: true }, "");
+  });
+
+  const gone = open !== undefined && !file;
+  useEffect(() => {
+    // Die offene Datei wurde entfernt. Ihr Eintrag im Verlauf täte nichts mehr.
+    if (!gone || !inHistory.current) return;
+    inHistory.current = false;
+    history.back();
+  }, [gone]);
 
   function show(next: OpenDocument) {
+    if (!inHistory.current && matchMedia("(width < 48rem)").matches) {
+      history.pushState({ document: true }, "");
+      inHistory.current = true;
+    }
     opener.current = document.activeElement;
     // Der Fokus kann erst hin, wenn der Bereich zu sehen ist.
     flushSync(() => {
@@ -298,11 +354,9 @@ function useDocument(files: FileEntry[], setArea: (area: Area) => void) {
     step: (citation: OpenCitation) =>
       setOpen((before) => before && { ...before, citation }),
     close() {
-      flushSync(() => {
-        setOpen(undefined);
-        setArea(open?.from ?? "files");
-      });
-      if (opener.current instanceof HTMLElement) opener.current.focus();
+      // Dann schließt `popstate`.
+      if (inHistory.current) history.back();
+      else hide();
     },
   };
 }

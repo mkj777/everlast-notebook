@@ -19,7 +19,7 @@ export function Toaster() {
         {/* Der Abstand nach unten lässt das Eingabefeld im Chat frei. */}
         <Toast.Viewport
           aria-label="Meldungen"
-          className="fixed inset-x-4 bottom-24 z-toast mx-auto flex max-w-popover flex-col gap-2 tablet:right-6 tablet:left-auto tablet:w-full"
+          className="fixed inset-x-4 bottom-[calc(var(--spacing-24)+env(safe-area-inset-bottom))] z-toast mx-auto flex max-w-popover flex-col gap-2 tablet:right-6 tablet:left-auto tablet:w-full"
         >
           <Toasts />
         </Toast.Viewport>

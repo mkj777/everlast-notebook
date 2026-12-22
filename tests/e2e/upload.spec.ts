@@ -254,30 +254,30 @@ test("fremde und erfundene Notebooks gibt es nicht", async ({ page, user }) => {
   await admin.auth.admin.deleteUser(data.user!.id);
 });
 
-test("auf dem Handy: ein Bereich zur Zeit, nichts läuft über", async ({
-  page,
-  notebookId,
-}) => {
-  await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto(`/notebooks/${notebookId}`);
-  await choose(page, fixture("scan.pdf"));
-  await expect(tile(page, /^scan/)).toContainText("Kein lesbarer Text");
-  await page.getByRole("button", { name: /^scan Kein/ }).click();
-  await expect(page.getByRole("tabpanel", { name: "Dateien" })).toBeHidden();
-  await expect(page.getByText("Diese Datei enthält keinen")).toBeVisible();
-  await page.getByRole("button", { name: "Zurück zu den Dateien" }).click();
-  await page.getByRole("tab", { name: "Chat" }).click();
-  const question = page.getByRole("textbox", { name: "Frage" });
-  await expect(question).toBeDisabled();
-  await expect(question).toHaveAttribute(
-    "placeholder",
-    "Füge zuerst eine Datei hinzu",
-  );
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-});
+test(
+  "auf dem Handy: ein Bereich zur Zeit, nichts läuft über",
+  { tag: "@handy" },
+  async ({ page, notebookId }) => {
+    await page.goto(`/notebooks/${notebookId}`);
+    await choose(page, fixture("scan.pdf"));
+    await expect(tile(page, /^scan/)).toContainText("Kein lesbarer Text");
+    await page.getByRole("button", { name: /^scan Kein/ }).click();
+    await expect(page.getByRole("tabpanel", { name: "Dateien" })).toBeHidden();
+    await expect(page.getByText("Diese Datei enthält keinen")).toBeVisible();
+    await page.getByRole("button", { name: "Zurück zu den Dateien" }).click();
+    await page.getByRole("tab", { name: "Chat" }).click();
+    const question = page.getByRole("textbox", { name: "Frage" });
+    await expect(question).toBeDisabled();
+    await expect(question).toHaveAttribute(
+      "placeholder",
+      "Füge zuerst eine Datei hinzu",
+    );
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  },
+);
 
 for (const lost of ["Aufruf", "Antwort"] as const) {
   test(`Start der Verarbeitung: ${lost} verloren, die Datei wird trotzdem bereit`, async ({

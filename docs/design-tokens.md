@@ -155,7 +155,7 @@ Je größer die Fläche, desto größer der Radius.
 | Token | Wert | Utility | Verwendung |
 | --- | --- | --- | --- |
 | `--radius-paper` | `0.25rem` | `rounded-paper` | 4 px. Seite des Dokuments |
-| `--radius-mark` | `0.375rem` | `rounded-mark` | 6 px. Zitatmarke |
+| `--radius-mark` | `0.375rem` | `rounded-mark` | 6 px. Zitatmarke, Eintrag im Menü |
 | `--radius-control` | `0.75rem` | `rounded-control` | 12 px. Button, Kachel, Beleg, Feld, Menü |
 | `--radius-panel` | `1rem` | `rounded-panel` | 16 px. Bereich, Dialog, Sprechblase, Eingabefeld im Chat |
 
@@ -200,4 +200,4 @@ Klassen ohne Präfix gelten ab 375 px.
 | `--z-index-sticky` | `10` | `z-sticky` | Tabs und Eingabefeld beim Scrollen |
 | `--z-index-dialog` | `20` | `z-dialog` | Dialog und seine Abdunkelung |
 | `--z-index-popup` | `30` | `z-popup` | Menü, Popover, Tooltip, auch innerhalb eines Dialogs |
-| `--z-index-toast` | `40` | `z-toast` | Toast, immer sichtbar |
+| `--z-index-toast` | `40` | `z-toast` | Toast, immer sichtbar, und die Tooltips darin |

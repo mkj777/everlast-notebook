@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-export type Format = "PDF" | "DOCX" | "MD" | "TXT";
+import type { Format } from "@/components/file-icon";
 
 export type SourceFile = {
   id: string;

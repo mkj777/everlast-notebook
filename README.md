@@ -16,7 +16,7 @@ cp .env.example .env.local   # Werte aus: pnpm exec supabase status
 pnpm dev
 ```
 
-Alle Design-Tokens zeigt dann <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
+Alle Design-Tokens und Basis-Komponenten zeigt dann <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
 
 ## Prüfen
 

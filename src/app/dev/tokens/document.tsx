@@ -1,17 +1,19 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, Close, FileIcon } from "./icons";
+import { Button, IconButton } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { FileIcon } from "@/components/file-icon";
+import { ChevronDown, ChevronUp, Close } from "@/components/icons";
 import { CITATIONS, type SourceFile, type Workspace } from "./workspace";
-
-const ICON_BUTTON =
-  "grid size-target shrink-0 place-items-center rounded-control text-ink-muted -outline-offset-2 transition-colors hover:bg-surface-raised hover:text-ink";
 
 export function Document({
   file,
   workspace,
   onClose,
+  onRemove,
 }: {
   file: SourceFile;
   workspace: Workspace;
+  onRemove: () => void;
   onClose: () => void;
 }) {
   return (
@@ -20,23 +22,12 @@ export function Document({
         <FileIcon format={file.format} className="w-6" />
         <h2 className="mr-auto truncate text-label font-medium">{file.name}</h2>
         <Steps file={file} workspace={workspace} />
-        <button
-          type="button"
-          aria-label="Dokument schließen"
-          onClick={onClose}
-          className={ICON_BUTTON}
-        >
+        <IconButton label="Dokument schließen" onClick={onClose}>
           <Close />
-        </button>
+        </IconButton>
       </div>
       {file.state ? (
-        <Unreadable
-          file={file}
-          onRemove={() => {
-            workspace.remove(file.id);
-            onClose();
-          }}
-        />
+        <Unreadable file={file} onRemove={onRemove} />
       ) : (
         <Page file={file} citation={workspace.citation} />
       )}
@@ -72,22 +63,15 @@ function Steps({
           </>
         )}
       </span>
-      <button
-        type="button"
-        aria-label="Vorige Stelle"
+      <IconButton
+        label="Vorige Stelle"
         onClick={() => go(index < 0 ? -1 : index - 1)}
-        className={ICON_BUTTON}
       >
         <ChevronUp />
-      </button>
-      <button
-        type="button"
-        aria-label="Nächste Stelle"
-        onClick={() => go(index + 1)}
-        className={ICON_BUTTON}
-      >
+      </IconButton>
+      <IconButton label="Nächste Stelle" onClick={() => go(index + 1)}>
         <ChevronDown />
-      </button>
+      </IconButton>
     </div>
   );
 }
@@ -101,29 +85,27 @@ function Unreadable({
 }) {
   const failed = file.state === "failed";
   return (
-    <div className="grid flex-1 place-content-center justify-items-center gap-2 p-6 text-center text-balance">
-      <FileIcon
-        format={file.format}
-        className={`w-16 ${failed ? "" : "animate-busy"}`}
-      />
-      <h3 className="mt-4 text-title">
-        {failed ? "In dieser Datei ist kein lesbarer Text" : file.info}
-      </h3>
-      <p className="text-label text-ink-muted">
-        {failed
-          ? "Wahrscheinlich ist es ein Scan. Lade eine Fassung mit Text hoch."
-          : "Gleich kannst du dazu Fragen stellen."}
-      </p>
-      {failed && (
-        <button
-          type="button"
-          onClick={onRemove}
-          className="mt-4 min-h-target rounded-control border border-line-strong px-4 text-label font-medium transition-colors hover:bg-surface-raised"
-        >
-          Datei entfernen
-        </button>
-      )}
-    </div>
+    <EmptyState
+      heading="h3"
+      icon={
+        <FileIcon
+          format={file.format}
+          className={`w-16 ${failed ? "" : "animate-busy"}`}
+        />
+      }
+      title={failed ? "In dieser Datei ist kein lesbarer Text" : file.info}
+      action={
+        failed && (
+          <Button variant="outline" onClick={onRemove}>
+            Datei entfernen
+          </Button>
+        )
+      }
+    >
+      {failed
+        ? "Wahrscheinlich ist es ein Scan. Lade eine Fassung mit Text hoch."
+        : "Gleich kannst du dazu Fragen stellen."}
+    </EmptyState>
   );
 }
 

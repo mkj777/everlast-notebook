@@ -78,9 +78,9 @@ export function Button({
 const ICON_VARIANTS = {
   /** Ohne Fläche, bis die Maus darüber ist. */
   quiet:
-    "border-transparent text-ink-muted hover:bg-surface-raised hover:text-ink active:bg-surface-raised active:text-ink",
+    "-outline-offset-2 border-transparent text-ink-muted hover:bg-surface-raised hover:text-ink active:bg-surface-raised active:text-ink",
   /** Auf einer Fläche, die selbst schon auf die Maus reagiert. */
-  bare: "border-transparent text-ink-muted hover:text-ink active:text-ink",
+  bare: "-outline-offset-2 border-transparent text-ink-muted hover:text-ink active:text-ink",
   primary: `${VARIANTS.primary} ${DISABLED}`,
 };
 
@@ -93,6 +93,8 @@ type IconButtonProps = Omit<
   /** Das Symbol. */
   children: ReactNode;
   variant?: keyof typeof ICON_VARIANTS;
+  /** Steht in einem Toast: Der Tooltip liegt dann nicht dahinter. */
+  inToast?: boolean;
 };
 
 /** Nur für Schließen, Entfernen, Senden und Blättern. Alles andere ist beschriftet. */
@@ -100,15 +102,16 @@ export function IconButton({
   label,
   variant = "quiet",
   className = "",
+  inToast,
   children,
   ...props
 }: IconButtonProps) {
   return (
-    <Tooltip label={label}>
+    <Tooltip label={label} inToast={inToast}>
       <BaseButton
         {...props}
         aria-label={label}
-        className={`${BASE} ${ICON_VARIANTS[variant]} grid size-target shrink-0 place-items-center -outline-offset-2 ${className}`}
+        className={`${BASE} ${ICON_VARIANTS[variant]} grid size-target shrink-0 place-items-center ${className}`}
       >
         {children}
       </BaseButton>

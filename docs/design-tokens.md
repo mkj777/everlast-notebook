@@ -209,5 +209,5 @@ Klassen ohne Präfix gelten ab 375 px.
 | `--z-index-sticky` | `10` | `z-sticky` | Tabs und Eingabefeld beim Scrollen |
 | `--z-index-dialog` | `20` | `z-dialog` | Dialog und seine Abdunkelung |
 | `--z-index-popup` | `30` | `z-popup` | Menü, Popover, Tooltip, auch innerhalb eines Dialogs |
-| `--z-index-toast` | `40` | `z-toast` | Toast |
+| `--z-index-toast` | `40` | `z-toast` | Toast, immer sichtbar, und die Tooltips darin |
 | `--z-index-intro` | `50` | `z-intro` | Auftakt und Abmelden, über allem |

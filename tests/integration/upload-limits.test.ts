@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
@@ -46,26 +48,64 @@ const add = (sizes: number[]) =>
     })),
   );
 
-it("ein Nutzer darf 100 MB belegen, auch mit gleichzeitigen Uploads nicht mehr", async () => {
+it("ein Nutzer darf 300 MB belegen, auch mit gleichzeitigen Uploads nicht mehr", async () => {
   const results = await Promise.all(
-    Array.from({ length: 7 }, () => add([20 * MB])),
+    Array.from({ length: 17 }, () => add([20 * MB])),
   );
   const errors = results.flatMap(({ error }) => error?.message ?? []);
   expect(errors).toEqual(["user_storage_full", "user_storage_full"]);
 });
 
 it("Löschen schafft Platz, setzt aber die 100 Uploads pro Stunde nicht zurück", async () => {
-  expect((await add(Array.from({ length: 99 }, () => MB))).error).toBeNull();
-  expect((await add([2 * MB])).error?.message).toBe("user_storage_full");
+  expect(
+    (await add(Array.from({ length: 99 }, () => 3 * MB))).error,
+  ).toBeNull();
+  expect((await add([4 * MB])).error?.message).toBe("user_storage_full");
   await admin
     .from("sources")
     .delete()
     .eq("notebook_id", notebookId)
     .throwOnError();
 
-  expect((await add([2 * MB])).error).toBeNull();
+  expect((await add([4 * MB])).error).toBeNull();
   expect((await add([1])).error?.message).toBe("too_many_uploads");
 });
+
+it("alle Nutzer zusammen dürfen 800 MB belegen", async () => {
+  // Der Fehler am Ende macht alles rückgängig. Tests, die zugleich laufen, sehen den vollen Speicher nie.
+  const sql = `do $$
+    declare
+      uploader uuid;
+      notebook uuid;
+    begin
+      for i in 1..5 loop
+        insert into auth.users (id) values (gen_random_uuid()) returning id into uploader;
+        insert into public.notebooks (user_id, title) values (uploader, 'Voll') returning id into notebook;
+        for j in 1..10 loop
+          begin
+            insert into public.sources (user_id, notebook_id, filename, size_bytes)
+            values (uploader, notebook, 'bericht.pdf', 20 * 1024 * 1024);
+          exception when others then
+            raise exception '% bei % MB', sqlerrm,
+              (select ceil(sum(size_bytes) / 1024 / 1024) from public.sources);
+          end;
+        end loop;
+      end loop;
+      raise exception 'keine Grenze';
+    end $$`;
+  const cli = "node_modules/supabase/dist/supabase.js";
+  const error = await promisify(execFile)(process.execPath, [
+    cli,
+    "db",
+    "query",
+    sql,
+  ]).catch((reason: { stdout: string; stderr: string }) => reason);
+  const [, used] =
+    /app_storage_full bei (\d+) MB/.exec(error.stdout + error.stderr) ?? [];
+  // Die nächsten 20 MB hätten nicht mehr gepasst.
+  expect(Number(used)).toBeGreaterThan(780);
+  expect(Number(used)).toBeLessThanOrEqual(800);
+}, 30_000);
 
 it("den Zähler sieht und ändert kein Nutzer", async () => {
   const table = client.from("upload_attempts");

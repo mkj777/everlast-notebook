@@ -12,10 +12,10 @@ import { getSessionClient } from "./session";
 import { getAdminClient } from "./sources";
 
 /**
- * Google erlaubt 15 Anfragen pro Minute für die ganze App (ADR 002). Der Rest ist Reserve für den zweiten
- * Versuch, wenn das Modell überlastet ist.
+ * Google erlaubt weit mehr (ADR 002). Diese Grenzen schützen vor Missbrauch und vor hohen Kosten. Den
+ * Testzugang teilen sich mehrere Personen, deshalb ist auch die Grenze pro Nutzer großzügig.
  */
-const GEMINI_LIMITS: QuestionLimits = { perUser: 5, forEveryone: 12 };
+const GEMINI_LIMITS: QuestionLimits = { perUser: 30, forEveryone: 100 };
 
 let provider: { model: AnswerModel; limits: QuestionLimits } | undefined;
 

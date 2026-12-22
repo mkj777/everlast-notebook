@@ -77,7 +77,7 @@ export async function importPdf(
   return { document: op.response!.documentName!, ms: Date.now() - start };
 }
 
-/** Gratis-Tarif: 15 Anfragen pro Minute und Modell. Der Takt bleibt knapp darunter, sonst misst man Wartezeiten. */
+/** Reicht auch für einen Schlüssel ohne Abrechnung mit 15 Anfragen pro Minute und Modell. Sonst misst man Wartezeiten. */
 const GAP_MS = 4_200;
 const nextSlot = new Map<string, number>();
 async function pace(model: string) {

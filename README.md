@@ -44,14 +44,13 @@ In Vercel sind die vier Variablen aus [`.env.example`](.env.example) gesetzt, nu
 
 Previews von Pull Requests bekommen keine Variablen und damit keinen Zugang zur echten Datenbank. Sie zeigen nur, ob der Build klappt. `pnpm build` bricht ab, wenn ein geheimer Schlüssel im Client-Bundle steht, auch auf Vercel.
 
-**Migrationen** kommen vor dem Merge in die Cloud, denn danach ist der neue Code sofort live:
+**Migrationen** spielt die [GitHub-Integration von Supabase](https://supabase.com/docs/guides/deployment/branching/github-integration) beim Merge auf `main` ein, gleichzeitig mit dem Deployment auf Vercel. Für einen Moment kann deshalb alter Code auf die neue Datenbank treffen und neuer Code auf die alte. Eine Migration ergänzt also erst nur, Altes fällt in einem späteren PR weg. Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
+
+Ob in der Cloud etwas fehlt, zeigt dieser Befehl, nach einmal `pnpm exec supabase login`:
 
 ```bash
-pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx --dry-run   # zeigt, was fehlt
-pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx
+pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx --dry-run
 ```
-
-Der Befehl übernimmt die Versionen aus den Dateinamen und braucht einmal `pnpm exec supabase login`. Bis zum Merge läuft noch der alte Code. Eine Migration muss deshalb auch zu ihm passen: erst ergänzen, Altes erst in einem späteren PR entfernen. Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
 
 **Limits beim Login:** In Supabase muss unter Authentication > Rate Limits „Enable IP address forwarding“ an sein. Sonst zählt Supabase alle Nutzer als eine IP, und ein Einzelner kann allen den Login sperren ([Audit 1](docs/security/audit-01-auth.md), Fund 1).
 

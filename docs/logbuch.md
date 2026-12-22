@@ -6,14 +6,6 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
-### Zurück im Notebook stürzte die Seite ab
-
-- **Problem:** Notebook mit offenem PDF verlassen, in der Übersicht wieder anklicken: „Die Seite ließ sich nicht laden“. Nach dem Neuladen ging es. Aufgefallen ist es beim Ausprobieren der fertigen App, in den Logs des Servers stand kein Fehler.
-- **Ursache:** Mit `cacheComponents` wirft Next.js eine verlassene Seite nicht weg, sondern versteckt sie. Der Stand bleibt, aber alle Effekte räumen auf, und dabei schließt sich das PDF. Beim Zurückkommen las die Ansicht aus dem geschlossenen PDF.
-- **Lösung:** Die Dokument-Ansicht beginnt nach jedem Ausflug neu, lädt das PDF noch einmal und springt wieder zum offenen Zitat.
-- **Warum es kein Test fand:** Öffnen, Schließen und Neuladen waren getestet, das Weggehen mit offenem Dokument nicht.
-- **Beleg:** `tests/e2e/document.spec.ts`, [PR #80](https://github.com/mkj777/everlast-notebook/pull/80)
-
 ### ⭐ Das richtige Zitat, aber die falsche Zeile
 
 - **Problem:** Bei einer Rechnung nannte die Antwort einen Tippfehler in Position 5 und die Zahlungsfrist. Beide Zitate trugen die 1 und markierten nur die Überschrift „Rechnung Nr.“.
@@ -21,6 +13,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Lösung:** Die App erkennt nummerierte Einträge und Tabellenzeilen. Ein Wort zählt weniger, wenn es an mehreren Stellen steht, und mehr, je näher es an der Ziffer steht. Beträge und wörtlich Zitiertes zählen doppelt. Gibt es kein gemeinsames Wort, gilt der ganze Abschnitt statt eines geratenen Satzes. Eine andere Stelle bekommt ihre eigene Ziffer. Prompt und Anfrage an Gemini sind unverändert.
 - **Dabei gelernt:** Das Beispiel allein war schnell gelöst. Erst der Vergleich an den gespeicherten Antworten zeigte, was die ersten Fassungen verschlechterten: Ein Datum zählte als drei Wörter und zog Aussagen zur Überschrift „Protokoll vom 16. April 2026“, und bei Gleichstand entschieden Wörter wie „nicht“ und „oder“.
 - **Beleg:** `excerpt.test.ts`, `citations.test.ts`, `tests/e2e/document.spec.ts` mit einer erfundenen Rechnung, Zahlen und Beispiele im PR zu [#78](https://github.com/mkj777/everlast-notebook/issues/78)
+
+### Zurück im Notebook stürzte die Seite ab
+
+- **Problem:** Notebook mit offenem PDF verlassen, in der Übersicht wieder anklicken: „Die Seite ließ sich nicht laden“. Nach dem Neuladen ging es. Aufgefallen ist es beim Ausprobieren der fertigen App, in den Logs des Servers stand kein Fehler.
+- **Ursache:** Mit `cacheComponents` wirft Next.js eine verlassene Seite nicht weg, sondern versteckt sie. Der Stand bleibt, aber alle Effekte räumen auf, und dabei schließt sich das PDF. Beim Zurückkommen las die Ansicht aus dem geschlossenen PDF.
+- **Lösung:** Die Dokument-Ansicht beginnt nach jedem Ausflug neu, lädt das PDF noch einmal und springt wieder zum offenen Zitat.
+- **Warum es kein Test fand:** Öffnen, Schließen und Neuladen waren getestet, das Weggehen mit offenem Dokument nicht.
+- **Beleg:** `tests/e2e/document.spec.ts`, [PR #80](https://github.com/mkj777/everlast-notebook/pull/80)
 
 ### Die Anmeldung war die einzige Seite aus einer anderen App
 

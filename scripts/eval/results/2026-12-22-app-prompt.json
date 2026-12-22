@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-22T02:39:16.677Z",
+  "imports": [
+    {
+      "id": "bdsg",
+      "ms": 7607
+    },
+    {
+      "id": "nist-csf",
+      "ms": 5985
+    },
+    {
+      "id": "ragas",
+      "ms": 5187
+    }
+  ],
+  "rows": [
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dienstsitz",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Der Dienstsitz ist Bonn.",
+      "cited": [
+        "bdsg:9"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "excerpts": [
+        "Umstände und die Zwecke der Verarbeitung berücksichtigt. Kapitel 4 Die oder der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit § 8 Errichtung (1) Die oder der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit (Bundesbeauftragte) ist eine oberste Bundesbehörde. Der Dienstsitz ist Bonn. (2) Die Beamtinnen und Beamten der oder des Bundesbeauftragten sind Beamtinnen und Beamte des Bundes. (3) Die oder der Bundesbeauftragte kann Aufgaben der Personalverwaltung und Personalwirtschaft auf andere Stellen des Bundes übertragen, soweit hierdurch die Unabhängigkeit der oder des Bundesbeauftragten nicht beeinträchtigt wird. Diesen Stellen dürfen personenbezogene Daten der Beschäftigten übermittelt werden, soweit deren Kenntnis zur Erfüllung der übertragenen Aufgaben erforderlich ist. § 9 Zuständigkeit (1) Die oder der Bundesbeauftragte ist zuständig für die Aufsicht über die öffentlichen Stellen des Bundes, auch soweit sie als öffentlich-rechtliche Unternehmen am Wettbewerb teilnehmen, sowie über Unternehmen, soweit diese für die geschäftsmäßige Erbringung von Telekommunikationsdienstleistungen Daten von natürlichen oder juristischen Personen verarbeiten und sich die Zuständigkeit nicht bereits aus § 29 des Telekommunikation-Digitale-Dienste-Datenschutz-Gesetzes ergibt. Die Vorschriften dieses Kapitels gelten auch für Auftragsverarbeiter, soweit sie nichtöffentliche Stellen sind, bei denen dem Bund die Mehrheit der Anteile gehört oder die Mehrheit der Stimmen zusteht und der Auftraggeber eine öffentliche Stelle des Bundes ist. -"
+      ],
+      "tokens": 2461,
+      "ms": 15996,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-bussgeld",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Die Ordnungswidrigkeit nach § 43 BDSG kann mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden.",
+      "cited": [
+        "bdsg:28",
+        "bdsg:28"
+      ],
+      "citedRight": 2,
+      "textFound": [
+        0.9215686274509803,
+        1
+      ],
+      "excerpts": [
+        "handelt, sich oder einen anderen zu bereichern oder einen anderen zu schädigen. (3) Die Tat wird nur auf Antrag verfolgt. Antragsberechtigt sind die betroffene Person, der Verantwortliche, die oder der Bundesbeauftragte und die Aufsichtsbehörde. (4) Eine Meldung nach Artikel 33 der Verordnung (EU) 2016/679 oder eine Benachrichtigung nach Artikel 34 Absatz 1 der Verordnung (EU) 2016/679 darf in einem Strafverfahren gegen den Meldepflichtigen oder Benachrichtigenden oder seine in § 52 Absatz 1 der Strafprozessordnung bezeichneten Angehörigen nur mit Zustimmung des Meldepflichtigen oder Benachrichtigenden verwendet werden. Fußnote (+++ § 42: zur Anwendung vgl. § 84 +++) (+++§ 42 Abs. 4: zur Anwendung vgl. § 65 Abs. 7 u. § 66 Abs. 6 +++) § 43 Bußgeldvorschriften (1) Ordnungswidrig handelt, wer vorsätzlich oder fahrlässig 1. entgegen § 30 Absatz 1 ein Auskunftsverlangen nicht richtig behandelt, 2. 3. entgegen § 30 Absatz 3 Satz 2 Nummer 1, Absatz 6 Satz 3 oder Absatz 7 einen Verbraucher oder einen Darlehensnehmer nicht, nicht richtig, nicht vollständig oder nicht rechtzeitig unterrichtet oder entgegen § 30 Absatz 5 Daten verarbeitet. (2) Die Ordnungswidrigkeit kann mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden. (3) Gegen Behörden und sonstige öffentliche Stellen im Sinne des § 2 Absatz 1",
+        "bis zu fünfzigtausend Euro geahndet werden. (3) Gegen Behörden und sonstige öffentliche Stellen im Sinne des § 2 Absatz 1 werden keine Geldbußen verhängt. (4) Eine Meldung nach Artikel 33 der Verordnung (EU) 2016/679 oder eine Benachrichtigung nach Artikel 34 Absatz 1 der Verordnung (EU) 2016/679 darf in einem Verfahren nach dem Gesetz über Ordnungswidrigkeiten gegen den Meldepflichtigen oder Benachrichtigenden oder seine in § 52 Absatz 1 der Strafprozessordnung bezeichneten Angehörigen nur mit Zustimmung des Meldepflichtigen oder Benachrichtigenden verwendet werden. Kapitel 6 Rechtsbehelfe § 44 Klagen gegen den Verantwortlichen oder Auftragsverarbeiter (1) Klagen der betroffenen Person gegen einen Verantwortlichen oder einen Auftragsverarbeiter wegen eines Verstoßes gegen datenschutzrechtliche Bestimmungen im Anwendungsbereich der Verordnung (EU) 2016/679 oder der darin enthaltenen Rechte der betroffenen Person können bei dem Gericht des Ortes erhoben werden, an dem sich eine Niederlassung des Verantwortlichen oder Auftragsverarbeiters befindet. Klagen nach Satz 1 können auch bei dem Gericht des Ortes erhoben werden, an dem die betroffene Person ihren gewöhnlichen Aufenthaltsort hat. (2) Absatz 1 gilt nicht für Klagen gegen Behörden, die in Ausübung ihrer hoheitlichen Befugnisse tätig geworden sind. (3) Hat der Verantwortliche oder Auftragsverarbeiter einen Vertreter nach Artikel 27 Absatz 1 der Verordnung (EU) 2016/679 benannt, gilt dieser"
+      ],
+      "tokens": 2625,
+      "ms": 14444,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-praa05",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Zugriffsberechtigungen, Berechtigungen und Autorisierungen in einer Richtlinie definiert, verwaltet, durchgesetzt und überprüft werden sowie die Prinzipien der geringsten Privilegien (least privilege) und der Funktionstrennung (separation of duties) einbeziehen.",
+      "cited": [
+        "nist-csf:25"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.6842105263157895
+      ],
+      "excerpts": [
+        "conveyed, and verified 19 NIST CSWP 29 February 26, 2024 Ο The NIST Cybersecurity Framework (CSF) 2.0 PR.AA-05: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties Ο PR.AA-06: Physical access to assets is managed, monitored, and enforced commensurate with risk • Awareness and Training (PR.AT): The organization's personnel are provided with cybersecurity awareness and training so that they can perform their cybersecurity-related tasks • PR.AT-01: Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind PR.AT-02: Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind Data Security (PR.DS): Data are managed consistent with the organization's risk strategy to protect the confidentiality, integrity, and availability of information Ο Ο PR.DS-01: The confidentiality, integrity, and availability of data-at-rest are protected PR.DS-02: The confidentiality, integrity, and availability of data-in-transit are protected PR.DS-10: The confidentiality, integrity, and availability of data-in-use are protected PR.DS-11: Backups of data are created, protected, maintained, and tested •"
+      ],
+      "tokens": 2220,
+      "ms": 15294,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-tiers",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "The four CSF Tiers are:\n1. Partial (Tier 1)\n2. Risk Informed (Tier 2)\n3. Repeatable (Tier 3)\n4. Adaptive (Tier 4)",
+      "cited": [
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31",
+        "nist-csf:31"
+      ],
+      "citedRight": 4,
+      "textFound": [
+        0.9107142857142857,
+        0.9107142857142857,
+        0.9107142857142857,
+        0.9107142857142857
+      ],
+      "excerpts": [
+        "Recover. CSF Implementation Example A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome. CSF Informative Reference A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content. CSF Organizational Profile A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes. CSF Quick Start Guide A supplementary resource that gives brief, actionable guidance on specific CSF-related topics. CSF Subcategory A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category. CSF Target Profile A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives. CSF Tier A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4). 26 NIST CSWP 29 February 26, 2024 The NIST Cybersecurity Framework (CSF) 2.0 Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such",
+        "Recover. CSF Implementation Example A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome. CSF Informative Reference A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content. CSF Organizational Profile A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes. CSF Quick Start Guide A supplementary resource that gives brief, actionable guidance on specific CSF-related topics. CSF Subcategory A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category. CSF Target Profile A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives. CSF Tier A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4). 26 NIST CSWP 29 February 26, 2024 The NIST Cybersecurity Framework (CSF) 2.0 Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such",
+        "Recover. CSF Implementation Example A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome. CSF Informative Reference A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content. CSF Organizational Profile A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes. CSF Quick Start Guide A supplementary resource that gives brief, actionable guidance on specific CSF-related topics. CSF Subcategory A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category. CSF Target Profile A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives. CSF Tier A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4). 26 NIST CSWP 29 February 26, 2024 The NIST Cybersecurity Framework (CSF) 2.0 Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such",
+        "Recover. CSF Implementation Example A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome. CSF Informative Reference A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content. CSF Organizational Profile A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes. CSF Quick Start Guide A supplementary resource that gives brief, actionable guidance on specific CSF-related topics. CSF Subcategory A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category. CSF Target Profile A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives. CSF Tier A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4). 26 NIST CSWP 29 February 26, 2024 The NIST Cybersecurity Framework (CSF) 2.0 Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such"
+      ],
+      "tokens": 2086,
+      "ms": 14516,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-faithfulness",
+      "kind": "genauer Begriff",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ragas erreicht bei der Faithfulness (im Vergleich mit den menschlichen Bewertungen auf WikiEval) eine Übereinstimmung (Accuracy) von **0,95**.",
+      "cited": [
+        "ragas:5"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "excerpts": [
+        "| 0.95 | 0.78 | 0.70 GPT Score | 0.72 | 0.52 | 0.63 GPT Ranking | 0.54 | 0.40 | 0.52 Table 1: Agreement with human annotators in pairwise comparisons of faithfulness, answer relevance and con- text relevance, using the WikEval dataset (accuracy). answering the question. For the few pages with- out any back-links, we instead used ChatGPT to complete the given context. 5 Experiments Table 1 analyses the agreement between the met- rics proposed in Section 3 and the human assess- ments from the proposed WikiEval dataset. Each WikiEval instance requires the model to compare two answers or two context fragments. We count how often the answer/context preferred by the model (i.e. with highest estimated faithfulness, an- swer relevance, or context relevance) coincides with the answer/context preferred by the human annotators. We report the results in terms of ac- curacy (i.e. the fraction of instances on which the model agrees with the annotators). To put the results in context, we compare our proposed metrics (shown as Ragas in Table 1) with two baseline methods. For the first method, shown as GPT Score, we ask ChatGPT to assign a score between 0 and 10 for the three quality dimensions."
+      ],
+      "tokens": 5794,
+      "ms": 17582,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-dsb-pflicht",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Nichtöffentliche Stellen müssen in der Regel dann eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten benennen, wenn sie „mindestens 20 Personen ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigen“. Unabhängig von der Anzahl der Beschäftigten besteht diese Pflicht zudem bei bestimmten risikoreichen oder geschäftsmäßigen Datenverarbeitungen (wie bei Datenschutz-Folgenabschätzungen oder Datenübermittlungen zum Zweck der Markt- oder Meinungsforschung).",
+      "cited": [
+        "bdsg:26",
+        "bdsg:26"
+      ],
+      "citedRight": 2,
+      "textFound": [
+        1,
+        1
+      ],
+      "excerpts": [
+        "(5) Gegenüber einem Verantwortlichen hat die betroffene Person hinsichtlich der jeweiligen auf Wahrscheinlichkeitswerten nach Absatz 1 beruhenden Entscheidung das Recht auf Anfechtung, Darlegung des eigenen Standpunkts und Entscheidung einer natürlichen Person. Kapitel 3 Pflichten der Verantwortlichen und Auftragsverarbeiter § 38 Datenschutzbeauftragte nichtöffentlicher Stellen (1) Ergänzend zu Artikel 37 Absatz 1 Buchstabe b und c der Verordnung (EU) 2016/679 benennen der Verantwortliche und der Auftragsverarbeiter eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten, soweit sie in der Regel mindestens 20 Personen ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigen. Nehmen der Verantwortliche oder der Auftragsverarbeiter Verarbeitungen vor, die einer Datenschutz-Folgenabschätzung nach Artikel 35 der Verordnung (EU) 2016/679 unterliegen, oder verarbeiten sie personenbezogene Daten geschäftsmäßig zum Zweck der Übermittlung, der anonymisierten Übermittlung oder für Zwecke der Markt- oder Meinungsforschung, haben sie unabhängig von der Anzahl der mit der Verarbeitung beschäftigten Personen eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten zu benennen. (2) § 6 Absatz 4, 5 Satz 2 und Absatz 6 finden Anwendung, § 6 Absatz 4 jedoch nur, wenn die Benennung einer oder eines Datenschutzbeauftragten verpflichtend ist. § 39 Akkreditierung Die Erteilung der Befugnis, als Zertifizierungsstelle gemäß Artikel 43 Absatz 1 Satz 1 der Verordnung (EU) 2016/679 tätig zu werden, erfolgt durch die für die datenschutzrechtliche",
+        "(5) Gegenüber einem Verantwortlichen hat die betroffene Person hinsichtlich der jeweiligen auf Wahrscheinlichkeitswerten nach Absatz 1 beruhenden Entscheidung das Recht auf Anfechtung, Darlegung des eigenen Standpunkts und Entscheidung einer natürlichen Person. Kapitel 3 Pflichten der Verantwortlichen und Auftragsverarbeiter § 38 Datenschutzbeauftragte nichtöffentlicher Stellen (1) Ergänzend zu Artikel 37 Absatz 1 Buchstabe b und c der Verordnung (EU) 2016/679 benennen der Verantwortliche und der Auftragsverarbeiter eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten, soweit sie in der Regel mindestens 20 Personen ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigen. Nehmen der Verantwortliche oder der Auftragsverarbeiter Verarbeitungen vor, die einer Datenschutz-Folgenabschätzung nach Artikel 35 der Verordnung (EU) 2016/679 unterliegen, oder verarbeiten sie personenbezogene Daten geschäftsmäßig zum Zweck der Übermittlung, der anonymisierten Übermittlung oder für Zwecke der Markt- oder Meinungsforschung, haben sie unabhängig von der Anzahl der mit der Verarbeitung beschäftigten Personen eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten zu benennen. (2) § 6 Absatz 4, 5 Satz 2 und Absatz 6 finden Anwendung, § 6 Absatz 4 jedoch nur, wenn die Benennung einer oder eines Datenschutzbeauftragten verpflichtend ist. § 39 Akkreditierung Die Erteilung der Befugnis, als Zertifizierungsstelle gemäß Artikel 43 Absatz 1 Satz 1 der Verordnung (EU) 2016/679 tätig zu werden, erfolgt durch die für die datenschutzrechtliche"
+      ],
+      "tokens": 2530,
+      "ms": 16902,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-diebstahl",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Ja, das ist unter bestimmten Voraussetzungen erlaubt: Wenn tatsächliche Anhaltspunkte den begründeten Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat, ist die Verarbeitung (Auswertung) personenbezogener Daten zulässig, sofern sie zur Aufdeckung erforderlich ist und das schutzwürdige Interesse des Beschäftigten nicht überwiegt (insbesondere müssen Art und Ausmaß im Hinblick auf den Anlass verhältnismäßig sein).",
+      "cited": [
+        "bdsg:18"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.96875
+      ],
+      "excerpts": [
+        "tatsächliche Anhaltspunkte den Verdacht begründen, dass die betroffene Person im Beschäftigungsverhältnis eine Straftat begangen hat, die Verarbeitung zur Aufdeckung erforderlich - Seite 18 von 46 - Ein Service des Bundesministerium der Justiz und für Verbraucherschutz sowie des Bundesamts für Justiz - www.gesetze-im-internet.de ist und das schutzwürdige Interesse der oder des Beschäftigten an dem Ausschluss der Verarbeitung nicht überwiegt, insbesondere Art und Ausmaß im Hinblick auf den Anlass nicht unverhältnismäßig sind. (2) Erfolgt die Verarbeitung personenbezogener Daten von Beschäftigten auf der Grundlage einer Einwilligung, so sind für die Beurteilung der Freiwilligkeit der Einwilligung insbesondere die im Beschäftigungsverhältnis bestehende Abhängigkeit der beschäftigten Person sowie die Umstände, unter denen die Einwilligung erteilt worden ist, zu berücksichtigen. Freiwilligkeit kann insbesondere vorliegen, wenn für die beschäftigte Person ein rechtlicher oder wirtschaftlicher Vorteil erreicht wird oder Arbeitgeber und beschäftigte Person gleichgelagerte Interessen verfolgen. Die Einwilligung hat schriftlich oder elektronisch zu erfolgen, soweit nicht wegen besonderer Umstände eine andere Form angemessen ist. Der Arbeitgeber hat die beschäftigte Person über den Zweck der Datenverarbeitung und über ihr Widerrufsrecht nach Artikel 7 Absatz 3 der Verordnung (EU) 2016/679 in Textform aufzuklären. (3) Abweichend von Artikel 9 Absatz 1 der Verordnung (EU) 2016/679 ist die Verarbeitung besonderer Kategorien"
+      ],
+      "tokens": 2533,
+      "ms": 15493,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "bdsg-kamera",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Die Beobachtung öffentlich zugänglicher Räume (Videoüberwachung) ist nur zulässig, soweit sie:\n\n1. zur **Aufgabenerfüllung öffentlicher Stellen**,\n2. zur **Wahrnehmung des Hausrechts** oder\n3. zur **Wahrnehmung berechtigter Interessen** für konkret festgelegte Zwecke erforderlich ist\n\nund keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen. \n\nZudem müssen der Umstand der Beobachtung sowie Name und Kontaktdaten des Verantwortlichen durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar gemacht werden.",
+      "cited": [
+        "bdsg:7",
+        "bdsg:7"
+      ],
+      "citedRight": 2,
+      "textFound": [
+        1,
+        0.9365079365079365
+      ],
+      "excerpts": [
+        "öffentliche Stellen der Länder. (4) Nichtöffentliche Stellen sind natürliche und juristische Personen, Gesellschaften und andere Personenvereinigungen des privaten Rechts, soweit sie nicht unter die Absätze 1 bis 3 fallen. Nimmt eine nichtöffentliche Stelle hoheitliche Aufgaben der öffentlichen Verwaltung wahr, ist sie insoweit öffentliche Stelle im Sinne dieses Gesetzes. (5) Öffentliche Stellen des Bundes gelten als nichtöffentliche Stellen im Sinne dieses Gesetzes, soweit sie als öffentlich-rechtliche Unternehmen am Wettbewerb teilnehmen. Als nichtöffentliche Stellen im Sinne dieses Gesetzes gelten auch öffentliche Stellen der Länder, soweit sie als öffentlich-rechtliche Unternehmen am Wettbewerb teilnehmen, Bundesrecht ausführen und der Datenschutz nicht durch Landesgesetz geregelt ist. Kapitel 2 Rechtsgrundlagen der Verarbeitung personenbezogener Daten § 3 Verarbeitung personenbezogener Daten durch öffentliche Stellen Die Verarbeitung personenbezogener Daten durch eine öffentliche Stelle ist zulässig, wenn sie zur Erfüllung der in der Zuständigkeit des Verantwortlichen liegenden Aufgabe oder in Ausübung öffentlicher Gewalt, die dem Verantwortlichen übertragen wurde, erforderlich ist. § 4 Videoüberwachung öffentlich zugänglicher Räume (1) Die Beobachtung öffentlich zugänglicher Räume mit optisch-elektronischen Einrichtungen (Videoüberwachung) ist nur zulässig, soweit sie 1. zur Aufgabenerfüllung öffentlicher Stellen, 2. zur Wahrnehmung des Hausrechts oder 3. zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der",
+        "oder 3. zur Wahrnehmung berechtigter Interessen für konkret festgelegte Zwecke erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen. Bei der Videoüberwachung von 1. 2. öffentlich zugänglichen großflächigen Anlagen, wie insbesondere Sport-, Versammlungs- und Vergnügungsstätten, Einkaufszentren oder Parkplätzen, oder Fahrzeugen und öffentlich zugänglichen großflächigen Einrichtungen des öffentlichen Schienen-, Schiffs- und Busverkehrs gilt der Schutz von Leben, Gesundheit oder Freiheit von dort aufhältigen Personen als ein besonders wichtiges Interesse. (2) Der Umstand der Beobachtung und der Name und die Kontaktdaten des Verantwortlichen sind durch geeignete Maßnahmen zum frühestmöglichen Zeitpunkt erkennbar zu machen. (3) Die Speicherung oder Verwendung von nach Absatz 1 erhobenen Daten ist zulässig, wenn sie zum Erreichen des verfolgten Zwecks erforderlich ist und keine Anhaltspunkte bestehen, dass schutzwürdige Interessen der betroffenen Personen überwiegen. Absatz 1 Satz 2 gilt entsprechend. Für einen anderen Zweck dürfen sie nur weiterverarbeitet werden, soweit dies zur Abwehr von Gefahren für die staatliche und öffentliche Sicherheit sowie zur Verfolgung von Straftaten erforderlich ist. (4) Werden durch Videoüberwachung erhobene Daten einer bestimmten Person zugeordnet, so besteht die Pflicht zur Information der betroffenen Person über die Verarbeitung gemäß den Artikeln 13 und 14 der Verordnung (EU) 2016/679. § 32 gilt entsprechend. - Seite"
+      ],
+      "tokens": 6666,
+      "ms": 22052,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "csf-recover",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Der Teil des Frameworks, der sich um die Wiederherstellung des Normalbetriebs nach einem Vorfall kümmert, ist **RECOVER (RC)**.",
+      "cited": [
+        "nist-csf:9"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.9310344827586207
+      ],
+      "excerpts": [
+        "• RESPOND (RS) Actions regarding a detected cybersecurity incident are taken. RESPOND supports the ability to contain the effects of cybersecurity incidents. Outcomes within this Function cover incident management, analysis, mitigation, reporting, and communication. • RECOVER (RC) Assets and operations affected by a cybersecurity incident are restored. RECOVER supports the timely restoration of normal operations to reduce the effects of cybersecurity incidents and enable appropriate communication during recovery efforts. While many cybersecurity risk management activities focus on preventing negative events from occurring, they may also support taking advantage of positive opportunities. Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations' data centers, then moving a major financial system from the organization's in-house data center to the hosting provider to reduce cybersecurity risks). Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one another. For example, an organization will categorize assets under IDENTIFY and take steps to secure those assets under PROTECT. Investments in planning and testing in the GOVERN and IDENTIFY Functions will support timely detection of unexpected events"
+      ],
+      "tokens": 2116,
+      "ms": 14287,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "ragas-annotatoren",
+      "kind": "Umschreibung",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "For answer relevance, the two human annotators agreed in around 90% of the cases.",
+      "cited": [
+        "ragas:4"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.9230769230769231
+      ],
+      "excerpts": [
+        "a question from given context satisfying the rules given below: 1. The question should be fully answered from the given context. 2. The question should be framed from a part that contains non-trivial informa- tion. 3. The answer should not contain any https://huggingface.co/datasets/ explodinggradients/WikiEval That is, beyond the reported training cutoff of the model we used in our experiments. links. 4. The question should be of moderate difficulty. 5. The question must be reasonable and must be understood and responded to by humans. 6. Do not use phrases that 'provided con- text', etc in the question context: We also used ChatGPT to answer the generated question, when given the corresponding introduc- tory section as context, using the following prompt: Answer the question using the informa- tion from the given context. question: [question] context: [context] All questions were annotated along the three con- sidered quality dimensions by two annotators. Both annotators were fluent in English and were given clear instructions about the meaning of the three considered quality dimensions. For faithfulness and context relevance, the two annotators agreed in around 95% of cases. For answer relevance, they agreed in around 90% of the cases. Disagreements were resolved after a discussion between"
+      ],
+      "tokens": 5731,
+      "ms": 17859,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-wiederwahl",
+      "kind": "Folgefrage",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Eine einmalige Wiederwahl ist zulässig.",
+      "cited": [
+        "bdsg:10"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        1
+      ],
+      "excerpts": [
+        "oder der Gewählte ist von der Bundespräsidentin oder dem Bundespräsidenten zu ernennen. Die oder der Bundesbeauftragte muss bei ihrer oder seiner Wahl das 35. Lebensjahr vollendet haben. Sie oder er muss über die für die Erfüllung ihrer oder seiner Aufgaben und Ausübung ihrer oder seiner Befugnisse erforderliche Qualifikation, Erfahrung und Sachkunde insbesondere im Bereich des Schutzes personenbezogener Daten verfügen. Insbesondere muss die oder der Bundesbeauftragte über durch einschlägige Berufserfahrung erworbene Kenntnisse des Datenschutzrechts verfügen und die Befähigung zum Richteramt oder höheren Verwaltungsdienst haben. (2) Die oder der Bundesbeauftragte leistet vor der Bundespräsidentin oder dem Bundespräsidenten folgenden Eid: Ich schwöre, dass ich meine Kraft dem Wohle des deutschen Volkes widmen, seinen Nutzen mehren, Schaden von ihm wenden, das Grundgesetz und die Gesetze des Bundes wahren und verteidigen, meine Pflichten gewissenhaft erfüllen und Gerechtigkeit gegen jedermann üben werde. So wahr mir Gott helfe. \" Der Eid kann auch ohne religiöse Beteuerung geleistet werden. (3) Die Amtszeit der oder des Bundesbeauftragten beträgt fünf Jahre. Einmalige Wiederwahl ist zulässig. § 12 Amtsverhältnis (1) Die oder der Bundesbeauftragte steht nach Maßgabe dieses Gesetzes zum Bund in einem öffentlich- rechtlichen Amtsverhältnis. (2) Das Amtsverhältnis beginnt mit der Aushändigung der Ernennungsurkunde. Es endet mit dem Ablauf der"
+      ],
+      "tokens": 2472,
+      "ms": 16420,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-gptscore",
+      "kind": "Folgefrage",
+      "ok": false,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "GPT Score erreicht bei Faithfulness auf WikiEval einen Wert von 0,72.",
+      "cited": [
+        "ragas:4"
+      ],
+      "citedRight": 0,
+      "textFound": [
+        0.9555555555555556
+      ],
+      "excerpts": [
+        "of cases. For answer relevance, they agreed in around 90% of the cases. Disagreements were resolved after a discussion between the anno- tators. Faithfulness To obtain human judgements about faithfulness, we first used ChatGPT to answer the question without access to any additional context. We then asked the annotators to judge which of the two answers was the most faithful (i.e. the standard one or the one generated without context), given the question and corresponding Wikipedia page. Answer relevance We first used ChatGPT to obtain candidate answers with lower answer rel- evance, using the following prompt: Answer the given question in an incom- plete manner. question: [question] We then asked human annotators to compare this answer, and indicate which of the two answers had the highest answer relevance. Context relevance To measure this aspect, we first added additional sentences to the context by scraping back-links to the corresponding Wikipedia page. In this way, we were able to add information to the context that was related but less relevant for | Faith. | Ans. Rel. | Cont. Rel. Ragas | 0.95 | 0.78 | 0.70 GPT Score | 0.72 | 0.52 | 0.63 GPT Ranking | 0.54 | 0.40"
+      ],
+      "tokens": 5788,
+      "ms": 21547,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "folge-targetprofile",
+      "kind": "Folgefrage",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": true,
+      "found": true,
+      "text": "Das Gegenstück dazu ist das **Target Profile**, welches die gewünschten Ergebnisse angibt, die eine Organisation für ihre Ziele im Cybersecurity-Risikomanagement ausgewählt und priorisiert hat.",
+      "cited": [
+        "nist-csf:11"
+      ],
+      "citedRight": 1,
+      "textFound": [
+        0.9454545454545454
+      ],
+      "excerpts": [
+        "specific outcomes and communicate that information to stakeholders. Every Organizational Profile includes one or both of the following: 1. A Current Profile specifies the Core outcomes that an organization is currently achieving (or attempting to achieve) and characterizes how or to what extent each outcome is being achieved. 2. A Target Profile specifies the desired outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives. A Target Profile considers anticipated changes to the organization's cybersecurity posture, such as new requirements, new technology adoption, and threat intelligence trends. A Community Profile is a baseline of CSF outcomes that is created and published to address shared interests and goals among a number of organizations. A Community Profile is typically developed for a particular sector, subsector, technology, threat type, or other use case. An organization can use a Community Profile as the basis for its own Target Profile. Examples of Community Profiles can be found on the NIST CSF website. The steps shown in Fig. 3 and summarized below illustrate one way that an organization could use an Organizational Profile to help inform continuous improvement of its cybersecurity. RECOVER RESPOND GOVERN IDENTIFY NIST Cybersecurity Framework DETECT PROTECT 1"
+      ],
+      "tokens": 2042,
+      "ms": 15715,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-mindestlohn",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "excerpts": [],
+      "tokens": 4897,
+      "ms": 14352,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-kaesekuchen",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "excerpts": [],
+      "tokens": 562,
+      "ms": 14776,
+      "retries": 0
+    },
+    {
+      "variant": "gemini-3.5-flash-lite:text",
+      "id": "fremd-dsgvo83",
+      "kind": "themenfremd",
+      "ok": true,
+      "okWithNext": true,
+      "answerOk": null,
+      "found": false,
+      "text": "KEINE_PASSENDE_STELLE",
+      "cited": [],
+      "citedRight": 0,
+      "textFound": [],
+      "excerpts": [],
+      "tokens": 7034,
+      "ms": 20783,
+      "retries": 0
+    }
+  ]
+}

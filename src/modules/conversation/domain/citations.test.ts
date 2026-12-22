@@ -73,10 +73,16 @@ describe("Ziffern", () => {
     expect(readable(text, citations)).toBe("Erstens A.[1]\n2. B.[1][2]");
   });
 
-  it("bleiben an ihrem Platz, wenn Sternchen wegfallen", () => {
-    const text = "Ab **20 Personen**. Sonst nicht. ";
-    expect(readable(text, [cite(text, "Ab **20 Personen**")])).toBe(
-      "Ab 20 Personen.[1] Sonst nicht.",
+  it("bleiben an ihrem Platz, wenn Markdown wegfällt", () => {
+    const text =
+      "## Pflicht\nAb **20 Personen**. Sonst:\n\n*   freiwillig\n    * selten ";
+    const citations = [
+      cite(text, "Ab **20 Personen**"),
+      cite(text, "freiwillig", { page: 4 }),
+      cite(text, "selten", { page: 5 }),
+    ];
+    expect(readable(text, citations)).toBe(
+      "Pflicht\nAb 20 Personen.[1] Sonst:\n\n- freiwillig[2]\n    - selten[3]",
     );
   });
 

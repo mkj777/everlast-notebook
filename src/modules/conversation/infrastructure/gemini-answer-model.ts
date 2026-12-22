@@ -32,15 +32,18 @@ export class GeminiAnswerModel implements AnswerModel {
     // Gilt für beide Versuche zusammen.
     const signal = AbortSignal.timeout(this.timing.answerMs);
     try {
-      const blocks = await this.request(input, signal).catch(async (error) => {
+      const first = await this.request(input, signal).catch((error) => {
         // „High demand“ ist meist nach Sekunden vorbei.
         if (error?.status !== UNAVAILABLE) throw error;
+        return "unavailable" as const;
+      });
+      if (first === "unavailable")
         await new Promise((resolve) =>
           setTimeout(resolve, this.timing.retryAfterMs),
         );
-        return this.request(input, signal);
-      });
-      return read(blocks);
+      // Manchmal fehlen einer richtigen Antwort alle Zitate. Ohne Beleg zeigt die App sie nicht.
+      else if (!first || first.citations.length > 0) return first;
+      return await this.request(input, signal);
     } catch (error) {
       throw new AnswerModelError(signal.aborted ? "timeout" : classify(error), {
         cause: error,
@@ -84,11 +87,13 @@ export class GeminiAnswerModel implements AnswerModel {
       },
       { signal, maxRetries: 0 },
     );
-    return steps
-      .flatMap((step) =>
-        step.type === "model_output" ? (step.content ?? []) : [],
-      )
-      .filter((block) => block.type === "text");
+    return read(
+      steps
+        .flatMap((step) =>
+          step.type === "model_output" ? (step.content ?? []) : [],
+        )
+        .filter((block) => block.type === "text"),
+    );
   }
 }
 

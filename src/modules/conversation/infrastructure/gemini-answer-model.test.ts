@@ -27,6 +27,18 @@ const says =
       status: "completed",
       steps: [{ type: "file_search_call" }, { type: "model_output", content }],
     });
+const CITED = {
+  type: "text",
+  text: "Ja.",
+  annotations: [
+    {
+      type: "file_citation",
+      page_number: 1,
+      source: "Ja, das gilt.",
+      custom_metadata: { source_id: "a" },
+    },
+  ],
+};
 const refuse = (status: number) => async () =>
   Response.json({ error: { code: status, message: "Nein" } }, { status });
 
@@ -44,7 +56,7 @@ const ask = (answerMs = 5_000) =>
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert nichts bei Google", async () => {
-  const bodies = google(says({ type: "text", text: "Ja." }));
+  const bodies = google(says(CITED));
   await ask();
   expect(bodies).toMatchObject([
     {
@@ -113,17 +125,29 @@ it("fehlende Angaben machen ein Zitat ungültig, aber nicht kaputt", async () =>
 });
 
 it("erkennt das Codewort für „steht nicht in den Quellen“", async () => {
-  google(says({ type: "text", text: "KEINE_PASSENDE_STELLE." }));
+  const bodies = google(says({ type: "text", text: "KEINE_PASSENDE_STELLE." }));
   await expect(ask()).resolves.toBeNull();
+  expect(bodies).toHaveLength(1);
 });
 
 it("überlastet: genau ein neuer Versuch", async () => {
-  const again = google(refuse(503), says({ type: "text", text: "Ja." }));
+  const again = google(refuse(503), says(CITED));
   await expect(ask()).resolves.toMatchObject({ text: "Ja." });
   expect(again).toHaveLength(2);
 
   const never = google(refuse(503));
   await expect(ask()).rejects.toMatchObject({ failure: "overloaded" });
+  expect(never).toHaveLength(2);
+});
+
+it("ohne ein einziges Zitat fragt es genau einmal nach", async () => {
+  const bare = says({ type: "text", text: "Ja." });
+  const again = google(bare, says(CITED));
+  expect((await ask())?.citations).toHaveLength(1);
+  expect(again).toHaveLength(2);
+
+  const never = google(bare);
+  expect((await ask())?.citations).toEqual([]);
   expect(never).toHaveLength(2);
 });
 

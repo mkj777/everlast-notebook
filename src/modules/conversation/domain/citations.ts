@@ -60,8 +60,15 @@ export function citeAnswer(
   return { kind: "answer", text, citations };
 }
 
-/** Das Modell soll ohne Markdown schreiben. Hält es sich nicht daran, stören wenigstens keine Sternchen. */
-const plain = (text: string) => text.replaceAll("**", "");
+/**
+ * Das Modell gliedert mit Markdown. Zu sehen ist nur Text: Listen lesen sich auch so, Sternchen und Rauten
+ * stören.
+ */
+const plain = (text: string) =>
+  text
+    .replaceAll("**", "")
+    .replace(/^( *)\* +/gm, "$1- ")
+    .replace(/^#+ +/gm, "");
 
 /** Das Zitat endet vor dem Satzzeichen, die Ziffer gehört dahinter. */
 function afterSentence(text: string, end: number): number {

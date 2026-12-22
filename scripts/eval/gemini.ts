@@ -1,4 +1,8 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
+import {
+  NO_MATCH as NOT_FOUND,
+  SYSTEM_PROMPT,
+} from "../../src/modules/conversation/infrastructure/answer-prompt.ts";
 import { loadApiKey } from "./key.ts";
 
 export type Mode = "text" | "json";
@@ -15,12 +19,12 @@ export type Answer = {
 
 export const ai = new GoogleGenAI({ apiKey: loadApiKey() });
 
-const NOT_FOUND = "KEINE_PASSENDE_STELLE";
 const RULES =
   "Beantworte die Frage ausschließlich mit den Quellen aus File Search. Nutze kein eigenes Wissen. " +
   "Antworte kurz und in der Sprache der Frage. Steht die Antwort nicht in den Quellen, ";
 const SYSTEM: Record<Mode, string> = {
-  text: `${RULES}antworte nur mit: ${NOT_FOUND}`,
+  // Genau der Prompt der App. Schon ein Halbsatz mehr kann die Zitate kosten.
+  text: SYSTEM_PROMPT,
   json: `${RULES}setze found auf false und lass answer leer.`,
 };
 const SCHEMA = {
@@ -33,6 +37,8 @@ const SCHEMA = {
 export const limits = new Set<string>();
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const imported = new Set<string>();
 
 /** Lädt ein PDF in den Store und wartet, bis es durchsuchbar ist. */
 export async function importPdf(
@@ -67,6 +73,7 @@ export async function importPdf(
   }
   if (op.error)
     throw new Error(`Import von ${sourceId}: ${JSON.stringify(op.error)}`);
+  imported.add(sourceId);
   return { document: op.response!.documentName!, ms: Date.now() - start };
 }
 
@@ -128,7 +135,16 @@ export async function ask(
             content: [{ type: "text" as const, text: turn.text }],
           }),
         ),
-        tools: [{ type: "file_search", file_search_store_names: [store] }],
+        tools: [
+          {
+            type: "file_search",
+            file_search_store_names: [store],
+            // Wie in der App, die damit nur in bereiten Quellen sucht.
+            metadata_filter: [...imported]
+              .map((id) => `source_id="${id}"`)
+              .join(" OR "),
+          },
+        ],
         generation_config: { thinking_level: "low" },
         ...(mode === "json" && {
           response_format: {

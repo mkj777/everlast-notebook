@@ -3,3 +3,7 @@ allowBuilds:
   protobufjs: false
   sharp: false
   unrs-resolver: false
+# @vercel/cli-config legt zod auf 4.1.11 fest, mit GHSA-mrhx-c7xc-m3w5. Kann weg, sobald @vercel/schedules
+# @vercel/oidc ab Version 6 benutzt.
+overrides:
+  "@vercel/cli-config>zod": ^4.6.7

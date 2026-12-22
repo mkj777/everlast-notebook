@@ -99,6 +99,14 @@ describe("Text, den die Suche anders liest als pdf.js", () => {
     ]);
   });
 
+  it("eine sehr lange Punktreihe davor hält die Suche nicht auf", () => {
+    const sentence = "Die Kaution wird verzinst.";
+    const page = { page: 1, items: [`${".".repeat(90_000)} x${sentence}`] };
+    const start = performance.now();
+    expect(marked(quote(sentence), [page])).toEqual([sentence]);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
   it("markiert nichts, wenn der Satz nicht dasteht", () => {
     const items = ["Die Frist beträgt zwei Wochen ab Zugang der Kündigung."];
     const pages = [{ page: 1, items }];

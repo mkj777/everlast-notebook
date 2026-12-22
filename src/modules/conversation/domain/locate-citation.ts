@@ -15,6 +15,8 @@ export type TextRange = {
 const SEED = 8;
 /** Weiter weg vom erwarteten Platz ist ein kurzer Treffer Zufall. */
 const NEAR = 300;
+/** Zeichen für Zeichen geprüft: `[…]*$` bräuchte bei langen Punktreihen quadratisch viel Zeit. */
+const PUNCTUATION = /[^\p{L}\p{N}\s]/u;
 /** Ist weniger vom Satz zu finden, wäre die Markierung geraten. */
 const MIN_FOUND = 0.6;
 
@@ -186,10 +188,10 @@ function toRanges(
     const text = pages.find(({ page }) => page === range.page)!.items[
       range.item
     ]!;
-    range.start -= /[^\p{L}\p{N}\s]*$/u.exec(
-      text.slice(0, range.start),
-    )![0].length;
-    range.end += /^[^\p{L}\p{N}\s]*/u.exec(text.slice(range.end))![0].length;
+    while (range.start > 0 && PUNCTUATION.test(text[range.start - 1]!))
+      range.start--;
+    while (range.end < text.length && PUNCTUATION.test(text[range.end]!))
+      range.end++;
   }
   return ranges;
 }

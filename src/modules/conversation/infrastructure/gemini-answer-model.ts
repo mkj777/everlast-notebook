@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { AnswerModelError, type AnswerModel } from "../application/ports";
 import type { Turn } from "../domain/context";
-import { NO_MATCH, SYSTEM_PROMPT } from "./answer-prompt";
+import { NO_MATCH, NO_MATCH_BEFORE, SYSTEM_PROMPT } from "./answer-prompt";
 
 const MODEL = "gemini-3.5-flash-lite";
 /** Einzelne Anfragen hingen bei der Messung (ADR 002). Der Rest der 60 s der Route gehört der Datenbank. */
@@ -82,7 +82,7 @@ export class GeminiAnswerModel implements AnswerModel {
             role === "user"
               ? ("user_input" as const)
               : ("model_output" as const),
-          content: [{ type: "text" as const, text: text ?? NO_MATCH }],
+          content: [{ type: "text" as const, text: text ?? NO_MATCH_BEFORE }],
         })),
         tools: [
           {

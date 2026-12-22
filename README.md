@@ -56,11 +56,25 @@ pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx --dry-run
 
 **Kein Pausieren:** Supabase pausiert Gratis-Projekte nach sieben Tagen mit wenig Aktivität. Ein Zeitplan in `vercel.json` fragt deshalb alle vier Stunden die Datenbank ab. Die Funktion dahinter hat auf Vercel keine öffentliche URL.
 
+**Testzugang:** Zwei Befehle bedienen die laufende App wie ein Nutzer im Browser.
+
+```bash
+pnpm demo:fill   # legt das Beispiel-Notebook „Ferienhaus am See“ an
+pnpm smoke       # Rauchtest: anmelden, PDF hochladen, Frage stellen, Zitat öffnen
+```
+
+Beide fragen nach Adresse, E-Mail und Passwort und zeigen davon nichts an, auch nicht in Fehlern. In Git Bash können sie die Eingabe nicht immer verstecken und brechen dann ab, PowerShell geht immer. Scheitert ein Schritt, steht da, welcher und warum, und der Befehl endet mit einem Fehlercode.
+
+- `demo:fill` stellt die Beispielfragen dem echten Modell. Ein zweiter Lauf ergänzt nur, was fehlt. Liegen im Notebook eigene Dateien oder Fragen, die der Befehl nicht zuordnen kann, ändert er nichts.
+- `smoke` arbeitet in einem eigenen Notebook und löscht es am Ende. Er läuft nicht in der CI, denn dort gibt es keine Zugangsdaten für die Live-App.
+- Das PDF entsteht mit `pnpm demo:pdf` aus [`gaestemappe.html`](scripts/demo/gaestemappe.html). Wer es austauscht, passt die Fragen in [`sample.ts`](scripts/demo/sample.ts) an.
+
 ## Sicherheit
 
 Die App wird vor der Abgabe gezielt auf Schwachstellen geprüft. Jeder Bericht nennt die Funde mit Schwere und Status, und auch, was in Ordnung war:
 
 - [Audit 1: Login, Sessions und Zugriffsschutz](docs/security/audit-01-auth.md)
+- [Audit 2: Uploads, Storage und PDF-Verarbeitung](docs/security/audit-02-uploads.md)
 
 ## Prüfen
 

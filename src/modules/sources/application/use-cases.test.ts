@@ -319,6 +319,18 @@ describe("Löschen", () => {
     expect([w.rows.size, w.blobs.size, documents().length]).toEqual([0, 0, 0]);
   });
 
+  it("entfernt auch eine Datei, deren Upload während des Löschens fertig wird", async () => {
+    const { id, path } = w.addSource();
+    const removeRow = w.records.remove;
+    // Bis die Zeile weg ist, nimmt der Storage die Datei an.
+    vi.spyOn(w.records, "remove").mockImplementationOnce(async (sourceId) => {
+      w.blobs.set(path, pdf);
+      await removeRow(sourceId);
+    });
+    await removeSource(id, w.deps);
+    expect([w.rows.size, w.blobs.size]).toEqual([0, 0]);
+  });
+
   it("behält die Quelle, wenn das Dokument sich nicht löschen lässt", async () => {
     const { id } = w.addSource({}, pdf);
     await run(id);

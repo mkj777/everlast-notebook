@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 /** Auch für fremde Notebooks. Dass es sie gibt, geht niemanden etwas an. */
 export default function NotebookNotFound() {
   return (
-    <main className="flex min-h-dvh p-safe">
+    <main className="flex min-h-dvh flex-col p-safe">
       {/* Hier gibt es keine Seitenleiste, deshalb sitzt er wie auf der Startseite. */}
       <div className="relative">
         <div className="absolute top-2 right-2">

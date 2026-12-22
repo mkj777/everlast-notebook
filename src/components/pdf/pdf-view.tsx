@@ -132,7 +132,11 @@ export function PdfView({
 
   /** Seite und Höhe darauf, wo der Blick liegt. Bleibt beim Ändern der Breite stehen. */
   const place = useRef({ page: 1, share: 0 });
+  /** Breite, für die `place` gilt. */
+  const placedWidth = useRef(0);
   const follow = useCallback(() => {
+    // Safari scrollt beim Drehen des Handys, bevor der ResizeObserver unten läuft. Die Stelle wäre verloren.
+    if (list.current!.clientWidth !== placedWidth.current) return;
     place.current = placeAt(scroller.current!, list.current!);
     onPage(place.current.page);
     // Die Seite kann schon fertig sein, bevor man zu ihr scrollt.
@@ -143,11 +147,11 @@ export function PdfView({
     const view = scroller.current;
     const pages = list.current;
     if (!pdf || !view || !pages) return;
-    let before = pages.clientWidth;
+    placedWidth.current = pages.clientWidth;
     const observer = new ResizeObserver(() => {
       setWidth(pages.clientWidth);
-      if (pages.clientWidth === before) return;
-      before = pages.clientWidth;
+      if (pages.clientWidth === placedWidth.current) return;
+      placedWidth.current = pages.clientWidth;
       const page = pages.children[place.current.page - 1] as HTMLElement;
       view.scrollTo({
         top:

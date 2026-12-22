@@ -131,7 +131,7 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 
 | Breite | Aufteilung |
 | --- | --- |
-| ab 375 px | Ein Bereich zur Zeit, oben die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, das Kreuz führt dorthin zurück, wo man herkam: „Zurück zum Chat“ oder „Zurück zu den Dateien“ |
+| ab 375 px | Ein Bereich zur Zeit, oben die Tabs „Dateien“ und „Chat“. Ein Dokument füllt den Bildschirm, das Kreuz führt dorthin zurück, wo man herkam: „Zurück zum Chat“ oder „Zurück zu den Dateien“. Die Zurück-Geste des Handys tut dasselbe |
 | `tablet`, ab 768 px | Zwei gleich breite Bereiche. Der Chat bleibt stehen, daneben liegen Dateien oder Dokument |
 | `desktop`, ab 1200 px | Dateien (`rail`), Chat und Dokument. Ist keines offen, bekommt der Chat den Platz, sein Text bleibt in der Lesespalte (`reading`) |
 
@@ -147,7 +147,10 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 └─────────────────┘ └──────────┴──────────┘ └────────┴──────────┴─┴──────┴─┘
 ```
 
-- Jeder Bereich scrollt für sich, das Eingabefeld bleibt unten. Höhen rechnen mit `dvh`, das gleicht die Leisten des Browsers aus. Die Bildschirmtastatur verkleinert `dvh` nicht, deshalb wird das Eingabefeld mit offener Tastatur eigens geprüft.
+- Jeder Bereich scrollt für sich, das Eingabefeld bleibt unten. Höhen rechnen mit `dvh`, das gleicht die Leisten des Browsers aus.
+- **Tastatur:** Das Eingabefeld bleibt darüber. Auf Android verkleinert sie `dvh` (`interactiveWidget` in `layout.tsx`), auf iOS passt `use-above-keyboard.ts` die Höhe an. Nach dem Senden geht sie auf Touchgeräten zu, damit die Antwort Platz hat.
+- **Wenig Höhe:** Im Notebook unter 480 px (`short:`) scrollt ein Bereich als Ganzes statt nur die Kacheln. Unter 240 px (`tiny:`) fallen Tabs und Kopf des Chats weg, damit das Eingabefeld passt.
+- **Rand der Seite:** `p-safe`, also 8 px oder so viel, wie Kerbe und Home-Leiste brauchen.
 - Kein waagerechtes Scrollen. Rasterspalten sind `minmax(0, 1fr)` (`grid-cols-1`), lange Dateinamen brechen in der Kachel um und werden in der Kopfzeile gekürzt.
 - Abstände zwischen Geschwistern kommen aus `gap` am Elternelement. Je weiter zwei Dinge auseinandergehören, desto größer: 8 px zwischen Belegen, 16 px zwischen Frage und Antwort, 40 px zur nächsten Frage.
 

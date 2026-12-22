@@ -550,35 +550,34 @@ test("300 Seiten: gezeichnet wird nur, was in der Nähe ist", async ({
   expect(await height()).toBe(before);
 });
 
-test("auf dem Handy: füllt den Bildschirm und führt an dieselbe Stelle zurück", async ({
-  page,
-  user,
-  notebookId,
-}) => {
-  const bdsg = await addPdf(user.id, notebookId, retrieval("bdsg"), LAW);
-  for (const id of ["bdsg-kamera", "bdsg-diebstahl", "bdsg-dienstsitz"])
-    await addAnswer(user.id, notebookId, id, realAnswer(id, { bdsg }));
-  await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto(`/notebooks/${notebookId}`);
-  const log = page.getByRole("log", { name: "Verlauf" });
-  await cite(page, "bdsg-kamera").scrollIntoViewIfNeeded();
-  const before = await log.evaluate((view) => view.scrollTop);
-  await cite(page, "bdsg-kamera").click();
-  await expect(log).toBeHidden();
-  await expect(mark(page).first()).toBeInViewport();
-  const box = await viewer(page).boundingBox();
-  expect(box!.width).toBeGreaterThan(350);
-  expect(box!.height).toBeGreaterThan(680);
-  const overflow = await page.evaluate(() =>
-    [
-      document.documentElement,
-      ...document.querySelectorAll("section, [role=region]"),
-    ].map((part) => part.scrollWidth - part.clientWidth),
-  );
-  expect(Math.max(...overflow)).toBe(0);
+test(
+  "auf dem Handy: füllt den Bildschirm und führt an dieselbe Stelle zurück",
+  { tag: "@handy" },
+  async ({ page, user, notebookId }) => {
+    const bdsg = await addPdf(user.id, notebookId, retrieval("bdsg"), LAW);
+    for (const id of ["bdsg-kamera", "bdsg-diebstahl", "bdsg-dienstsitz"])
+      await addAnswer(user.id, notebookId, id, realAnswer(id, { bdsg }));
+    await page.goto(`/notebooks/${notebookId}`);
+    const log = page.getByRole("log", { name: "Verlauf" });
+    await cite(page, "bdsg-kamera").scrollIntoViewIfNeeded();
+    const before = await log.evaluate((view) => view.scrollTop);
+    await cite(page, "bdsg-kamera").click();
+    await expect(log).toBeHidden();
+    await expect(mark(page).first()).toBeInViewport();
+    const box = await viewer(page).boundingBox();
+    expect(box!.width).toBeGreaterThan(350);
+    expect(box!.height).toBeGreaterThan(640);
+    const overflow = await page.evaluate(() =>
+      [
+        document.documentElement,
+        ...document.querySelectorAll("section, [role=region]"),
+      ].map((part) => part.scrollWidth - part.clientWidth),
+    );
+    expect(Math.max(...overflow)).toBe(0);
 
-  await page.getByRole("button", { name: "Zurück zum Chat" }).click();
-  await expect(cite(page, "bdsg-kamera")).toBeInViewport();
-  await expect(cite(page, "bdsg-kamera")).toBeFocused();
-  expect(await log.evaluate((view) => view.scrollTop)).toBe(before);
-});
+    await page.getByRole("button", { name: "Zurück zum Chat" }).click();
+    await expect(cite(page, "bdsg-kamera")).toBeInViewport();
+    await expect(cite(page, "bdsg-kamera")).toBeFocused();
+    expect(await log.evaluate((view) => view.scrollTop)).toBe(before);
+  },
+);

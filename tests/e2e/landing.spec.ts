@@ -63,6 +63,12 @@ test("mit der Tastatur zum Login und von dort zu den Notebooks", async ({
   await expect(page.getByRole("link", { name: "Anmelden" })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.waitForURL("/login");
+  // Zurück geht auch ohne den Browser.
+  await page.getByRole("link", { name: "Zurück zur Startseite" }).click();
+  await page.waitForURL("/");
+  await expect(page.getByText(HEADLINE)).toBeVisible();
+  await page.getByRole("link", { name: "Anmelden" }).click();
+  await page.waitForURL("/login");
   await submitLogin(page);
   await page.waitForURL("/");
   // Die Landingpage lag vorher unter derselben Adresse und darf nicht aus dem Speicher kommen.

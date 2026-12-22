@@ -57,6 +57,9 @@ export function Components() {
           >
             <p className="truncate text-label font-medium">everlast-notebook</p>
           </AppHeader>
+          <AppHeader back="Zurück zur Startseite">
+            <p className="truncate text-label font-medium">everlast-notebook</p>
+          </AppHeader>
         </div>
       </Group>
 

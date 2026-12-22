@@ -6,6 +6,15 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Die Anmeldung war die einzige Seite aus einer anderen App
+
+- **Problem:** Landingpage und Übersicht liegen offen auf dem schwarzen Grund. Dazwischen lag die Anmeldung mit zwei grauen Kästen und ohne Kopfzeile. Prüfer sehen genau diese drei Seiten zuerst.
+- **Ursache:** Sie ist älter als der gemeinsame Rahmen, und das Design-System nahm sie ausdrücklich davon aus.
+- **Lösung:** Sie bekommt den Rahmen und den Aufbau der Landingpage, an der Stelle des Bildes steht das Zeichen. Es verbindet die drei Seiten: Es wächst aus der Kopfzeile der Landingpage heraus und wandert nach dem Anmelden in die der Übersicht.
+- **Dabei gelernt:** Der Browser bewegt bei so einem Übergang Bilder, nicht die Zeichnung. Beim Verkleinern muss das alte Bild fliegen, beim Vergrößern das neue, sonst ist das Zeichen unterwegs unscharf. Deshalb gibt es zwei Klassen, `mark` und `mark-grow`.
+- **Verworfen:** kleines Zeichen, Überschrift und Formular auf einer Achse in der Mitte. Das war ruhiger, sah aber aus wie viele andere Anmeldeseiten.
+- **Beleg:** Bilder beider Varianten in [PR #71](https://github.com/mkj777/everlast-notebook/pull/71#issuecomment-7963182485), `tests/e2e/login.spec.ts`, `tests/e2e/motion.spec.ts`
+
 ### Eine Adresse, zwei Seiten
 
 - **Problem:** `/` zeigt ohne Anmeldung die Landingpage, mit Anmeldung die Notebooks. Im ersten Versuch fragte die Seite selbst, wer da ist. Danach blieb beim Zurückgehen aus einem Notebook kurz die alte Seite stehen, statt dass sofort die Übersicht erschien.

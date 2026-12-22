@@ -94,6 +94,55 @@ test("Falsches Passwort und unbekannte E-Mail ergeben dieselbe Meldung", async (
   await expect(page.getByRole("link", { name: "Anmelden" })).toBeVisible();
 });
 
+for (const [width, height] of [
+  [375, 667],
+  [430, 932],
+  [800, 1000],
+  [1024, 600],
+  [1440, 900],
+] as const) {
+  test(`Login bei ${width} × ${height}: Das Zeichen lässt das Formular frei, beim Fehler springt nichts`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/login");
+    // Wo die Linien liegen, nicht ihre Box: Die ist größer als das, was man sieht.
+    const layout = () =>
+      page.evaluate(() => {
+        const place = (selector: string) => {
+          const { left, right, top, bottom } = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return { left, right, top, bottom };
+        };
+        const mark = place('[data-mark="landing"]');
+        const unit = (mark.right - mark.left) / 32;
+        return {
+          form: place("form"),
+          button: place("form button"),
+          lines: {
+            left: mark.left + 3 * unit,
+            top: mark.top + 3.5 * unit,
+            bottom: mark.bottom - 3.5 * unit,
+          },
+          overflow:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        };
+      });
+    const before = await layout();
+    const { form, lines, overflow } = before;
+    expect(lines.left >= form.right || lines.top >= form.bottom).toBe(true);
+    // Unten schneidet das Fenster das Zeichen an.
+    expect(lines.bottom).toBeGreaterThan(height);
+    expect(overflow).toBe(0);
+
+    await submitLogin(page, { ...TEST_USER, password: "falsch" });
+    await expect(page.getByText(WRONG)).toBeVisible();
+    expect(await layout()).toEqual(before);
+  });
+}
+
 test("Nach zehn Versuchen hilft auch das richtige Passwort nicht", async ({
   page,
 }) => {

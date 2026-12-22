@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { FAREWELL, REPLAY } from "../../src/components/intro-script";
-import { openProfile, signIn, test } from "./test";
+import { openProfile, signIn, submitLogin, test } from "./test";
 
 test("Auftakt läuft einmal pro Sitzung von selbst zu Ende", async ({
   page,
@@ -127,6 +127,41 @@ test("Mit reduzierter Bewegung bewegt sich nichts", async ({ page }) => {
   await openProfile(page);
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL("/login");
+});
+
+test("Das Zeichen wächst aus der Landingpage und wandert nach dem Anmelden zurück", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      void transition.ready.then(() => {
+        const mark = document
+          .getAnimations()
+          .map(({ effect }) => effect as KeyframeEffect)
+          .find(
+            ({ pseudoElement }) =>
+              pseudoElement === "::view-transition-group(mark)",
+          );
+        // Der Start der Bewegung ist die Größe auf der alten Seite.
+        const from = mark?.getKeyframes()[0]?.width;
+        if (from) document.documentElement.dataset.flight = String(from);
+      });
+      return transition;
+    };
+  });
+  const root = page.locator("html");
+  await page.goto("/");
+  await expect(root).not.toHaveAttribute("data-intro");
+  await page.getByRole("link", { name: "Anmelden" }).click();
+  await expect(root).toHaveAttribute("data-flight", "32px");
+  await page.waitForURL("/login");
+  await submitLogin(page);
+  await page.waitForURL("/");
+  await expect
+    .poll(async () => parseFloat((await root.getAttribute("data-flight"))!))
+    .toBeGreaterThan(300);
 });
 
 test("Das Icon im Tab lädt auch ohne Session", async ({ page, request }) => {

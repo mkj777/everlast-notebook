@@ -42,14 +42,14 @@ Daran erkennt man einen Verstoß:
 
 | Platz | Was dort steht |
 | --- | --- |
-| Links außen | Der Weg zurück: Zeichen und „Notebooks“, auf dem Handy ein Pfeil. In der Übersicht nur das Zeichen, dort geht es nicht weiter hoch |
+| Links außen | Der Weg zurück: Zeichen und „Notebooks“, auf dem Handy ein Pfeil. In der Übersicht und auf der Landingpage nur das Zeichen, dort geht es nicht weiter hoch. Beim Login ein Pfeil zur Landingpage |
 | Daneben | Wo man ist: die Überschrift der Seite. Im Notebook sein Titel, dahinter das Menü mit allem, was das ganze Notebook betrifft: „Umbenennen“, „Verlauf leeren“, „Löschen“ |
 | Rechts | Hinzufügen: „Notebook“ oder „Datei“. Gibt es noch nichts, steht der Button groß in der Mitte und hier nicht |
 | Rechts außen | Das [Profil](#profil). Ohne Anmeldung stattdessen „Anmelden“ |
 
 - **Ein Titel, eine Zeile:** Lange Titel werden gekürzt. Ganz steht er im Feld zum Umbenennen und in der Übersicht.
 - **Dokument:** Es hat einen eigenen Kopf mit Name, Seite und Blättern. Auf dem Handy füllt es den Bildschirm. Dort ersetzt dieser Kopf den Rahmen, und der Pfeil links führt zurück. Hinzufügen und Profil fehlen so lange. Ab `tablet` bleibt der Rahmen stehen, und ein Kreuz rechts schließt den Bereich.
-- **Login:** Hat keinen Rahmen. Man ist noch nirgends, und das große Zeichen steht schon da.
+- **Login:** Hatte früher keinen Rahmen und wirkte deshalb zwischen Landingpage und Übersicht wie eine fremde Seite. Jetzt bleibt die Kopfzeile auf dem ganzen Weg stehen. Statt des Zeichens steht dort der Pfeil, denn das Zeichen ist gerade groß auf der Seite.
 - **Status und Fehler** stehen dort, wo sie entstehen, nie im Rahmen. Nur eine ungültige Eingabe beim Umbenennen steht unter ihrem Feld.
 - **Eine neue Ansicht** setzt `AppHeader` ein, gibt ihm ihre Überschrift und höchstens eine Aktion.
 
@@ -97,9 +97,9 @@ Zwei Linien, Frage und Quelle, schwingen von außen ein und treffen sich an der 
 
 | Ton | Farben | Wo |
 | --- | --- | --- |
-| `duo` | `ink` und `accent` | Kopfzeile, Warten, Auftakt |
+| `duo` | `ink` und `accent` | Kopfzeile, Warten, Auftakt, groß beim Login |
 | `mono` | Schriftfarbe, die Quelle schwächer | Im Button |
-| `quiet` | `surface-hover` und `accent-soft` | Groß auf der Login-Seite, solange nichts passiert |
+| `quiet` | `surface-hover` und `accent-soft` | Leerer Chat, Seite nicht gefunden |
 
 | Zustand | Bedeutung |
 | --- | --- |
@@ -121,7 +121,7 @@ Bewegung zeigt, was die App gerade tut. Ohne Anlass bewegt sich nichts, und niem
 | Warten | Linien laufen in einer Schleife hin und zurück, die zweite 320 ms später | 3,6 s je Runde | `flow` |
 | Antwort ist da | Linien ziehen sich in die Mitte zurück, die Antwort blendet ein | `move`, dann 480 ms | `flow`, `enter` |
 | Zitat geöffnet | Grün zieht sich über die Stelle | 480 ms | `enter` |
-| Anmelden | siehe [Login und Logout](#login-und-logout) | | |
+| Von der Landingpage zum Login und nach dem Anmelden | Das Zeichen wächst aus der Kopfzeile und wandert dorthin zurück, siehe [Login und Logout](#login-und-logout) | `flow` | `flow` |
 
 - **Auftakt:** Einmal pro Sitzung eines Tabs, auf der ersten Seite. Klick, Taste oder Eingabe überspringen ihn. Er landet auf dem Zeichen mit `landing`. Ist keins zu sehen, blendet er aus.
 - **Aus der Schleife heraus:** Endet das Warten, laufen die Linien von dort weiter, wo sie gerade sind. Es gibt keinen Sprung zurück an den Anfang.
@@ -149,20 +149,25 @@ Zeigt `/` ohne Anmeldung. Mit Anmeldung stehen dort die Notebooks. Sie erklärt 
 
 - **Inhalt:** Kopfzeile mit „Anmelden“, ein Satz, drei Schritte, ein Bild der App. Mehr kommt nicht dazu.
 - **„Anmelden“ statt „Testen“:** Eine Registrierung gibt es nicht. Der Hinweis „Zugänge legt der Betreiber an.“ steht deshalb gleich unter dem Satz.
-- **Überschrift:** auf dem Handy `text-display`, ab `tablet` 64 px. So groß ist Schrift nur hier.
+- **Überschrift:** auf dem Handy `text-display`, ab `tablet` 64 px. So groß ist Schrift nur hier und beim Login.
 - **Schritte:** je ein Icon in `accent` und wenige Worte, ohne Kachel, denn man kann sie nicht anklicken.
 - **Bild:** Füllt den Rest des Fensters und wird unten abgeschnitten. Am Handy zeigt der Ausschnitt die markierte Stelle statt der ganzen, dann unlesbaren App.
 - **Bild erneuern,** wenn sich das Notebook sichtbar ändert: lokale Supabase starten, die Umgebungsvariablen wie für die Browsertests setzen, `pnpm build`, dann `pnpm landing:image`. Zu sehen sind nur die Beispieldateien aus dem Repo. Gemini ist nicht nötig.
 
 ## Login und Logout
 
-Zwei Bereiche wie in der App: links das große Zeichen, rechts das Formular. Auf dem Handy liegt das Zeichen darüber.
+Liegt offen auf dem Grund wie die Landingpage. Kopfzeile, Ränder und Überschrift sitzen genau wie dort, und an der Stelle ihres Bildes steht das Zeichen, groß und in `duo`. Der Rand des Fensters schneidet es unten an, wie das Bild. Kästen und erklärender Text fehlen.
+
+- **Aufteilung:** Im Querformat ab `tablet` steht das Formular links und das Zeichen daneben. Sonst steht das Zeichen darunter und füllt den Rest. So bleibt das Formular mit offener Tastatur oben im Bild.
+- **Ausrichtung:** Nebeneinander beginnt das Zeichen auf der Höhe der Überschrift, darunter ist es so breit wie der Inhalt. Es ragt nie ins Formular.
+- **Zurück:** Der Pfeil in der Kopfzeile führt zur Landingpage.
 
 | Zustand | Formular | Zeichen |
 | --- | --- | --- |
-| Ruhe | | `quiet`, ruht |
-| Klick, lädt | Button zeigt das Zeichen, der Name bleibt | wird hell und sucht |
-| Falsches Passwort | Beide Felder mit Rahmen in `danger`, eine Meldung darunter. Ihr Platz ist immer frei, nichts rutscht | verblasst, die Linien finden nicht zusammen |
+| Von der Landingpage | | wächst aus ihrer Kopfzeile heraus |
+| Ruhe | | ruht |
+| Klick, lädt | Button zeigt das Zeichen, der Name bleibt | sucht |
+| Falsches Passwort | Beide Felder mit Rahmen in `danger`, die Meldung unter dem Button. Ihr Platz ist immer frei, nichts rutscht | Die Linien finden nicht zusammen |
 | Erfolg | Die Startseite ist sofort da | wandert in ihre Kopfzeile |
 
 Abmelden kann man sich im [Profil](#profil). Dabei geht das Formular sofort an den Server. Ein Vorhang nimmt die Inhalte aus dem Bild, die Linien laufen auseinander. Antwortet der Server vorher, spielt die Login-Seite den Rest ihres Weges. Holt der Browser die alte Seite über „Zurück“ aus dem Speicher, lädt sie neu und landet beim Login.
@@ -181,7 +186,7 @@ Ein Button mit dem Icon `UserRound`, 44 × 44 px groß. Er öffnet ein Popover m
 | Fläche | Token | Wo |
 | --- | --- | --- |
 | Grund | `canvas` | Hinter allem. Kopfzeile, Notebooks und Dateien liegen direkt darauf |
-| Bereich | `surface rounded-panel` | Chat, Dokument, Dialog, Login, Notebook ohne Dateien |
+| Bereich | `surface rounded-panel` | Chat, Dokument, Dialog, Notebook ohne Dateien |
 | Element | `surface-raised rounded-control` | Kachel, Feld, Standardbutton. Unter der Maus `surface-hover` |
 | Papier | `paper rounded-paper` | Seite des geöffneten Dokuments. Was darauf steht, steht so in der Datei |
 
@@ -279,7 +284,7 @@ Eine Schrift: **Hanken Grotesk**. Sie ist ruhig, gut lesbar und wirkt auch in kl
 
 | Rolle | Klasse |
 | --- | --- |
-| Login | `text-display`, einmal pro Seite |
+| Überschrift von Landingpage und Login | `text-display`, ab `tablet` 64 px. Einmal pro Seite |
 | Überschrift in der Kopfzeile, Titel eines Notebooks, eines Dialogs, einer Meldung | `text-title` |
 | Frage, Antwort, Text im Feld | `text-body`, ist Standard |
 | Dateiname, Button, Tab, Menü | `text-label font-medium` |

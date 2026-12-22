@@ -64,8 +64,11 @@ test("fragen, Antwort mit Zitaten lesen, neu laden", async ({
 
   const answer = exchange(page, "langsam zurückgeben?");
   const check = async () => {
-    await expect(answer).toContainText("höchstens 14 Tage.Zitat 1");
-    await expect(answer).toContainText("der volle Preis.Zitat 2");
+    await expect(answer).toContainText("höchstens 14 Tage.1");
+    await expect(answer).toContainText("der volle Preis.2");
+    await expect(
+      answer.getByRole("button", { name: "Zitat 1, Mietvertrag" }),
+    ).toBeVisible();
     const references = answer
       .getByRole("list", { name: "Belege" })
       .getByRole("listitem");

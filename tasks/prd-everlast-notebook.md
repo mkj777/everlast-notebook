@@ -251,11 +251,11 @@ _Erledigt am 21.12.2026. Seit US-024 sucht die App selbst._
   - Funde aus den Reviews
 
   Ein wiederholbares Skript erzeugt sie, und jede Zahl hat Stand und Quelle. Gemessen, nicht geschätzt. Ins Repo kommen nur zusammengefasste Werte, keine Transkripte oder persönlichen Daten
-- [ ] Weitere Abschnitte:
+- [x] Weitere Abschnitte:
   - Architektur (DDD-Diagramm, Links auf `docs/decisions/`)
   - Werkzeugwahl (übernommen oder selbst gebaut, mit Begründung)
   - Sicherheit (Links auf `docs/security/`)
-  - Start, Tests, Deployment (von einem frischen Klon aus nachvollzogen)
+  - Start, Tests, Deployment (von einem frischen Klon aus nachvollzogen, `supabase start` auf leerer Datenbank in der CI)
   - Grenzen
 - [ ] Auf GitHub geprüft, auf Desktop und Handy: Diagramme, Links und Bilder funktionieren
 

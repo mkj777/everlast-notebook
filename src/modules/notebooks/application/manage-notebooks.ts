@@ -43,6 +43,16 @@ export async function deleteNotebook(
   },
 ): Promise<boolean> {
   if (!(await removeNotebookContents(notebookId, deps.sources))) return false;
-  await deps.records.remove(notebookId);
+  const left = await deps.records.remove(notebookId);
+  // Lief währenddessen ein Upload, kamen nach dem Aufräumen noch eine Datei oder ein Store dazu. Ab jetzt
+  // nimmt die Datenbank nichts mehr an, deshalb reicht ein zweites Mal.
+  const { files, index } = deps.sources;
+  const swept = await Promise.allSettled([
+    files.remove(left.paths),
+    left.store && index.removeStore(left.store),
+  ]);
+  for (const result of swept)
+    if (result.status === "rejected")
+      console.error(`Reste von Notebook ${notebookId}`, result.reason);
   return true;
 }

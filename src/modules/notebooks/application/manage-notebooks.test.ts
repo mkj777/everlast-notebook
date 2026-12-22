@@ -50,7 +50,10 @@ async function world() {
     }),
   };
   const records = {
-    remove: vi.fn(async (id: string) => void titles.delete(id)),
+    remove: vi.fn(async (id: string) => {
+      titles.delete(id);
+      return { paths: [...blobs], store: store as string | null };
+    }),
   };
   return { titles, own, search, blobs, sources, records };
 }
@@ -98,6 +101,20 @@ it("löscht Dateien, Store und Notebook", async () => {
   expect(w.blobs.size).toBe(0);
   expect(w.search.stores.size).toBe(0);
   expect(w.titles.has(MINE)).toBe(false);
+});
+
+it("räumt auch weg, was ein laufender Upload während des Löschens anlegt", async () => {
+  w.sources.files.remove.mockImplementationOnce(async () => {
+    w.blobs.clear();
+    w.blobs.add("ich/spaet.pdf");
+    w.records.remove.mockResolvedValueOnce({
+      paths: ["ich/spaet.pdf"],
+      store: await w.search.createStore(),
+    });
+  });
+  expect(await deleteNotebook(MINE, w)).toBe(true);
+  expect(w.blobs.size).toBe(0);
+  expect(w.search.stores.size).toBe(0);
 });
 
 it("rührt ein fremdes Notebook nicht an", async () => {

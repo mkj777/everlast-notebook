@@ -69,11 +69,21 @@ export class SupabaseOwnNotebooks implements OwnNotebooks {
 export class SupabaseNotebookRecords implements NotebookRecords {
   constructor(private readonly admin: SupabaseClient) {}
 
-  async remove(notebookId: string): Promise<void> {
-    await this.admin
+  async remove(notebookId: string) {
+    // Die Quellen verschwinden mit der Zeile. Die Antwort zeigt sie noch so, wie sie davor waren.
+    const { data } = await this.admin
       .from("notebooks")
       .delete()
       .eq("id", notebookId)
+      .select("file_search_store, sources(storage_path)")
+      .maybeSingle<{
+        file_search_store: string | null;
+        sources: { storage_path: string }[];
+      }>()
       .throwOnError();
+    return {
+      paths: data?.sources.map((source) => source.storage_path) ?? [],
+      store: data?.file_search_store ?? null,
+    };
   }
 }

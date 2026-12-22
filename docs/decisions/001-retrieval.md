@@ -135,7 +135,7 @@ Ohne Zitat gibt es weiterhin keine Antwort. Gemessen mit 29 neuen Fragen auf Deu
 
 **Was offen bleibt:**
 - **Vergleiche:** „Was ist aufwendiger, der Login oder die Zitate?“ blieb in beiden Läufen ohne Antwort. Mit „Was ist wichtiger?“ als weiterem Beispiel kam sie ebenfalls zweimal nicht. Eine frühere Fassung des Prompts beantwortete sie einmal von einmal.
-- **Sehr knappe Fragen ohne Bezug:** „What is the hardest part?“ gelingt selten, auch ohne Verlauf. Mit „… of this task“ kam in vier von vier Versuchen eine Antwort. „Was fehlt?“ und „Wo ist der Haken?“ schwanken.
+- **Sehr knappe Fragen ohne Bezug:** „What is the hardest part?“ gelingt selten, auch ohne Verlauf. Mit „… of this task“ kam in vier von vier Versuchen eine Antwort. „Was fehlt?“ und „Wo ist der Haken?“ schwanken. Das löst #59: Dort bekommt das Modell einen Überblick über die Dateien.
 - **Codewort am Ende einer Antwort:** kam einmal vor (`advice-csf`). Die App zeigt dann „Dazu steht nichts in deinen Dateien“.
 
 Rohdaten: `scripts/eval/results/2026-12-22-einschaetzung-*.json`. Wiederholen mit `npm run eval -- --sets judgement --runs 2`, einen anderen Prompt misst `--prompt datei.txt`.

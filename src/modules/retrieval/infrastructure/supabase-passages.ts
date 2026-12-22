@@ -59,6 +59,13 @@ export class SupabaseOwnPassages implements OwnPassages {
 export class SupabasePassageRecords implements PassageRecords {
   constructor(private readonly admin: SupabaseClient) {}
 
+  async hasRoom(sourceId: string, count: number): Promise<boolean> {
+    const { data } = await this.admin
+      .rpc("passages_room", { in_source: sourceId, wanted: count })
+      .throwOnError();
+    return data === true;
+  }
+
   async save(sourceId: string, passages: EmbeddedPassage[]): Promise<void> {
     // Rückwärts: Der erste Abschnitt kommt mit dem letzten Paket. Bricht es vorher ab, gilt die Datei weiter
     // als nicht durchsuchbar, und der nächste Versuch ergänzt den Rest.

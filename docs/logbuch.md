@@ -6,6 +6,13 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Die Grenzen zählten nicht das, was sie begrenzen sollten
+
+- **Problem:** Das Review von PR #67 fand drei Lücken. Japanischer Text brauchte 8 KB pro Abschnitt statt 2,8 KB und hätte die Datenbank über 500 MB bringen können. Ein PDF konnte 18-mal so viel Text an Google schicken, wie gezählt wurde. Und war kein Platz mehr, bezahlte jedes Öffnen eines alten Notebooks dieselben Vektoren neu.
+- **Ursache:** Abschnitte wurden in Zeichen gemessen, gezählt wurde nur das Gezeichnete, und der Platz fiel erst beim Speichern auf.
+- **Lösung:** Abschnitte werden nach Bytes geteilt, pro Seite zählt das Größere aus Gezeichnetem und Text, und vor dem Nachholen fragt die App, ob noch Platz ist.
+- **Beleg:** `passages.test.ts`, `worker-pdf-reader.test.ts`, `ask-question.test.ts`, [PR #67](https://github.com/mkj777/everlast-notebook/pull/67)
+
 ### ⭐ Erst die fertige Suche, dann gezielt eine eigene
 
 - **Problem:** Bei Fragen über mehrere Dateien fehlten Belege, oder die App antwortete gar nicht. „Was haben die beiden gemeinsam?“ gelang nur manchmal.

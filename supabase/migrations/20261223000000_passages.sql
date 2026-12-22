@@ -12,12 +12,13 @@ create table public.passages (
   -- Gezählt ab 0. Nummer 0 kommt beim Speichern zuletzt: Gibt es sie, ist die Datei vollständig.
   position integer not null check (position >= 0),
   page integer not null check (page > 0),
-  content text not null check (char_length(content) between 1 and 1100),
+  -- Bytes und nicht Zeichen: Japanisch braucht drei pro Zeichen, und die Grenzen unten rechnen mit der Zeilengröße.
+  content text not null check (octet_length(content) between 1 and 1100),
   -- halfvec braucht mit 2 Bytes pro Zahl halb so viel Platz wie vector.
   embedding extensions.halfvec(768) not null,
   primary key (source_id, position)
 )
--- Eine Zeile hat rund 2,6 KB. Ohne diese Angabe läge jeder Vektor in einer zweiten Tabelle, und die Suche
+-- Eine Zeile hat höchstens rund 2,7 KB. Ohne diese Angabe läge jeder Vektor in einer zweiten Tabelle, und die Suche
 -- müsste ihn dort einzeln holen.
 with (toast_tuple_target = 8160);
 
@@ -38,18 +39,32 @@ create policy "Abschnitte eigener Quellen" on public.passages
 -- 130.000 Abschnitte sind rund 350 MB. Gezählt werden Zeilen und nicht Bytes, denn die Tabelle wird durch
 -- Löschen nicht kleiner, ihr Platz lässt sich aber wieder benutzen. Ein Nutzer bekommt höchstens die Hälfte,
 -- sonst könnte einer allein alle anderen am Hochladen hindern. Ein volles Notebook passt auch so hinein.
+--
+-- Die App fragt auch vorher, ob noch Platz ist, bevor sie für eine Datei von früher Vektoren bezahlt.
+create function public.passages_room(in_source uuid, wanted integer)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select (select count(*) from public.passages) + wanted <= 130000 and (
+    select count(*)
+    from public.passages as p
+    join public.sources as s on s.id = p.source_id
+    where s.user_id = (select user_id from public.sources where id = in_source)
+  ) + wanted <= 65000;
+$$;
+
+revoke execute on function public.passages_room from public, anon, authenticated;
+grant execute on function public.passages_room to service_role;
+
 create function public.limit_passages() returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
-  if (select count(*) from public.passages) > 130000 or (
-    select count(*)
-    from public.passages as p
-    join public.sources as s on s.id = p.source_id
-    -- Alle neuen Zeilen gehören zu einer Datei, die App speichert immer nur eine auf einmal.
-    where s.user_id = (select user_id from public.sources where id = (select source_id from added limit 1))
-  ) > 65000 then
+  -- Alle neuen Zeilen gehören zu einer Datei, die App speichert immer nur eine auf einmal.
+  if not public.passages_room((select source_id from added limit 1), 0) then
     raise exception 'passages_full';
   end if;
   return null;

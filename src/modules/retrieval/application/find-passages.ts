@@ -39,6 +39,7 @@ type IndexDeps = {
 /**
  * Sucht die Abschnitte, mit denen sich eine Frage beantworten lässt. Dateien von vor der eigenen Suche haben
  * noch keine. Sie werden dabei nachgeholt, und die Frage bekommt sie auch dann, wenn das Speichern scheitert.
+ * Nur wenn kein Platz mehr ist, bleiben sie außen vor: Sonst würden ihre Vektoren jedes Mal neu bezahlt.
  */
 export async function findPassages(
   { files, questions }: { files: File[]; questions: string[] },
@@ -95,7 +96,18 @@ async function indexFile(
   { embedder, passageRecords, readPages }: IndexDeps,
 ): Promise<EmbeddedPassage[]> {
   try {
-    const passages = await embedFile(file, await readPages(file.id), embedder);
+    const pages = await readPages(file.id);
+    const room = await passageRecords
+      .hasRoom(file.id, splitPages(pages).length)
+      .catch((error: unknown) => {
+        console.error(`Quelle ${file.id}: Platz nicht geprüft`, error);
+        return true;
+      });
+    if (!room) {
+      console.error(`Quelle ${file.id}: kein Platz für Abschnitte`);
+      return [];
+    }
+    const passages = await embedFile(file, pages, embedder);
     await passageRecords.save(file.id, passages).catch((error: unknown) => {
       console.error(`Quelle ${file.id}: Abschnitte nicht gespeichert`, error);
     });

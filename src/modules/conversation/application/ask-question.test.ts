@@ -272,9 +272,20 @@ describe("Antworten", () => {
     expect(embed).toHaveBeenCalledTimes(1);
   });
 
+  it("ohne Platz für die Abschnitte werden für eine Datei von früher keine Vektoren bezahlt", async () => {
+    passages.capacity = 0;
+    const embed = vi.spyOn(embedder, "embedPassages");
+    expect(await answerTo("Warum?")).toEqual({
+      kind: "error",
+      error: "failed",
+    });
+    expect(embed).not.toHaveBeenCalled();
+  });
+
   it("vor der Migration gibt es trotzdem eine Antwort", async () => {
     const missing = () => Promise.reject(new Error("Tabelle fehlt"));
     vi.spyOn(passages, "indexed").mockImplementation(missing);
+    vi.spyOn(passages, "hasRoom").mockImplementation(missing);
     vi.spyOn(passages, "save").mockImplementation(missing);
     expect(await answerTo("Warum?")).toMatchObject({ kind: "answer" });
   });

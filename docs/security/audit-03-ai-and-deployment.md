@@ -158,6 +158,8 @@ Wiederholen: `tests/live/prompt-injection.live.ts`, rund 100 Anfragen für rund 
 | Titel oder Branch-Name | Werden nirgends in ein Skript eingesetzt, der Branch-Name kommt als Variable |
 | Manipulierte Action | Alle sind auf einen Commit festgelegt |
 | Injection im Code eines eigenen PR | Das Modell darf nur lesen, der Fixer nur Dateien ändern. Das Token zum Pushen liegt auf einem anderen Runner, und Ausgaben mit Token werden nicht veröffentlicht |
+| Code aus dem PR, den die Prüfung des Fixers ausführt (seit #41) | Sie läuft in `fixer-test.yml` auf einem eigenen Runner ohne Secrets, das GitHub-Token darf nur lesen |
+| Bash-Funktion oder Variable, die das Modell dem Schritt „Patch“ hinterlässt (seit #41) | Der Schritt startet Bash mit `-p` und ohne `LD_AUDIT`, ein Test belegt es. `FIXER_TOKEN` liegt auf keinem Runner mit einem Modell |
 
 ## Nicht geprüft
 

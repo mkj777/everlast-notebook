@@ -99,8 +99,8 @@ export interface PdfReader {
     pdf: Blob,
     limits: { maxPages: number; maxChars: number },
   ): Promise<
-    /** `text` ist der Text aller Seiten. */
-    | { pageCount: number; hasText: boolean; text: string }
+    /** `pages` ist der Text jeder Seite. */
+    | { pageCount: number; hasText: boolean; pages: string[] }
     | { error: "damaged" | "password_protected" | "too_complex" }
   >;
 }

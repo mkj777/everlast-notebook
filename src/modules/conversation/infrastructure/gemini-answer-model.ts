@@ -4,6 +4,8 @@ import {
   NO_MATCH,
   NO_MATCH_BEFORE,
   overviewTurn,
+  passagesTurn,
+  readCitations,
   SYSTEM_PROMPT,
 } from "./answer-prompt";
 
@@ -24,7 +26,7 @@ const UNAVAILABLE = 503;
 
 type Input = Parameters<AnswerModel["answer"]>[0];
 
-/** Gemini mit File Search. Was dabei zu beachten ist, steht in docs/decisions/001-retrieval.md. */
+/** Eine Anfrage mit den ausgewählten Abschnitten. Wie sie entstehen, steht in docs/decisions/001-retrieval.md. */
 export class GeminiAnswerModel implements AnswerModel {
   private readonly ai: GoogleGenAI;
 
@@ -34,6 +36,8 @@ export class GeminiAnswerModel implements AnswerModel {
       answerMs: ANSWER_MS,
       retryAfterMs: RETRY_AFTER_MS,
     },
+    /** Mit `low` ist eine Frage um ein Viertel billiger, dafür fehlte öfter ein Beleg (ADR 001). */
+    private readonly thinking: "low" | "medium" = "medium",
   ) {
     this.ai = new GoogleGenAI({ apiKey });
   }
@@ -71,18 +75,19 @@ export class GeminiAnswerModel implements AnswerModel {
   }
 
   private async request(
-    { store, sourceIds, overview, turns }: Input,
+    { passages, overview, turns }: Input,
     signal: AbortSignal,
   ) {
     const { steps, status } = await this.ai.interactions.create(
       {
         model: MODEL,
-        // Sonst speichert Google Frage und Antwort einen Tag lang.
+        // Sonst speichert Google Frage und Antwort (ADR 002).
         store: false,
         // Eine Frage ist eine Anfrage, so rechnet auch das Limit.
         automatic_continuation: false,
         system_instruction: SYSTEM_PROMPT,
         input: [
+          { role: "user" as const, text: passagesTurn(passages) },
           { role: "user" as const, text: overviewTurn(overview) },
           ...turns,
         ].map(({ role, text }) => ({
@@ -92,76 +97,26 @@ export class GeminiAnswerModel implements AnswerModel {
               : ("model_output" as const),
           content: [{ type: "text" as const, text: text ?? NO_MATCH_BEFORE }],
         })),
-        tools: [
-          {
-            type: "file_search",
-            file_search_store_names: [store],
-            metadata_filter: sourceIds
-              .map((id) => `source_id="${id}"`)
-              .join(" OR "),
-          },
-        ],
         generation_config: {
-          thinking_level: "low",
+          thinking_level: this.thinking,
           max_output_tokens: MAX_OUTPUT_TOKENS,
         },
       },
       { signal, maxRetries: 0 },
     );
-    const found = read(
-      steps
-        .flatMap((step) =>
-          step.type === "model_output" ? (step.content ?? []) : [],
-        )
-        .filter((block) => block.type === "text"),
-    );
+    const text = steps
+      .flatMap((step) =>
+        step.type === "model_output" ? (step.content ?? []) : [],
+      )
+      .map((block) => (block.type === "text" ? block.text : ""))
+      .join("");
+    if (text.includes(NO_MATCH)) return null;
+    const found = readCitations(text, passages);
     // Am Limit bricht der Text mitten im Satz ab. Das soll man sehen.
-    return found && status === "incomplete"
+    return status === "incomplete"
       ? { ...found, text: `${found.text.trimEnd()} …` }
       : found;
   }
-}
-
-type TextBlock = {
-  text?: string;
-  annotations?: {
-    type: string;
-    start_index?: number;
-    end_index?: number;
-    page_number?: number;
-    source?: string;
-    custom_metadata?: Record<string, unknown>;
-  }[];
-};
-
-/** Der Text aller Blöcke und die Zitate darin, mit Positionen im ganzen Text. */
-function read(blocks: TextBlock[]) {
-  let text = "";
-  const citations = [];
-  for (const block of blocks) {
-    const own = block.text ?? "";
-    for (const annotation of block.annotations ?? []) {
-      // Es gibt auch `url_citation` auf Webseiten, aus denen das Modell sein Wissen hat. Das sind keine Belege.
-      if (annotation.type !== "file_citation") continue;
-      const sourceId = annotation.custom_metadata?.source_id;
-      citations.push({
-        sourceId: typeof sourceId === "string" ? sourceId : null,
-        page: annotation.page_number ?? null,
-        quotedText: annotation.source ?? "",
-        start: text.length + charactersIn(own, annotation.start_index ?? 0),
-        end: text.length + charactersIn(own, annotation.end_index ?? Infinity),
-      });
-    }
-    text += own;
-  }
-  return text.includes(NO_MATCH) ? null : { text, citations };
-}
-
-/** Google zählt in Bytes, JavaScript in Zeichen: „ä“ sind zwei Bytes und ein Zeichen, „🙂“ vier und zwei. */
-function charactersIn(text: string, bytes: number): number {
-  return new TextDecoder().decode(
-    new TextEncoder().encode(text).slice(0, bytes),
-  ).length;
 }
 
 function classify(error: unknown) {

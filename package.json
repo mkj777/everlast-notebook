@@ -14,7 +14,8 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "demo:pdf": "node scripts/demo/create-pdf.ts",
     "demo:fill": "node scripts/demo/fill.ts",
-    "smoke": "node scripts/demo/smoke.ts"
+    "smoke": "node scripts/demo/smoke.ts",
+    "measure": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/eval/resolve.ts scripts/eval/eval.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

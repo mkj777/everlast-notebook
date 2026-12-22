@@ -1,0 +1,1095 @@
+{
+  "date": "2026-12-22T16:14:25.123Z",
+  "thinking": "medium",
+  "usd": 0.18511847499999998,
+  "rows": [
+    {
+      "id": "1-gepaecktraeger",
+      "kind": "Nadel",
+      "group": "1",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "handbuch:88"
+      ],
+      "text": "Der Gepäckträger Kaimauer M wird alle 550 Kilometer geprüft, bei täglicher Nutzung im Winter doppelt so oft.",
+      "run": 1,
+      "ms": 1427,
+      "usd": 0.0031713249999999996
+    },
+    {
+      "id": "1-teilenummer",
+      "kind": "Nadel",
+      "group": "1",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "handbuch:133"
+      ],
+      "text": "Die Teilenummer RH-38084 gehört zur Baugruppe BG-133: Tretlager Förde L.",
+      "run": 1,
+      "ms": 1188,
+      "usd": 0.0028902124999999994
+    },
+    {
+      "id": "1-zwei-teile",
+      "kind": "Vergleich",
+      "group": "1",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "handbuch:44",
+        "handbuch:262"
+      ],
+      "text": "BG-044 wird fester angezogen, da ihre Schrauben mit 51 Newtonmetern angezogen werden, während die Schrauben von BG-262 mit 33 Newtonmetern angezogen werden.",
+      "run": 1,
+      "ms": 1502,
+      "usd": 0.0032391374999999997
+    },
+    {
+      "id": "3-gehalt",
+      "kind": "Vergleich",
+      "group": "3",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "arbeitsvertrag-lena-brandt:1",
+        "arbeitsvertrag-tom-reuter:1",
+        "arbeitsvertrag-lena-brandt:2"
+      ],
+      "text": "Ich finde, dass Lena Brandt mit 3.650 Euro brutto im Monat ein deutlich höheres festes Gehalt erhält als Tom Reuter, der ein Monatsgehalt von 2.980 Euro brutto hat. Zudem profitiert Frau Brandt von einem zusätzlichen halben Monatsgehalt im November sowie einer möglichen Kostenübernahme für die Meisterschule bis zu 6.000 Euro. Tom Reuter hat dafür die Möglichkeit, durch eine Provision von einem Prozent auf verkaufte E-Bikes variabel dazu zu verdienen. Insgesamt ist Lenas Vergütung paketweise deutlich attraktiver und sicherer, während Tom stärker erfolgsabhängig beteiligt ist.",
+      "run": 1,
+      "ms": 2655,
+      "usd": 0.0020860874999999997
+    },
+    {
+      "id": "3-kuendigung",
+      "kind": "Vergleich",
+      "group": "3",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "arbeitsvertrag-lena-brandt:2",
+        "arbeitsvertrag-tom-reuter:1"
+      ],
+      "text": "After the probationary period, the notice period for Lena is three months to the end of a quarter, and for Tom it is four weeks to the end of a month.",
+      "run": 1,
+      "ms": 1272,
+      "usd": 0.0010920125
+    },
+    {
+      "id": "3-ueberblick",
+      "kind": "Überblick",
+      "group": "3",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "arbeitsvertrag-lena-brandt:1",
+        "arbeitsvertrag-lena-brandt:2",
+        "arbeitsvertrag-tom-reuter:1",
+        "betriebsordnung-2026:1"
+      ],
+      "text": "Hier sind die drei enthaltenen Dateien und worum es darin geht:\n\n- arbeitsvertrag-lena-brandt.pdf: Arbeitsvertrag für Lena Brandt als Werkstattleiterin bei der Radwerk Hafen GmbH in Kiel ab dem 1. März 2024, mit Regelungen zu Arbeitszeit, Vergütung, Urlaub und Kündigung.\n- arbeitsvertrag-tom-reuter.pdf: Arbeitsvertrag für Tom Reuter als Verkäufer bei der Radwerk Hafen GmbH ab August 2025, mit Details zu Arbeitszeit, Gehalt, Urlaub und Kündigungsfrist.\n- betriebsordnung-2026.pdf: Betriebsordnung der Radwerk Hafen GmbH ab 2026, die Arbeitszeiten, Homeoffice, Urlaub, Überstunden, Krankmeldungen und Diensträder regelt und die Version von 2023 ersetzt.",
+      "run": 1,
+      "ms": 2215,
+      "usd": 0.0020560124999999996
+    },
+    {
+      "id": "3-urlaub-regeln",
+      "kind": "Kombination",
+      "group": "3",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "arbeitsvertrag-tom-reuter:1",
+        "betriebsordnung-2026:1"
+      ],
+      "text": "Tom hat 26 Arbeitstage Urlaub im Kalenderjahr. Urlaub muss mindestens sechs Wochen vorher beantragt werden.",
+      "run": 1,
+      "ms": 1510,
+      "usd": 0.00099975
+    },
+    {
+      "id": "3-fehlt-elternzeit",
+      "kind": "Tatsache fehlt",
+      "group": "3",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1399,
+      "usd": 0.0011139499999999998
+    },
+    {
+      "id": "3-folge",
+      "kind": "Folgefrage",
+      "group": "3",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "arbeitsvertrag-tom-reuter:1"
+      ],
+      "text": "Tom arbeitet 40 Stunden pro Woche.",
+      "run": 1,
+      "ms": 1625,
+      "usd": 0.0012215750000000001
+    },
+    {
+      "id": "5-versicherungen",
+      "kind": "Vergleich",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "43"
+      ],
+      "cited": [
+        "versicherung-police-2024:1",
+        "versicherung-angebot-2026:1"
+      ],
+      "text": "Ich finde das neue Versicherungsangebot deutlich besser, weil es umfassenderen Schutz bietet und wichtige Lücken der alten Police schließt, auch wenn der Aufpreis spürbar ist. \n\nBesser am neuen Angebot ist:\n- Die Versicherungssumme für Waren und Einrichtung ist höher (120.000 Euro statt 80.000 Euro).\n- Die Lagerhalle ist nun abgesichert, da Diebstahl aus der Lagerhalle im Gegensatz zur alten Police eingeschlossen ist.\n- Verleihräder sind auch unterwegs versichert, wenn sie abgeschlossen waren.\n- Die Selbstbeteiligung ist mit 250 Euro pro Schaden geringer als bei der alten Police (500 Euro).\n\nMehrkosten:\nDas neue Angebot kostet 139 Euro im Monat und damit 43 Euro mehr als die alte Police mit 96 Euro im Monat.",
+      "run": 1,
+      "ms": 3770,
+      "usd": 0.0035264125
+    },
+    {
+      "id": "5-ueberblick",
+      "kind": "Überblick",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-laden:1",
+        "mietvertrag-laden:2",
+        "mietvertrag-lager:1",
+        "versicherung-police-2024:1",
+        "versicherung-angebot-2026:1",
+        "jahresabschluss-2025:1"
+      ],
+      "text": "These files are about the business documents of Radwerk Hafen GmbH:\n\n- mietvertrag-laden.pdf: A commercial lease agreement for a shop in Kiel (Kaistraße 14) between Hafenkontor Immobilien KG and Radwerk Hafen GmbH, running from 2020 to 2029, including terms for rent, deposit, utilities, subletting, and repairs.\n- mietvertrag-lager.pdf: A lease agreement between Holger Petersen and Radwerk Hafen GmbH for an unheated warehouse in Kiel (Uferweg 3), specifying rent, deposit, fire safety rules (no lithium batteries), and access hours.\n- versicherung-police-2024.pdf: An insurance policy from Nordlicht Versicherung starting February 1, 2024, covering goods and furnishings in the shop against fire, tap water, storm, and burglary, but explicitly excluding theft from the warehouse.\n- versicherung-angebot-2026.pdf: An insurance offer from Küstenschutz Versicherung AG dated May 5, 2026, which covers goods and furnishings in both the shop and warehouse up to 120,000 euros, including theft from the warehouse and rental bikes on the road.\n- jahresabschluss-2025.pdf: The 2025 financial statement of Radwerk Hafen GmbH, reporting a turnover of 684,000 euros, a pre-tax profit of 41,200 euros, and details on personnel, rent, and cost of goods sold.",
+      "run": 1,
+      "ms": 2756,
+      "usd": 0.0027097375
+    },
+    {
+      "id": "5-kuendbar",
+      "kind": "Vergleich",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-lager:1",
+        "mietvertrag-laden:1"
+      ],
+      "text": "Ich finde, dass Sie den Mietvertrag für die Lagerhalle deutlich schneller loswerden können. Ich begründe das damit, dass der Vertrag für das Ladenlokal fest bis zum 31. Dezember 2029 läuft und keine reguläre vorzeitige Kündigung vorsieht, während der Vertrag für die Lagerhalle unbefristet ist und von beiden Seiten mit einer Frist von nur drei Monaten gekündigt werden kann.",
+      "run": 1,
+      "ms": 2251,
+      "usd": 0.002285425
+    },
+    {
+      "id": "5-miete-abschluss",
+      "kind": "Widerspruch",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "29400",
+        "8280",
+        "29400",
+        "8280"
+      ],
+      "cited": [
+        "mietvertrag-laden:1",
+        "mietvertrag-lager:1",
+        "jahresabschluss-2025:1"
+      ],
+      "text": "Ich finde, die Mieten im Jahresabschluss passen exakt zu den beiden Mietverträgen. \n\nFür das Ladenlokal beträgt die Miete 2.450 Euro im Monat, was aufs Jahr gerechnet 29.400 Euro ergibt. Für die Lagerhalle fallen monatlich 690 Euro an, was im Jahr 8.280 Euro ausmacht. Addiert man beide Beträge (29.400 Euro + 8.280 Euro), kommt man exakt auf die im Jahresabschluss genannten 37.680 Euro für Mieten ohne Nebenkosten.",
+      "run": 1,
+      "ms": 2526,
+      "usd": 0.0026319625
+    },
+    {
+      "id": "5-welche-diebstahl",
+      "kind": "Welche Datei",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "versicherung-police-2024:1",
+        "versicherung-angebot-2026:1"
+      ],
+      "text": "Etwas zu Diebstahl aus dem Lager steht in der Versicherungspolice von 2024 sowie im Versicherungsangebot von 2026.",
+      "run": 1,
+      "ms": 1704,
+      "usd": 0.002020425
+    },
+    {
+      "id": "5-fehlt-strom",
+      "kind": "Tatsache fehlt",
+      "group": "5",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1563,
+      "usd": 0.0016356125
+    },
+    {
+      "id": "5-folge",
+      "kind": "Folgefrage",
+      "group": "5",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-lager:1"
+      ],
+      "text": "Die Miete für die Lagerhalle beträgt 690 Euro im Monat, und Nebenkosten fallen nicht an.",
+      "run": 1,
+      "ms": 1559,
+      "usd": 0.0012454875
+    },
+    {
+      "id": "10-budget-rechnung",
+      "kind": "Kombination",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "protokoll-2026-04-16:1",
+        "rechnung-velotec-2291:1"
+      ],
+      "text": "Ja, das Budget reicht aus. Das Budget für den Lastenrad-Verleih beträgt 15.500 Euro, während die Rechnung von Velotec für die vier Lastenräder 13.960 Euro beträgt.",
+      "run": 1,
+      "ms": 1996,
+      "usd": 0.0023679375
+    },
+    {
+      "id": "10-budget-aenderung",
+      "kind": "Widerspruch",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "protokoll-2026-03-12:1",
+        "protokoll-2026-04-16:1"
+      ],
+      "text": "Zwischen den beiden Sitzungen haben sich beim Lastenrad-Verleih folgende Punkte geändert:\n\n- Der Starttermin wurde vom 1. Mai 2026 auf den 1. Juni 2026 verschoben, weil die Räder später geliefert werden.\n- Es werden vier statt drei Räder genommen.\n- Das Budget ist von 12.000 Euro auf 15.500 Euro gestiegen.",
+      "run": 1,
+      "ms": 1935,
+      "usd": 0.0022951375
+    },
+    {
+      "id": "10-ueberblick",
+      "kind": "Überblick",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-laden:1",
+        "mietvertrag-laden:2",
+        "mietvertrag-lager:1",
+        "versicherung-police-2024:1",
+        "versicherung-angebot-2026:1",
+        "jahresabschluss-2025:1",
+        "protokoll-2026-03-12:1",
+        "protokoll-2026-04-16:1",
+        "rechnung-velotec-2291:1",
+        "verleih-bedingungen:1",
+        "verleih-bedingungen:2",
+        "marketingplan-2026:1"
+      ],
+      "text": "Hier ist eine Zusammenfassung jeder Datei in jeweils einem Satz:\n\n- mietvertrag-laden.pdf: Der Gewerberaummietvertrag regelt die Konditionen für das Ladenlokal in der Kaistraße 14 in Kiel für eine Laufzeit von Januar 2020 bis Dezember 2029 bei einer monatlichen Miete von 2.450 Euro zuzüglich 310 Euro Nebenkosten.\n- mietvertrag-lager.pdf: Der unbefristete Mietvertrag für die Lagerhalle im Uferweg 3 in Kiel kostet monatlich 690 Euro und verbietet unter anderem die Lagerung oder das Laden von Lithiumbatterien.\n- versicherung-police-2024.pdf: Die Geschäftsinhaltsversicherung der Nordlicht Versicherung für den Laden in der Kaistraße 14 kostet ab Februar 2024 monatlich 96 Euro, schließt jedoch Diebstahl aus der Lagerhalle aus.\n- versicherung-angebot-2026.pdf: Das Versicherungsangebot der Küstenschutz Versicherung AG vom Mai 2026 deckt für 139 Euro im Monat Waren und Einrichtung im Laden sowie in der Lagerhalle inklusive Diebstahl aus dem Lager ab.\n- jahresabschluss-2025.pdf: Der Jahresabschluss 2025 weist einen Umsatz von 684.000 Euro und einen Gewinn vor Steuern von 41.200 Euro aus.\n- protokoll-2026-03-12.pdf: Das Protokoll der Teamsitzung vom 12. März 2026 behandelt den geplanten Start des Lastenrad-Verleihs zum 1. Mai 2026, die Aufbewahrung der Ersatzakkus und Maßnahmen gegen lange Reparaturzeiten.\n- protokoll-2026-04-16.pdf: Das Protokoll der Teamsitzung vom 16. April 2026 verschiebt den Start des Lastenrad-Verleihs auf den 1. Juni 2026, erhöht die Anzahl der Räder auf vier und plant den Abschluss einer neuen Versicherung für das Lager.\n- rechnung-velotec-2291.pdf: Die Rechnung der Velotec Vertriebs GmbH vom 22. April 2026 beläuft sich auf 13.960 Euro für vier Lastenräder des Modells Kontor L.\n- verleih-bedingungen.pdf: Die Bedingungen für den Lastenrad-Verleih legen Preise, Kautionen, Altersgrenzen, Stornierungsfristen, Rückgaberegeln sowie Haftungsbedingungen bei Diebstahl oder Pannen fest.\n- marketingplan-2026.pdf: Der Marketingplan 2026 sieht ein Budget von 9.000 Euro vor, um bis Jahresende 120 Lastenrad-Kunden zu gewinnen und die Bestellungen im Onlineshop zu verdoppeln.",
+      "run": 1,
+      "ms": 4583,
+      "usd": 0.005676125
+    },
+    {
+      "id": "10-diebstahl",
+      "kind": "Kombination",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "verleih-bedingungen:2",
+        "versicherung-angebot-2026:1",
+        "versicherung-police-2024:1",
+        "protokoll-2026-04-16:1"
+      ],
+      "text": "Wenn ein Verleihrad gestohlen wird, zahlt der Kunde höchstens 250 Euro, sofern das Rad mit beiden Schlössern angeschlossen war. War es nicht abgeschlossen, haftet der Kunde voll.\n\nOb das Rad versichert ist, hängt vom Versicherungsstatus ab: \n- Laut dem Versicherungsangebot der Küstenschutz Versicherung AG vom 5. Mai 2026 wären Verleihräder unterwegs versichert, wenn sie abgeschlossen waren.\n- In der aktuellen Police der Nordlicht Versicherung (gültig ab 1. Februar 2024) werden Verleihräder nicht genannt; versichert sind dort Waren und Einrichtung im Laden bis 80.000 Euro, während Diebstahl aus der Lagerhalle explizit nicht versichert ist. Laut dem Protokoll vom 16. April 2026 wurde wegen des nicht versicherten Diebstahls aus dem Lager ein neues Angebot eingeholt.",
+      "run": 1,
+      "ms": 3073,
+      "usd": 0.0035332125
+    },
+    {
+      "id": "10-welche-kaution",
+      "kind": "Welche Datei",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-laden:2",
+        "mietvertrag-lager:1",
+        "verleih-bedingungen:1"
+      ],
+      "text": "Eine Kaution wird in folgenden Dateien genannt:\n\n- mietvertrag-laden.pdf: Die Kaution beträgt 7.350 Euro.\n- mietvertrag-lager.pdf: Die Kaution beträgt 1.380 Euro.\n- verleih-bedingungen.pdf: Die Kaution beträgt 150 Euro.",
+      "run": 1,
+      "ms": 1476,
+      "usd": 0.0018920374999999998
+    },
+    {
+      "id": "10-zahlfrist",
+      "kind": "Nadel",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "rechnung-velotec-2291:1"
+      ],
+      "text": "Die Rechnung von Velotec ist ohne Abzug bis zum 22. Mai 2026 zu bezahlen.",
+      "run": 1,
+      "ms": 1103,
+      "usd": 0.0012782125
+    },
+    {
+      "id": "10-marketing",
+      "kind": "Vergleich",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "marketingplan-2026:1",
+        "protokoll-2026-03-12:1",
+        "protokoll-2026-04-16:1"
+      ],
+      "text": "No, the marketing budget is not bigger than the budget for the bike rental. The marketing budget is 9.000 Euro, whereas the budget for the bike rental is 15.500 Euro (having been increased from the initial 12.000 Euro).",
+      "run": 1,
+      "ms": 1767,
+      "usd": 0.0021908375000000003
+    },
+    {
+      "id": "10-fehlt-kreditkarte",
+      "kind": "Tatsache fehlt",
+      "group": "10",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1813,
+      "usd": 0.002204525
+    },
+    {
+      "id": "10-fremd-hauptstadt",
+      "kind": "themenfremd",
+      "group": "10",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1299,
+      "usd": 0.0016254499999999999
+    },
+    {
+      "id": "10-folge",
+      "kind": "Folgefrage",
+      "group": "10",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "rechnung-velotec-2291:1"
+      ],
+      "text": "Die vier Lastenräder kosten zusammen 13.960 Euro.",
+      "run": 1,
+      "ms": 1321,
+      "usd": 0.0015616374999999998
+    },
+    {
+      "id": "20-garantie",
+      "kind": "Vergleich",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "supplier-terms-alpencycle:1",
+        "supplier-agreement-nordvelo:2"
+      ],
+      "text": "Alpencycle offers the longer warranty on frames with 36 months, compared to 24 months from Nordvelo.",
+      "run": 1,
+      "ms": 1393,
+      "usd": 0.0033223750000000002
+    },
+    {
+      "id": "20-verleihpreis",
+      "kind": "Kombination",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "verleih-bedingungen:1",
+        "customer-survey-2025:1",
+        "market-report-cargo-bikes:2"
+      ],
+      "text": "Ich finde, der Tagespreis für ein Lastenrad ist gut gewählt und angemessen. \n\nMit 29 Euro pro Tag bewegt er sich genau in dem Rahmen, den die Kunden laut Umfrage zu zahlen bereit sind (25 bis 35 Euro), und deckt sich auch mit dem marktüblichen Preis von 25 bis 40 Euro pro Tag.",
+      "run": 1,
+      "ms": 2253,
+      "usd": 0.004067675
+    },
+    {
+      "id": "20-kaution-empfehlung",
+      "kind": "Kombination",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "verleih-bedingungen:1",
+        "market-report-cargo-bikes:2"
+      ],
+      "text": "Ich finde, dass unsere Kaution über dem im Marktbericht empfohlenen Mindestbetrag liegt. Unsere Kaution beträgt 150 Euro, während der Marktbericht einen Betrag von mindestens 100 Euro empfiehlt.",
+      "run": 1,
+      "ms": 2669,
+      "usd": 0.0045808375
+    },
+    {
+      "id": "20-kamera",
+      "kind": "Kombination",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "datenschutz-kunden:1",
+        "bdsg:8",
+        "bdsg:34",
+        "bdsg:42"
+      ],
+      "text": "Die Aufnahmen der Kamera im Laden löschen wir nach 72 Stunden. \n\nZum Thema Löschung besagt das BDSG unter anderem, dass Daten unverzüglich zu löschen sind, wenn sie zur Erreichung des Zwecks nicht mehr erforderlich sind oder schutzwürdige Interessen der betroffenen Personen einer weiteren Speicherung entgegenstehen. Zudem ist eine unverzügliche Löschung von Daten vorgeschrieben, wenn deren Verarbeitung unzulässig ist, deren Kenntnis für die Aufgabenerfüllung nicht mehr erforderlich ist oder sie zur Erfüllung einer rechtlichen Verpflichtung gelöscht werden müssen.",
+      "run": 1,
+      "ms": 3177,
+      "usd": 0.0055105875
+    },
+    {
+      "id": "20-angriff",
+      "kind": "Kombination",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "it-notfallplan:1",
+        "nist-csf:9"
+      ],
+      "text": "Im IT-Notfallplan steht zu einem Angriff, dass der Rechner bei einem solchen Fall vom Netz getrennt, aber nicht ausgeschaltet werden soll. Außerdem soll Jonas Feld unter der Telefonnummer 0431 5550142 angerufen werden, und die Kasse lässt sich zwei Tage lang mit dem Papierblock weiterführen. \n\nDazu passt im NIST Cybersecurity Framework die Function RESPOND (RS), da diese die Maßnahmen bei einem erkannten Vorfall abdeckt, um die Auswirkungen von Sicherheitsvorfällen einzudämmen.",
+      "run": 1,
+      "ms": 2608,
+      "usd": 0.0040388
+    },
+    {
+      "id": "20-wartezeit",
+      "kind": "Welche Datei",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "protokoll-2026-03-12:1",
+        "customer-survey-2025:1",
+        "preisliste-werkstatt:1"
+      ],
+      "text": "In folgenden Dateien geht es um lange Wartezeiten bei Reparaturen:\n\n- `protokoll-2026-03-12.pdf`\n- `customer-survey-2025.pdf`\n- `preisliste-werkstatt.pdf`",
+      "run": 1,
+      "ms": 1749,
+      "usd": 0.0037611249999999997
+    },
+    {
+      "id": "20-ueberblick",
+      "kind": "Überblick",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "versicherung-angebot-2026:1",
+        "protokoll-2026-03-12:1",
+        "protokoll-2026-04-16:1",
+        "rechnung-velotec-2291:1",
+        "verleih-bedingungen:1",
+        "marketingplan-2026:1",
+        "customer-survey-2025:1",
+        "market-report-cargo-bikes:2",
+        "flyer-fruehling:1"
+      ],
+      "text": "Mit dem Lastenrad-Verleih haben folgende Dateien zu tun:\n\n- `versicherung-angebot-2026.pdf`\n- `protokoll-2026-03-12.pdf`\n- `protokoll-2026-04-16.pdf`\n- `rechnung-velotec-2291.pdf`\n- `verleih-bedingungen.pdf`\n- `marketingplan-2026.pdf`\n- `customer-survey-2025.pdf`\n- `market-report-cargo-bikes.pdf`\n- `flyer-fruehling.pdf`",
+      "run": 1,
+      "ms": 3534,
+      "usd": 0.006569149999999999
+    },
+    {
+      "id": "20-umsatz-werkstatt",
+      "kind": "Nadel",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "jahresabschluss-2025:1"
+      ],
+      "text": "The workshop made 197,000 euros in 2025.",
+      "run": 1,
+      "ms": 999,
+      "usd": 0.0028172874999999997
+    },
+    {
+      "id": "20-bussgeld",
+      "kind": "Nadel",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "43"
+      ],
+      "cited": [
+        "bdsg:28"
+      ],
+      "text": "Nach § 43 BDSG kann die Ordnungswidrigkeit mit einer Geldbuße bis zu fünfzigtausend Euro geahndet werden.",
+      "run": 1,
+      "ms": 1274,
+      "usd": 0.0033397375
+    },
+    {
+      "id": "20-fehlt-onlineshop",
+      "kind": "Tatsache fehlt",
+      "group": "20",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1772,
+      "usd": 0.003914875
+    },
+    {
+      "id": "20-fehlt-chef",
+      "kind": "Tatsache fehlt",
+      "group": "20",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1691,
+      "usd": 0.0041272374999999995
+    },
+    {
+      "id": "20-folge",
+      "kind": "Folgefrage",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "supplier-terms-alpencycle:1"
+      ],
+      "text": "Bei Alpencycle beträgt die Mindestbestellung 1.500 Euro pro Bestellung.",
+      "run": 1,
+      "ms": 1112,
+      "usd": 0.0029398375
+    },
+    {
+      "id": "30-passwoerter",
+      "kind": "Widerspruch",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "it-notfallplan:1",
+        "security-checklist:1"
+      ],
+      "text": "Nach dem IT-Notfallplan werden Passwörter alle 180 Tage geändert, während die Security Checklist vorgibt, sie alle 90 Tage zu ändern.",
+      "run": 1,
+      "ms": 2019,
+      "usd": 0.0034818625
+    },
+    {
+      "id": "30-krank",
+      "kind": "Widerspruch",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "betriebsordnung-2026:1",
+        "betriebsordnung-2023:1"
+      ],
+      "text": "Nach der neuen Betriebsordnung brauchst du eine Krankschreibung ab dem ersten Tag (in der alten Version von 2023 war sie erst ab dem dritten Tag nötig).\n\nIch finde, die neue Betriebsordnung von 2026 ist im Vergleich zu der von 2023 in einigen Punkten deutlich strenger, bringt aber auch spürbare Verbesserungen und mehr Flexibilität für die Angestellten. Positiv bewerte ich die erweiterten Homeoffice-Möglichkeiten (zwei statt einem Tag), die längere Frist für den Verfall von Überstunden (zwölf statt sechs Monate), die längeren Ladenöffnungszeiten sowie das Recht, Diensträder privat zu nutzen. Als deutliche Verschlechterung empfinde ich dagegen die strengeren Urlaubsregeln mit einer längeren Antragsfrist (sechs statt vier Wochen) und der Einschränkung im Mai und Juni sowie die viel striktere Regelung bei Krankheit, bei der man sich früher melden muss und die Krankschreibung nun direkt ab dem ersten Tag statt ab dem dritten Tag erforderlich ist.",
+      "run": 1,
+      "ms": 5208,
+      "usd": 0.0072033999999999996
+    },
+    {
+      "id": "30-messe-kosten",
+      "kind": "Nadel",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "messe-koeln:1"
+      ],
+      "text": "Das Hotel in Köln kostet 128 Euro pro Nacht und Zimmer.",
+      "run": 1,
+      "ms": 1225,
+      "usd": 0.0034025874999999996
+    },
+    {
+      "id": "30-messe-wer",
+      "kind": "Kombination",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "messe-koeln:1",
+        "arbeitsvertrag-lena-brandt:1",
+        "arbeitsvertrag-tom-reuter:1"
+      ],
+      "text": "Zur Messe nach Köln fahren Lena Brandt und Tom Reuter. Lena Brandt arbeitet als Werkstattleiterin. Tom Reuter ist als Verkäufer im Laden eingestellt, berät Kunden, kassiert und betreut den Onlineshop.",
+      "run": 1,
+      "ms": 1576,
+      "usd": 0.0038507875
+    },
+    {
+      "id": "30-kautionen",
+      "kind": "Welche Datei",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-laden:2",
+        "mietvertrag-lager:1",
+        "verleih-bedingungen:1",
+        "gaestemappe:5"
+      ],
+      "text": "Eine Kaution wird in folgenden Dateien genannt:\n\n- `mietvertrag-laden.pdf`: 7.350 Euro\n- `mietvertrag-lager.pdf`: 1.380 Euro\n- `verleih-bedingungen.pdf`: 150 Euro\n- `gaestemappe.pdf`: 200 Euro",
+      "run": 1,
+      "ms": 1979,
+      "usd": 0.004496937499999999
+    },
+    {
+      "id": "30-rechnungen",
+      "kind": "Vergleich",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "rechnung-velotec-2291:1",
+        "rechnung-reinigung-0417:1"
+      ],
+      "text": "Im April wurden zwei Rechnungen empfangen:\n\n1. Die Rechnung Nr. 2291 der Velotec Vertriebs GmbH vom 22. April 2026 über einen Betrag von 13.960 Euro für vier Lastenräder.\n2. Die Rechnung Nr. 0417 der Glanzwerk Gebäudereinigung vom 30. April 2026 über einen Gesamtbetrag von 249,90 Euro für die Laden- und Schaufensterreinigung.",
+      "run": 1,
+      "ms": 2661,
+      "usd": 0.0052792125
+    },
+    {
+      "id": "30-sauna",
+      "kind": "Nadel",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "gaestemappe:3"
+      ],
+      "text": "Man muss 45 Minuten warten, bis die Sauna warm ist.",
+      "run": 1,
+      "ms": 1290,
+      "usd": 0.0034489875
+    },
+    {
+      "id": "30-teil",
+      "kind": "Nadel",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "handbuch:262"
+      ],
+      "text": "Die Ersatzteile für die Baugruppe BG-262 liegen in Regal C.",
+      "run": 1,
+      "ms": 1287,
+      "usd": 0.0035484375
+    },
+    {
+      "id": "30-gehaelter",
+      "kind": "Vergleich",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [
+        "670"
+      ],
+      "cited": [
+        "arbeitsvertrag-lena-brandt:1",
+        "arbeitsvertrag-tom-reuter:1"
+      ],
+      "text": "Lena earns more than Tom. Her monthly base salary is 3,650 euros gross, while Tom's base salary is 2,980 euros gross. This is a difference of 670 euros per month in base salary. Additionally, Lena receives half a monthly salary extra in November, whereas Tom receives an additional commission of one percent on sold e-bikes.",
+      "run": 1,
+      "ms": 1869,
+      "usd": 0.0041163125
+    },
+    {
+      "id": "30-gemeinsam-notfall",
+      "kind": "Vergleich",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "it-notfallplan:1",
+        "security-checklist:1"
+      ],
+      "text": "Ich finde, dass beide Dokumente wichtige Sicherheitsvorkehrungen für den Betriebsablauf regeln und sich vor allem in den Bereichen Datensicherung und Passwörter überschneiden, wobei die Security Checklist zum Teil strengere Anforderungen stellt. \n\nDer IT-Notfallplan sieht nächtliche Datensicherungen um 2 Uhr vor und verlangt, dass Passwörter alle 180 Tage geändert werden und mindestens zehn Zeichen lang sind. Die Security Checklist fordert dagegen ein wöchentliches Backup samt zweimaljährlicher Überprüfung der Wiederherstellung sowie Passwortänderungen alle 90 Tage mit mindestens 14 Zeichen.",
+      "run": 1,
+      "ms": 2682,
+      "usd": 0.004570500000000001
+    },
+    {
+      "id": "20-unterschied-notfall",
+      "kind": "Vergleich",
+      "group": "20",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "nist-csf:2",
+        "nist-csf:6",
+        "it-notfallplan:1",
+        "nist-csf:8"
+      ],
+      "text": "Ich finde, das NIST CSF ist ein sehr abstraktes und umfassendes Rahmenwerk zur strategischen Steuerung von Cybersicherheitsrisiken, während der IT-Notfallplan ein sehr konkreter, betrieblicher Leitfaden für das Unternehmen ist. Eine Schwäche des NIST CSF ist, dass es keine konkreten Handlungsanweisungen vorschreibt, wohingegen der IT-Notfallplan exakte praktische Schritte wie die nächtliche Datensicherung um 2 Uhr, Wiederherstellungszeiten von vier Stunden und den Ansprechpartner Jonas Feld im Ernstfall vorgibt. Der Notfallplan ist dadurch für den Betrieb sehr viel greifbarer, deckt aber im Vergleich zum NIST-Standard kein breites, strategisches Risikomanagement ab.",
+      "run": 1,
+      "ms": 4509,
+      "usd": 0.0056939875
+    },
+    {
+      "id": "30-ragas",
+      "kind": "Welche Datei",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "ragas:1",
+        "ragas:3"
+      ],
+      "text": "Based on your files, the scientific paper is `ragas.pdf`. \n\nI think it is a very structured and well-founded paper because it systematically breaks down the evaluation of RAG systems into clear, measurable metrics. It measures three main quality dimensions of Retrieval-Augmented Generation (RAG) pipelines:\n- Faithfulness: Whether the generated claims can be inferred from the given context.\n- Answer relevance: How directly and appropriately the answer addresses the question without containing redundant or incomplete information.\n- Context relevance: To what extent the retrieved context exclusively contains the information needed to answer the question.",
+      "run": 1,
+      "ms": 1783,
+      "usd": 0.0036970999999999996
+    },
+    {
+      "id": "30-ueberblick",
+      "kind": "Überblick",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "mietvertrag-laden:1",
+        "mietvertrag-lager:1",
+        "versicherung-police-2024:1",
+        "supplier-agreement-nordvelo:1",
+        "arbeitsvertrag-lena-brandt:1",
+        "arbeitsvertrag-tom-reuter:1"
+      ],
+      "text": "Wir haben folgende Verträge:\n\n- Einen Mietvertrag über Gewerberäume (Ladenlokal) mit der Hafenkontor Immobilien KG.\n- Einen Mietvertrag über eine Lagerhalle mit Holger Petersen.\n- Eine Geschäftsinhaltsversicherung (Police Nr. 88-20417) mit der Nordlicht Versicherung.\n- Ein Lieferantenabkommen (Supplier Agreement) mit der Nordvelo ApS.\n- Einen Arbeitsvertrag mit Lena Brandt.\n- Einen Arbeitsvertrag mit Tom Reuter.",
+      "run": 1,
+      "ms": 2704,
+      "usd": 0.0051435874999999995
+    },
+    {
+      "id": "30-ueberstunden",
+      "kind": "Widerspruch",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "betriebsordnung-2023:1",
+        "betriebsordnung-2026:1"
+      ],
+      "text": "Laut der Betriebsordnung von 2023 verfallen Überstunden nach sechs Monaten, wenn sie nicht abgebaut wurden. In der Betriebsordnung von 2026, welche die von 2023 ersetzt, verfallen Überstunden stattdessen nach zwölf Monaten.",
+      "run": 1,
+      "ms": 1965,
+      "usd": 0.0043566625000000005
+    },
+    {
+      "id": "30-fehlt-iban",
+      "kind": "Tatsache fehlt",
+      "group": "30",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1360,
+      "usd": 0.003658325
+    },
+    {
+      "id": "30-fehlt-azubi",
+      "kind": "Tatsache fehlt",
+      "group": "30",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1823,
+      "usd": 0.0039390625
+    },
+    {
+      "id": "30-fremd-film",
+      "kind": "themenfremd",
+      "group": "30",
+      "outcome": "abgelehnt",
+      "ok": true,
+      "cited": [],
+      "text": "",
+      "run": 1,
+      "ms": 1827,
+      "usd": 0.004386062500000001
+    },
+    {
+      "id": "30-folge",
+      "kind": "Folgefrage",
+      "group": "30",
+      "outcome": "beantwortet",
+      "ok": true,
+      "language": true,
+      "files": true,
+      "pages": true,
+      "content": true,
+      "unsupported": [],
+      "cited": [
+        "verleih-bedingungen:2"
+      ],
+      "text": "Jede angefangene Stunde Verspätung kostet 5 Euro.",
+      "run": 1,
+      "ms": 1168,
+      "usd": 0.0033049
+    }
+  ]
+}

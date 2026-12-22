@@ -42,7 +42,7 @@ async function read() {
     cMapPacked: true,
   }).promise;
   const pageCount = pdf.numPages;
-  if (pageCount > maxPages) return { pageCount, hasText: false, text: "" };
+  if (pageCount > maxPages) return { pageCount, hasText: false, pages: [] };
 
   // Eine Seite mit Text genügt, gelesen werden trotzdem alle: Auf jeder kann eine Bombe stecken, und nach
   // dieser Prüfung öffnen Google und der Browser die Datei.
@@ -65,7 +65,7 @@ async function read() {
   }
   // Eine kaputte Seite stört nicht, solange andere lesbar sind.
   if (!hasText && broken) throw broken;
-  return { pageCount, hasText, text: pages.join("\n\n") };
+  return { pageCount, hasText, pages };
 }
 
 async function readPage(pdf: PDFDocumentProxy, number: number) {

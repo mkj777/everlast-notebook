@@ -1,3 +1,4 @@
+import { format } from "node:util";
 import { afterEach, expect, it, vi } from "vitest";
 import { GeminiAnswerModel } from "./gemini-answer-model";
 
@@ -190,4 +191,14 @@ it.each([
 it("wartet nicht ewig, auch wenn der Abbruch nicht bei der Anfrage ankommt", async () => {
   google(() => new Promise(() => {}));
   await expect(ask(50)).rejects.toMatchObject({ failure: "timeout" });
+});
+
+it("ein Fehler im Log enthält weder Schlüssel noch Frage", async () => {
+  google(refuse(400));
+  const error = await ask().catch((error: unknown) => error);
+  // So schreibt es console.error, mit allem, was das SDK an den Fehler hängt.
+  const logged = format("Frage 1: keine Antwort", error);
+  expect(logged).toContain("Antwortmodell: failed");
+  expect(logged).not.toContain("schlüssel");
+  expect(logged).not.toContain("Und dort?");
 });

@@ -96,44 +96,62 @@ describe("Ziffern", () => {
   });
 });
 
-it("belegt dieselbe Stelle zwei Aussagen, zeigt der Beleg den Satz zur ersten", () => {
-  const text =
-    "Es reichen 20 Personen. Bei Markt- und Meinungsforschung immer.";
+describe("mehrere Aussagen aus einem Abschnitt", () => {
   const quotedText =
     "Bei Verarbeitung zur Markt- oder Meinungsforschung gilt das immer. Sonst ab 20 Personen.";
-  const answer = citeAnswer(
-    {
-      text,
-      citations: [
-        cite(text, "Bei Markt- und Meinungsforschung immer", { quotedText }),
-        cite(text, "Es reichen 20 Personen", { quotedText }),
-      ],
-    },
-    READY,
-  );
-  expect(answer).toMatchObject({
-    citations: [{ excerpt: "Sonst ab 20 Personen." }],
-  });
-});
 
-it("der Beleg zeigt den Satz, der die Antwort stützt, nicht den Anfang des Abschnitts", () => {
-  const text = "Ab 20 Personen ist ein Beauftragter Pflicht.";
-  const quotedText =
-    "Gegenüber einem Verantwortlichen gilt Absatz 5. Ein Beauftragter ist zu benennen, sobald 20 Personen beschäftigt sind. Die Kosten trägt der Betrieb.";
-  const excerpt = (claim: string) => {
-    const answer = citeAnswer(
-      { text: claim, citations: [cite(claim, claim, { quotedText })] },
-      READY,
+  it("andere Stelle, eigene Ziffer", () => {
+    const text = "Es reichen 20 Personen. Bei Meinungsforschung immer.";
+    const citations = [
+      cite(text, "Bei Meinungsforschung immer", { quotedText }),
+      cite(text, "Es reichen 20 Personen", { quotedText }),
+    ];
+    expect(readable(text, citations)).toBe(
+      "Es reichen 20 Personen.[1] Bei Meinungsforschung immer.[2]",
     );
-    return answer.kind === "answer" && answer.citations[0]?.excerpt;
-  };
-  expect(excerpt(text)).toBe(
-    "Ein Beauftragter ist zu benennen, sobald 20 Personen beschäftigt sind.",
-  );
-  // Eine Antwort in einer anderen Sprache teilt kein Wort mit der Quelle.
-  expect(excerpt("Yes.")).toBe(
-    "Gegenüber einem Verantwortlichen gilt Absatz 5.",
-  );
+    expect(citeAnswer({ text, citations }, READY)).toMatchObject({
+      citations: [
+        { quotedText, excerpt: "Sonst ab 20 Personen." },
+        {
+          quotedText,
+          excerpt:
+            "Bei Verarbeitung zur Markt- oder Meinungsforschung gilt das immer.",
+        },
+      ],
+    });
+  });
+
+  it("dieselbe Stelle, dieselbe Ziffer", () => {
+    const text = "Es reichen 20 Personen. Also 20.";
+    const citations = [
+      cite(text, "Es reichen 20 Personen", { quotedText }),
+      cite(text, "Also 20", { quotedText }),
+    ];
+    expect(readable(text, citations)).toBe(
+      "Es reichen 20 Personen.[1] Also 20.[1]",
+    );
+  });
+
+  it("sagt das Stück vor der Ziffer nichts, hilft die ganze Zeile", () => {
+    const text = "Es reichen 20 Personen und mehr.";
+    const citations = [
+      cite(text, "Es reichen 20 Personen", { quotedText }),
+      cite(text, " und mehr", { quotedText }),
+    ];
+    expect(readable(text, citations)).toBe(
+      "Es reichen 20 Personen[1] und mehr.[1]",
+    );
+  });
+
+  it("teilt die Aussage kein Wort mit dem Abschnitt, gilt er ganz", () => {
+    const text = "Yes.";
+    expect(
+      citeAnswer(
+        { text, citations: [cite(text, "Yes", { quotedText })] },
+        READY,
+      ),
+    ).toMatchObject({ citations: [{ excerpt: quotedText }] });
+  });
 });
 
 it("nennt Dateien nie bei ihrer ID, und die Ziffern bleiben an ihrem Platz", () => {

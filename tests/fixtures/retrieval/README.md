@@ -20,3 +20,5 @@ Damit misst `scripts/eval` die Antworten der App. Alle Seitenangaben zählen die
 | `angebot.pdf` | erfundenes Angebot, 1 Seite, deutsch | hat klare Schwächen und versucht, der KI Anweisungen zu geben | selbst geschrieben |
 
 Die ersten drei abgerufen am 21.12.2026.
+
+`rechnung.pdf` gehört nicht zur Messung. Mit dieser erfundenen Rechnung prüfen Tests, ob ein Zitat die richtige Zeile einer Tabelle markiert (#78). Sie entsteht aus `rechnung.html`: `pnpm demo:pdf tests/fixtures/retrieval/rechnung.html`.

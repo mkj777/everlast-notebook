@@ -14,6 +14,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 - **Warum es kein Test fand:** Zurück und Neuladen waren beide getestet, aber nie nacheinander.
 - **Beleg:** `tests/e2e/mobile.spec.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
 
+### ⭐ Das richtige Zitat, aber die falsche Zeile
+
+- **Problem:** Bei einer Rechnung nannte die Antwort einen Tippfehler in Position 5 und die Zahlungsfrist. Beide Zitate trugen die 1 und markierten nur die Überschrift „Rechnung Nr.“.
+- **Ursache:** Das Modell nennt nur die Nummer eines Abschnitts mit rund 900 Zeichen, die Stelle darin sucht die App. Sie merkte sich pro Abschnitt nur eine Stelle, zählte jedes gemeinsame Wort gleich und trennte Sätze auch nach „Nr.“ und „5.“. Tabellen zerfielen so an der falschen Stelle.
+- **Lösung:** Die App erkennt nummerierte Einträge und Tabellenzeilen. Ein Wort zählt weniger, wenn es an mehreren Stellen steht, und mehr, je näher es an der Ziffer steht. Beträge und wörtlich Zitiertes zählen doppelt. Gibt es kein gemeinsames Wort, gilt der ganze Abschnitt statt eines geratenen Satzes. Eine andere Stelle bekommt ihre eigene Ziffer. Prompt und Anfrage an Gemini sind unverändert.
+- **Dabei gelernt:** Das Beispiel allein war schnell gelöst. Erst der Vergleich an den gespeicherten Antworten zeigte, was die ersten Fassungen verschlechterten: Ein Datum zählte als drei Wörter und zog Aussagen zur Überschrift „Protokoll vom 16. April 2026“, und bei Gleichstand entschieden Wörter wie „nicht“ und „oder“.
+- **Beleg:** `excerpt.test.ts`, `citations.test.ts`, `tests/e2e/document.spec.ts` mit einer erfundenen Rechnung, Zahlen und Beispiele im PR zu [#78](https://github.com/mkj777/everlast-notebook/issues/78)
+
 ### Die Anmeldung war die einzige Seite aus einer anderen App
 
 - **Problem:** Landingpage und Übersicht liegen offen auf dem schwarzen Grund. Dazwischen lag die Anmeldung mit zwei grauen Kästen und ohne Kopfzeile. Prüfer sehen genau diese drei Seiten zuerst.

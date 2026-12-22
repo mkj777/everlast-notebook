@@ -59,8 +59,8 @@ export function readCitations(
   let claim = 0;
   for (const match of raw.matchAll(MARKS)) {
     const before = raw.slice(from, match.index);
-    // Stehen mehrere Nummern hintereinander, belegen sie dieselbe Aussage.
-    if (before) claim = text.length;
+    // Stehen mehrere Nummern hintereinander, auch mit Komma dazwischen, belegen sie dieselbe Aussage.
+    if (/[\p{L}\p{N}]/u.test(before)) claim = text.length;
     text += before;
     from = match.index + match[0].length;
     const start = Math.max(claim, text.lastIndexOf("\n") + 1);

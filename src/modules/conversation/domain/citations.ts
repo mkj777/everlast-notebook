@@ -1,3 +1,4 @@
+import { findExcerpt } from "./excerpt";
 import type { Answer, Citation } from "./exchange";
 import { storable } from "./question";
 
@@ -33,19 +34,27 @@ export function citeAnswer(
     if (page === null || !Number.isInteger(page) || page < 1 || !quotedText)
       continue;
 
-    // Dieselbe Stelle kommt oft mehrfach und behält ihre Ziffer.
+    // Steht seit der letzten Ziffer nur „und mehr“, hilft die ganze Zeile. Sagt auch sie nichts, gilt der ganze
+    // Abschnitt, wie das Modell ihn zitiert hat.
+    const line = raw.lastIndexOf("\n", end - 1) + 1;
+    const excerpt =
+      findExcerpt(quotedText, plain(raw.slice(start, end))) ??
+      findExcerpt(quotedText, plain(raw.slice(line, end))) ??
+      quotedText;
+    // Dieselbe Stelle kommt oft mehrfach und behält ihre Ziffer. Eine andere im selben Abschnitt bekommt ihre eigene.
     let citation = citations.find(
       (known) =>
         known.sourceId === sourceId &&
         known.page === page &&
-        known.quotedText === quotedText,
+        known.quotedText === quotedText &&
+        known.excerpt === excerpt,
     );
     if (!citation) {
       citation = {
         sourceId,
         page,
         quotedText,
-        excerpt: excerpt(quotedText, raw.slice(start, end)),
+        excerpt,
         positions: [],
       };
       citations.push(citation);
@@ -103,42 +112,4 @@ export function splitAtCitations(
   }
   if (from < text.length) parts.push(text.slice(from));
   return parts;
-}
-
-const sentences = new Intl.Segmenter("de", { granularity: "sentence" });
-
-/** Wörter ab vier Buchstaben und alles mit Ziffern. „der“ und „und“ verbinden jeden Satz mit jedem. */
-const keywords = (text: string) =>
-  new Set(
-    (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(
-      (word) => word.length > 3 || /\p{N}/u.test(word),
-    ),
-  );
-
-/** Länger ist kaum ein Satz, eher eine Liste oder eine Überschrift, der die Satzzeichen fehlen. */
-const LONG_SENTENCE = 300;
-/** Vor einem Aufzählungszeichen, einem Absatz wie „(2)“ oder einem Eintrag wie „PR.AA-05:“. */
-const NEXT_ENTRY = /\s(?=[•●○◦▪‣Οo] |\(\d{1,2}\) |[\p{L}\p{N}.-]*\p{N}: )/gu;
-
-function* passages(quotedText: string) {
-  for (const { segment } of sentences.segment(quotedText))
-    if (segment.length <= LONG_SENTENCE) yield segment;
-    else yield* segment.split(NEXT_ENTRY);
-}
-
-/**
- * Der zitierte Abschnitt beginnt oft mitten in einem anderen Absatz. Im Beleg soll aber der Satz stehen, der
- * die Antwort stützt: der mit den meisten gemeinsamen Wörtern, sonst der Anfang.
- */
-function excerpt(quotedText: string, claim: string): string {
-  const wanted = keywords(claim);
-  let best = "";
-  let most = -1;
-  for (const passage of passages(quotedText)) {
-    const shared = [...keywords(passage)].filter((word) => wanted.has(word));
-    if (shared.length <= most) continue;
-    most = shared.length;
-    best = passage;
-  }
-  return best.trim();
 }

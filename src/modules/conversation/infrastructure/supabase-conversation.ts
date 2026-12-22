@@ -109,6 +109,14 @@ export class SupabaseOwnConversation implements OwnConversation {
       }));
   }
 
+  async clear(notebookId: string): Promise<void> {
+    await this.session
+      .from("messages")
+      .delete()
+      .eq("notebook_id", notebookId)
+      .throwOnError();
+  }
+
   /**
    * Supabase liefert pro Abfrage höchstens 1000 Zeilen. Geladen wird darum ab der letzten `id` weiter, bis
    * nichts mehr kommt, auch wenn jemand die Grenze kleiner stellt.

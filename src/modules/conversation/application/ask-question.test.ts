@@ -3,13 +3,15 @@ import type {
   OwnSources,
   StoredSource,
 } from "@/modules/sources/application/ports";
-import { currentAnswer, type Answer } from "../domain/exchange";
+import { currentAnswer, type Answer, type Exchange } from "../domain/exchange";
 import { MAX_QUESTION_LENGTH } from "../domain/question";
 import { FakeAnswerModel } from "../infrastructure/fake-answer-model";
 import { answerQuestion, startQuestion } from "./ask-question";
+import { clearConversation } from "./clear-conversation";
 import {
   AnswerModelError,
   type AnswerModel,
+  type OwnConversation,
   type QuestionRecords,
 } from "./ports";
 
@@ -31,15 +33,17 @@ const source = (
 
 let stored: StoredSource[];
 let saved: Answer[];
+let earlier: Exchange[];
 let model: AnswerModel;
 let start: ReturnType<typeof vi.fn<QuestionRecords["start"]>>;
 
 beforeEach(() => {
   stored = [source("bereit"), source("in-arbeit", "processing")];
   saved = [];
+  earlier = [];
   model = new FakeAnswerModel();
   start = vi.fn<QuestionRecords["start"]>(async (input) => ({
-    id: 1,
+    id: 10,
     userId: input.userId,
     notebookId: input.notebookId,
     question: "question" in input ? input.question : "Von vorhin",
@@ -58,6 +62,10 @@ const deps = () => ({
     finish: async (_question, answer) => void saved.push(answer),
   } as QuestionRecords,
   model,
+  own: {
+    list: async (id) => (id === MINE ? earlier : []),
+    clear: async () => void (earlier = []),
+  } as OwnConversation,
 });
 
 const ask = (question: string, notebookId = MINE) =>
@@ -85,6 +93,50 @@ describe("Annehmen", () => {
     stored = [source("in-arbeit", "processing")];
     expect(await ask("Warum?")).toBe("no_sources");
     expect(start).not.toHaveBeenCalled();
+  });
+});
+
+describe("Folgefragen", () => {
+  const FOLLOW_UP = "Und was steht dort zu den Kosten?";
+  const answered = (id: number, question: string): Exchange => ({
+    id,
+    question,
+    answer: { kind: "no_match" },
+  });
+
+  it("finden die Stelle, ohne das Thema zu wiederholen", async () => {
+    earlier = [answered(1, "Kann ich etwas zurückgeben?")];
+    expect(await answerTo(FOLLOW_UP)).toMatchObject({
+      text: "Die Rücksendung kostet 5 Euro.",
+      citations: [{ sourceId: "bereit", page: 2 }],
+    });
+  });
+
+  it("finden nach dem Leeren nichts mehr", async () => {
+    earlier = [answered(1, "Kann ich etwas zurückgeben?")];
+    expect(await clearConversation(MINE, deps())).toBe(true);
+    expect(await answerTo(FOLLOW_UP)).toEqual({ kind: "no_match" });
+  });
+
+  it("ein fremdes Notebook lässt sich nicht leeren", async () => {
+    earlier = [answered(1, "Warum?")];
+    expect(await clearConversation("fremd", deps())).toBe(false);
+    expect(earlier).toHaveLength(1);
+  });
+
+  it("eine wiederholte Frage kennt nur, was vor ihr stand", async () => {
+    earlier = [
+      answered(9, "Vorher"),
+      { id: 10, question: "Von vorhin", answer: null },
+      answered(11, "Nachher"),
+    ];
+    const search = vi.spyOn(model, "answer");
+    await answerTo("Von vorhin");
+    expect(search.mock.calls[0]![0].turns.map(({ text }) => text)).toEqual([
+      "Vorher",
+      null,
+      "Von vorhin",
+    ]);
   });
 });
 

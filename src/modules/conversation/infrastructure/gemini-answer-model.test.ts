@@ -49,6 +49,8 @@ const ask = (answerMs = 5_000) =>
     turns: [
       { role: "user", text: "Wie lange?" },
       { role: "assistant", text: "Kurz." },
+      { role: "user", text: "Mindestlohn?" },
+      { role: "assistant", text: null },
       { role: "user", text: "Und dort?" },
     ],
   });
@@ -71,6 +73,8 @@ it("sucht nur im Store des Notebooks, nur in den genannten Quellen und speichert
       input: [
         { type: "user_input", content: [{ text: "Wie lange?" }] },
         { type: "model_output", content: [{ text: "Kurz." }] },
+        { type: "user_input", content: [{ text: "Mindestlohn?" }] },
+        { type: "model_output", content: [{ text: "KEINE_PASSENDE_STELLE" }] },
         { type: "user_input", content: [{ text: "Und dort?" }] },
       ],
     },

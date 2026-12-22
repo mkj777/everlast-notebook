@@ -29,6 +29,14 @@ export async function ask(
   return { refused };
 }
 
+/** Wirft, wenn der Verlauf noch da ist. */
+export async function clearExchanges(notebookId: string): Promise<void> {
+  const response = await call(`/api/notebooks/${notebookId}/messages`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error(`Server antwortet ${response.status}`);
+}
+
 const REFUSALS: AskRefusal[] = [
   "empty",
   "too_long",

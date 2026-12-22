@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AskRefusal } from "@/modules/conversation/application/ask-question";
 import type { Exchange } from "@/modules/conversation/domain/exchange";
-import { ask, fetchExchanges } from "./message-api";
+import { ask, clearExchanges, fetchExchanges } from "./message-api";
 
 const POLL_MS = 2_000;
 
@@ -27,9 +27,12 @@ export function useChat(notebookId: string, initial: Exchange[]) {
   const [entries, setEntries] = useState<ChatEntry[]>(() =>
     initial.map((exchange) => ({ ...exchange, key: String(exchange.id) })),
   );
-  /** Eine Anfrage aus diesem Tab läuft. Die Sperre im Ref greift schon vor dem nächsten Rendern. */
+  /**
+   * Eine Anfrage aus diesem Tab läuft. Das Ref sperrt schon vor dem nächsten Rendern. Es hält den Schlüssel
+   * der Frage, damit eine Anfrage merkt, dass der Verlauf inzwischen geleert wurde.
+   */
   const [sending, setSending] = useState(false);
-  const locked = useRef(false);
+  const running = useRef<string>(undefined);
 
   const change = (key: string, update: Partial<ChatEntry>) =>
     setEntries((all) =>
@@ -58,6 +61,7 @@ export function useChat(notebookId: string, initial: Exchange[]) {
   /** Fragt den Server, was aus der Frage geworden ist. `false`, wenn er sie nicht kennt. */
   async function recover(entry: ChatEntry, seen: ReadonlySet<number>) {
     const latest = await fetchExchanges(notebookId).catch(() => null);
+    if (running.current !== entry.key) return true;
     if (!latest) return false;
     const id =
       entry.id ??
@@ -75,8 +79,8 @@ export function useChat(notebookId: string, initial: Exchange[]) {
   }
 
   async function send(entry: ChatEntry) {
-    if (locked.current) return;
-    locked.current = true;
+    if (running.current) return;
+    running.current = entry.key;
     setSending(true);
     const seen = new Set(entries.flatMap(({ id }) => id ?? []));
     change(entry.key, { answer: null, refusal: undefined });
@@ -101,21 +105,32 @@ export function useChat(notebookId: string, initial: Exchange[]) {
       if (!(await recover(entry, seen)))
         change(entry.key, { refusal: "not_sent" });
     } finally {
-      locked.current = false;
-      setSending(false);
+      if (running.current === entry.key) {
+        running.current = undefined;
+        setSending(false);
+      }
     }
+  }
+
+  /** Eine laufende Antwort ist damit hinfällig, und man kann gleich neu fragen. Wirft, wenn es nicht klappt. */
+  async function clear() {
+    await clearExchanges(notebookId);
+    running.current = undefined;
+    setSending(false);
+    setEntries([]);
   }
 
   return {
     entries,
     busy: sending || entries.some(isPending),
     ask(question: string) {
-      if (locked.current) return;
+      if (running.current) return;
       const entry = { key: crypto.randomUUID(), question, answer: null };
       setEntries((all) => [...all, entry]);
       void send(entry);
     },
     retry: (entry: ChatEntry) => void send(entry),
+    clear,
   };
 }
 

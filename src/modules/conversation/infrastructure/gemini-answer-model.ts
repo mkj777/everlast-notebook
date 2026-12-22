@@ -1,9 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
-import {
-  AnswerModelError,
-  type AnswerModel,
-  type Turn,
-} from "../application/ports";
+import { AnswerModelError, type AnswerModel } from "../application/ports";
+import type { Turn } from "../domain/context";
 import { NO_MATCH, SYSTEM_PROMPT } from "./answer-prompt";
 
 const MODEL = "gemini-3.5-flash-lite";
@@ -85,7 +82,7 @@ export class GeminiAnswerModel implements AnswerModel {
             role === "user"
               ? ("user_input" as const)
               : ("model_output" as const),
-          content: [{ type: "text" as const, text }],
+          content: [{ type: "text" as const, text: text ?? NO_MATCH }],
         })),
         tools: [
           {

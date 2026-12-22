@@ -70,7 +70,7 @@ Der Schlüssel kommt aus `GEMINI_API_KEY` oder aus der `.env.local` im Haupt-Che
   - `page_number` zählt PDF-Seiten ab 1, nicht die gedruckten Seitenzahlen. Es ist die Seite, auf der der Abschnitt **beginnt**.
   - `source` ist der ganze Abschnitt, etwa 1.200 bis 1.600 Zeichen, nicht nur der belegende Satz. Tabellen kommen mit `|` als Trenner. Ohne Leer- und Satzzeichen verglichen, stehen im Median 96 % des Textes im Textlayer der Seite, im schlechtesten Fall 68 %.
 - **Strukturierte Ausgabe** lässt sich mit File Search kombinieren, aber beim gewählten Modell verschwinden dabei fast alle Zitate. Deshalb: normaler Text mit Annotationen, und für „keine passende Stelle“ ein festes Codewort im Systemprompt. Eine Antwort ohne Zitat gilt ebenfalls als „keine passende Stelle“.
-- **Folgefragen** funktionieren, wenn der Verlauf als `user_input` und `model_output` in `input` mitgeht.
+- **Folgefragen** funktionieren, wenn der Verlauf als `user_input` und `model_output` in `input` mitgeht. Was genau mitgeht, steht [unten](#folgefragen-22122026-8).
 - **Löschen** funktioniert: Nach dem Löschen eines Dokuments kamen keine Zitate mehr daraus. Ein gelöschter Store antwortet mit 404. Beides braucht `force: true`, sobald Inhalt da ist.
 - **`store: false`** gehört in jede Anfrage. Sonst speichert Google Frage und Antwort: mit Abrechnung 55 Tage lang, im Gratis-Tarif einen Tag ([Doku](https://aistudio.google.com/docs/interactions-overview#data-storage-retention)).
 
@@ -89,6 +89,24 @@ Das Messskript nutzt seitdem den Prompt der App (`answer-prompt.ts`) und sucht w
 - **`url_citation`:** Manchmal nennt das Modell zusätzlich Webseiten, aus denen es einen Satz kennt. Das sind keine Belege und sie werden verworfen.
 - **`end_index`** liegt vor dem Satzzeichen. Die App setzt die Marke dahinter.
 - **Dauer:** Der Median lag in dieser Nacht bei 16 s statt 3,6 s, dazu kamen einzelne 503. Bei 503 gibt es ebenfalls genau einen neuen Versuch, alles zusammen innerhalb von 45 s.
+
+### Folgefragen (22.12.2026, #8)
+
+Das Modell bekommt die letzten fünf beantworteten Fragen, von jeder Antwort höchstens 2.000 Zeichen (`domain/context.ts`).
+
+| Bisherige Antwort | Was mitgeht |
+| --- | --- |
+| Belegt, alle Quellen sind bereit | Frage und Text, ohne Zitate |
+| Eine ihrer Quellen ist entfernt | Frage und das Codewort. Den alten Text kann niemand mehr nachprüfen |
+| „Keine passende Stelle“ | Frage und das Codewort. So bleibt das Thema erhalten |
+| Fehler oder keine Antwort | nichts |
+
+Der Verlauf ist nie ein Beleg. Auch bei einer Folgefrage zählen nur Zitate, die File Search zu dieser Antwort liefert.
+
+Geprüft mit wenigen echten Anfragen an das BDSG. Das ist eine Stichprobe, keine Messreihe:
+- Bis zu drei Codewörter im Verlauf hielten das Modell nicht davon ab, die nächste Frage richtig und mit Zitat zu beantworten (3 von 3).
+- Nach „Wie hoch ist der Mindestlohn?“ ohne Treffer blieb „Und wie hoch ist er in Österreich?“ ohne Treffer, obwohl es davor um etwas anderes ging.
+- In der App, nach der Frage zur Videoüberwachung: „Und wann müssen die Daten gelöscht werden?“ fand mit Verlauf zweimal von zwei die Löschregel für Videodaten (§ 4, Seite 7). Ohne Verlauf kam zweimal von zwei die allgemeine Regel.
 
 ### Limits und Kosten
 

@@ -15,8 +15,13 @@ test.describe("ohne Session", () => {
     });
   }
 
-  // Die Routen gibt es nicht. 401 statt 404 belegt: Auch eine neue Route ist sofort geschützt.
-  for (const path of ["/api", "/api/neu", "/api/bericht.png"]) {
+  // Bis auf keep-alive gibt es die Routen nicht. 401 statt 404 belegt: Auch eine neue Route ist sofort geschützt.
+  for (const path of [
+    "/api",
+    "/api/neu",
+    "/api/bericht.png",
+    "/api/keep-alive",
+  ]) {
     test(`API-Route ${path} antwortet mit 401`, async ({ request }) => {
       expect((await request.get(path)).status()).toBe(401);
       expect((await request.post(path)).status()).toBe(401);

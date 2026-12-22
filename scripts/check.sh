@@ -59,8 +59,9 @@ node scripts/seed.ts
 step "Unit- und Integrationstests (Vitest)"
 vitest run
 
-step "Build"
-next build
+step "Build, danach Suche nach Geheimnissen im Client-Bundle"
+# Der Platzhalter steht für den echten Schlüssel. Taucht er im Bundle auf, schlägt der Build fehl.
+GEMINI_API_KEY=platzhalter-fuer-die-suche-im-bundle pnpm build
 
 step "Tests im Browser (Playwright)"
 playwright test

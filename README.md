@@ -23,13 +23,43 @@ Eine Registrierung gibt es nicht. Konten legt der Betreiber an.
 
 Alle Design-Tokens und Basis-Komponenten zeigt nach dem Anmelden <http://localhost:3000/dev/tokens>, nur in der Entwicklung.
 
+## Deployment
+
+Die App läuft unter <https://notebook.maximiliankielholz.de>, alles in Gratis-Tarifen.
+
+| Was | Wo |
+| --- | --- |
+| App und Funktionen | Vercel, Region Frankfurt (`vercel.json`). Jeder Merge auf `main` geht live. |
+| Datenbank, Anmeldung, Dateien | Supabase, Region Frankfurt |
+| Suche und Antworten | Google Gemini API |
+
+In Vercel sind die vier Variablen aus [`.env.example`](.env.example) gesetzt, nur für Production:
+
+| Variable | Sichtbar |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | auch im Browser |
+| `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY` | nur auf dem Server, in Vercel als „Sensitive“ |
+
+Previews von Pull Requests bekommen keine Variablen und damit keinen Zugang zur echten Datenbank. Sie zeigen nur, ob der Build klappt. `pnpm build` bricht ab, wenn ein geheimer Schlüssel im Client-Bundle steht, auch auf Vercel.
+
+**Migrationen** kommen vor dem Merge in die Cloud, denn danach ist der neue Code sofort live:
+
+```bash
+pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx --dry-run   # zeigt, was fehlt
+pnpm exec supabase db push --remote=axgaiypmujtjfumhmqfx
+```
+
+Der Befehl übernimmt die Versionen aus den Dateinamen und braucht einmal `pnpm exec supabase login`. Bis zum Merge läuft noch der alte Code. Eine Migration muss deshalb auch zu ihm passen: erst ergänzen, Altes erst in einem späteren PR entfernen. Eine angewendete Migration wird nicht mehr geändert, eine Korrektur ist eine neue Datei.
+
+**Kein Pausieren:** Supabase pausiert Gratis-Projekte nach sieben Tagen mit wenig Aktivität. Ein Zeitplan in `vercel.json` fragt deshalb alle vier Stunden die Datenbank ab. Die Funktion dahinter hat auf Vercel keine öffentliche URL.
+
 ## Prüfen
 
 ```bash
 scripts/check.sh
 ```
 
-Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
+Der Befehl startet bei Bedarf die lokale Supabase und prüft Workflows, Lint, Formatierung, Schichtgrenzen, Typen (auch die des Messskripts in `scripts/eval`), Unit- und Integrationstests, den Build, das Client-Bundle auf geheime Schlüssel und die Tests im Browser. Die CI führt bei jedem PR denselben Befehl aus.
 
 Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das und die CI führt den Test aus.
 

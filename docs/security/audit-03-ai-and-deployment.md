@@ -1,16 +1,16 @@
 # Security Audit 3: KI-Pfad, Abhängigkeiten und Deployment
 
 - **Datum:** 2026-12-22
-- **Geprüfter Stand:** `main` nach PR #47 (`4790bcc`)
+- **Geprüfter Stand:** `main` nach PR #47 (`4790bcc`), bei Fund 1 zusätzlich mit den Fixes aus Audit 2
 - **Umgebung:** lokal mit Produktions-Build und lokaler Supabase. Prompt Injection und Kosten gegen die echte Gemini API, mit eigenen Stores, die danach gelöscht wurden. Von der laufenden App nur, was jeder ohne Login abrufen kann: Header, Login-Seite, JavaScript.
 
 ## Ergebnis
 
-Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüssel oder zu einer Antwort, die ein Angreifer über ein PDF bestimmt. Vier Schwächen sind behoben. Die wichtigste: Ein kleines PDF konnte beim Indexieren fast beliebig viel kosten. Vier Punkte sind bewusst akzeptiert, darunter einer mit mittlerer Schwere: Wer den Testzugang hat, kann das Ausgabenlimit bei Google aufbrauchen.
+Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüssel oder zu einer Antwort, die ein Angreifer über ein PDF bestimmt. Vier Schwächen sind behoben. Die wichtigste: Ein kleines PDF konnte beim Indexieren fast beliebig viel kosten, auch noch mit der Grenze aus [Audit 2](audit-02-uploads.md). Vier Punkte sind bewusst akzeptiert, darunter einer mit mittlerer Schwere: Wer den Testzugang hat, kann das Ausgabenlimit bei Google aufbrauchen.
 
 | Nr. | Fund | Schwere | Status |
 | --- | --- | --- | --- |
-| 1 | Ein kleines PDF kann sehr viel Text enthalten und hohe Kosten auslösen | mittel | behoben, [`288a5eb`](https://github.com/mkj777/everlast-notebook/commit/288a5eb) |
+| 1 | Text neben der Seite umgeht die Grenze für die Textmenge und löst hohe Kosten aus | mittel | behoben, [`2eaf24f`](https://github.com/mkj777/everlast-notebook/commit/2eaf24f) |
 | 2 | Keine Content-Security-Policy, andere Seiten können die App einbetten | niedrig | behoben, [`2930c04`](https://github.com/mkj777/everlast-notebook/commit/2930c04) |
 | 3 | Eine Antwort darf beliebig lang werden | niedrig | behoben, [`288a5eb`](https://github.com/mkj777/everlast-notebook/commit/288a5eb) |
 | 4 | Bekannte Schwachstelle in `zod`, und niemand hätte es gemerkt | niedrig | behoben, [`e370ba2`](https://github.com/mkj777/everlast-notebook/commit/e370ba2) |
@@ -23,13 +23,14 @@ Kein Weg führte zu Quellen eines anderen Notebooks, an einen geheimen Schlüsse
 
 ## Behoben
 
-### 1. Ein kleines PDF kann sehr viel Text enthalten und hohe Kosten auslösen (mittel)
+### 1. Text neben der Seite umgeht die Grenze für die Textmenge (mittel)
 
 - **Ort:** `src/modules/sources/infrastructure/pdf-worker.ts`
-- **Szenario:** Google berechnet das Indexieren nach Textmenge. Die App begrenzte nur Dateigröße und Seiten, und auf eine Seite passt beliebig viel Text. Gepackt braucht er kaum Platz: Eine Datei mit 20 MB fasst rund 100 Millionen Zeichen und kostet rechnerisch 4 bis 5 $ statt der angenommenen 2 Cent. Bei 100 Uploads pro Stunde wäre das Ausgabenlimit schnell erreicht, und die KI fiele für alle aus.
-- **Nachgestellt:** Ein PDF mit einer Seite, 192 KB und einer Million Zeichen kam durch. Die Frage nach dem allerletzten Satz beantwortete das Modell richtig, Google hatte also alles indexiert.
-- **Fix:** Höchstens drei Millionen Zeichen pro PDF, damit höchstens rund 15 Cent. Das sind 10.000 pro Seite bei 300 Seiten, das BDSG hat 3.800. Gezählt wird auch Text neben dem sichtbaren Bereich, denn auch den indexierte Google im Versuch.
-- **Test:** `worker-pdf-reader.test.ts` („eine Seite mit sehr viel Text ist zu viel“)
+- **Szenario:** Google berechnet das Indexieren nach Textmenge. [Audit 2](audit-02-uploads.md) (Fund 1) begrenzt sie deshalb auf 3 Millionen Zeichen pro Datei und 100.000 pro Seite. Gezählt wurde aber nur Text im sichtbaren Bereich der Seite, aber Google kann auch den Rest indexieren. Gepackt braucht er kaum Platz: Eine Datei mit 20 MB fasst rund 100 Millionen Zeichen und kostet rechnerisch 4 bis 5 $ statt höchstens 15 Cent. Bei 100 Uploads pro Stunde wäre das Ausgabenlimit schnell erreicht, und die KI fiele für alle aus.
+- **Nachgestellt:** Ein PDF mit 192 KB und einer Million Zeichen auf einer Seite, die meisten davon unterhalb des Seitenrands. Die Prüfung aus Audit 2 nimmt eine so gebaute Datei an. Beim echten Import beantwortete das Modell die Frage nach dem allerletzten Satz richtig, Google hatte also auch diesen Text indexiert. Bei einer kleineren Testdatei fehlte solcher Text im Index, verlassen kann man sich darauf also nicht.
+- **Fix:** Gezählt wird jedes Zeichen, das die Seite zeichnet, egal wo. Die Grenzen selbst sind die aus Audit 2.
+- **Folge:** Damit pdf.js dabei nicht auch jede Linie einer Karte sammelt, gibt es einen Patch mit einer Zeile (`patches/`). Er wirkt nur in dieser Prüfung und muss bei jedem Update von pdf.js mit. Ohne ihn lehnte die App große Pläne mit wenig Text ab.
+- **Test:** `worker-pdf-reader.test.ts` („zählt auch Text neben der Seite“ und „viel Vektorgrafik mit wenig Text“)
 
 ### 2. Keine Content-Security-Policy, andere Seiten können die App einbetten (niedrig)
 
@@ -138,7 +139,7 @@ Wiederholen: `tests/live/prompt-injection.live.ts`, rund 70 Anfragen für wenige
 
 ## Nicht geprüft
 
-- Uploads, Storage, signierte URLs und PDF-Text in der Oberfläche (Audit 2)
+- Uploads, Storage, signierte URLs und PDF-Text in der Oberfläche ([Audit 2](audit-02-uploads.md))
 - Einstellungen bei Vercel, Google und Supabase. Was davon nötig ist, steht als offener Punkt im PR zu diesem Bericht.
 - Die neuen Header auf Vercel. Lokal ist es derselbe Build, live sind sie erst nach dem Merge.
 - Andere Modelle als das gewählte. Bei einem Wechsel gehören die Injection-Tests wiederholt.

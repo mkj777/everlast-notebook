@@ -79,7 +79,7 @@ async function readPage(pdf: PDFDocumentProxy, number: number) {
 
 /**
  * Zählt alle Zeichen, die die Seite zeichnet. `getTextContent` lässt Text neben dem sichtbaren Bereich weg,
- * Google indexiert und berechnet ihn aber.
+ * Google indexiert ihn aber mitunter, und das kostet.
  */
 async function countDrawn(page: PDFPageProxy) {
   const { fnArray, argsArray } = await page.getOperatorList();

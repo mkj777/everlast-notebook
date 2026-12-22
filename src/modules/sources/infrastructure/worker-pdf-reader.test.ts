@@ -63,7 +63,7 @@ function pageWith(content: string) {
   return new Blob([Buffer.from(file, "latin1")]);
 }
 
-it("zählt auch Text neben der Seite, denn Google berechnet ihn", async () => {
+it("zählt auch Text neben der Seite", async () => {
   // Alles in einer Zeile: Schon nach dem zweiten Satz ist der Rand der Seite erreicht.
   const line = "(Dieser Satz steht sehr oft neben der Seite.) Tj\n";
   const read = (lines: number) =>

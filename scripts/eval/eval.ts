@@ -211,11 +211,14 @@ function byKind(name: string, all: Row[]) {
 }
 
 /** Nur die Fragen mit erwarteter Seite und die themenfremden dazu, damit alte und neue Läufe vergleichbar sind. */
-function summarize(name: string, all: Row[]) {
-  const rows = all.filter((row) => !row.error);
+function summarize(name: string, results: Row[]) {
   const paged = new Set(
     questions.filter((q) => q.expected?.pages).map(({ id }) => id),
   );
+  const all = results.filter(
+    (row) => paged.has(row.id) || row.kind === "themenfremd",
+  );
+  const rows = all.filter((row) => !row.error);
   const inScope = rows.filter((row) => paged.has(row.id));
   const off = rows.filter((row) => row.kind === "themenfremd");
   const cited = inScope.flatMap((row) => row.cited ?? []);

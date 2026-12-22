@@ -204,29 +204,47 @@ it("bricht das Speichern ab, gilt die Datei nicht als durchsuchbar, und der näc
   expect(await me.passages.indexed([id])).toEqual(new Set([id]));
 });
 
-it("ist die Datenbank fast voll, nimmt sie keine Abschnitte mehr an", async () => {
-  // Der Fehler am Ende macht alles rückgängig. Tests, die zugleich laufen, sehen die volle Tabelle nie.
-  const sql = `do $$
-    declare
-      uploader uuid;
-      notebook uuid;
-      source uuid;
-    begin
-      alter table public.passages alter column embedding drop not null;
-      insert into auth.users (id) values (gen_random_uuid()) returning id into uploader;
-      insert into public.notebooks (user_id, title) values (uploader, 'Voll') returning id into notebook;
-      insert into public.sources (user_id, notebook_id, filename, size_bytes)
-      values (uploader, notebook, 'a.pdf', 1) returning id into source;
-      insert into public.passages (source_id, position, page, content)
-      select source, i, 1, 'x' from generate_series(1, 130000) as i;
-      insert into public.passages (source_id, position, page, content) values (source, 0, 1, 'x');
-      raise exception 'keine Grenze';
-    end $$`;
-  const error = await promisify(execFile)(process.execPath, [
-    "node_modules/supabase/dist/supabase.js",
-    "db",
-    "query",
-    sql,
-  ]).catch((reason: { stdout: string; stderr: string }) => reason);
-  expect(error.stdout + error.stderr).toContain("passages_full");
-}, 30_000);
+it.each([
+  ["ein Nutzer bekommt höchstens die Hälfte", [65_001], "voll bei Nutzer 1"],
+  [
+    "ist die Datenbank fast voll, nimmt sie von niemandem mehr etwas an",
+    [65_000, 65_000, 1],
+    "voll bei Nutzer 3",
+  ],
+])(
+  "%s",
+  async (_name, amounts, expected) => {
+    // Der Fehler am Ende macht alles rückgängig. Tests, die zugleich laufen, sehen die volle Tabelle nie.
+    const sql = `do $$
+      declare
+        uploader uuid;
+        notebook uuid;
+        source uuid;
+        amounts integer[] := '{${amounts.join()}}';
+      begin
+        alter table public.passages alter column embedding drop not null;
+        delete from public.passages;
+        for i in 1..array_length(amounts, 1) loop
+          insert into auth.users (id) values (gen_random_uuid()) returning id into uploader;
+          insert into public.notebooks (user_id, title) values (uploader, 'Voll') returning id into notebook;
+          insert into public.sources (user_id, notebook_id, filename, size_bytes)
+          values (uploader, notebook, 'a.pdf', 1) returning id into source;
+          begin
+            insert into public.passages (source_id, position, page, content)
+            select source, n, 1, 'x' from generate_series(1, amounts[i]) as n;
+          exception when others then
+            raise exception 'voll bei Nutzer %: %', i, sqlerrm;
+          end;
+        end loop;
+        raise exception 'keine Grenze';
+      end $$`;
+    const error = await promisify(execFile)(process.execPath, [
+      "node_modules/supabase/dist/supabase.js",
+      "db",
+      "query",
+      sql,
+    ]).catch((reason: { stdout: string; stderr: string }) => reason);
+    expect(error.stdout + error.stderr).toContain(`${expected}: passages_full`);
+  },
+  30_000,
+);

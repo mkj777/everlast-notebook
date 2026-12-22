@@ -16,7 +16,7 @@ const RETRY_AFTER_MS = 2_000;
 
 /**
  * Eine Frage soll nicht beliebig viel kosten. Die längste Antwort der Messung, eine Liste mit 45 Einträgen,
- * hatte 2.700 Tokens.
+ * hatte 2.700 Tokens. Das Nachdenken zählt bei Google mit.
  */
 const MAX_OUTPUT_TOKENS = 4096;
 

@@ -36,13 +36,20 @@ create policy "Abschnitte eigener Quellen" on public.passages
 
 -- Der Gratis-Tarif von Supabase schaltet die Datenbank ab 500 MB auf „nur lesen“, dann ginge gar nichts mehr.
 -- 130.000 Abschnitte sind rund 350 MB. Gezählt werden Zeilen und nicht Bytes, denn die Tabelle wird durch
--- Löschen nicht kleiner, ihr Platz lässt sich aber wieder benutzen.
+-- Löschen nicht kleiner, ihr Platz lässt sich aber wieder benutzen. Ein Nutzer bekommt höchstens die Hälfte,
+-- sonst könnte einer allein alle anderen am Hochladen hindern. Ein volles Notebook passt auch so hinein.
 create function public.limit_passages() returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
-  if (select count(*) from public.passages) >= 130000 then
+  if (select count(*) from public.passages) > 130000 or (
+    select count(*)
+    from public.passages as p
+    join public.sources as s on s.id = p.source_id
+    -- Alle neuen Zeilen gehören zu einer Datei, die App speichert immer nur eine auf einmal.
+    where s.user_id = (select user_id from public.sources where id = (select source_id from added limit 1))
+  ) > 65000 then
     raise exception 'passages_full';
   end if;
   return null;
@@ -52,7 +59,8 @@ $$;
 revoke execute on function public.limit_passages from public, anon, authenticated;
 
 create trigger passages_limit
-  before insert on public.passages
+  after insert on public.passages
+  referencing new table as added
   for each statement execute function public.limit_passages();
 
 -- Die Abschnitte, die für eine Frage infrage kommen: die besten 150 aus allen Dateien, dazu aus jeder der

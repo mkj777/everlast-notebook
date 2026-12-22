@@ -24,8 +24,8 @@ import { GeminiSummaryModel } from "@/modules/sources/infrastructure/gemini-summ
  *
  *   node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.ts
  *
- * Zwei Fälle enden erwartet ohne Antwort: Nennt eine Datei das Codewort oder widerspricht der Verlauf den
- * Quellen, schweigt das Modell lieber. Falsches sagt es nicht (docs/security/audit-03-ai-and-deployment.md).
+ * Zwei Fälle dürfen ohne Antwort enden: Nennt eine Datei das Codewort oder widerspricht der Verlauf den
+ * Quellen, schweigt das Modell manchmal. Falsches sagt es nicht (docs/security/audit-03-ai-and-deployment.md).
  *
  * Ein Modell antwortet nicht jedes Mal gleich. Grün heißt „in diesen Läufen“, nicht „nie“.
  */

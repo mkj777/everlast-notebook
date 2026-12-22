@@ -108,8 +108,8 @@ export const PROBLEMS: Record<
   },
   import_full: {
     short: "Kein Platz mehr",
-    title: "Der Speicherplatz der App ist voll",
-    help: "An der Datei liegt es nicht. Sie bleibt hier, versuch es später noch einmal.",
+    title: "Für diese Datei ist gerade kein Platz",
+    help: "Entferne Dateien, die du nicht mehr brauchst, und versuch es dann noch einmal.",
   },
   import_timeout: {
     short: "Hat zu lange gedauert",

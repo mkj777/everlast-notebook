@@ -7,7 +7,7 @@ export type RetrievalFailure =
   | "limit"
   /** Guthaben oder Ausgabenlimit beim Anbieter ist aufgebraucht. Das ändert nur der Betreiber. */
   | "unavailable"
-  /** Die Datenbank hat keinen Platz für weitere Abschnitte. */
+  /** Die Datenbank oder dieser Nutzer hat keinen Platz für weitere Abschnitte. */
   | "full"
   | "timeout"
   | "failed";

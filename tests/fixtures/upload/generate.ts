@@ -164,6 +164,42 @@ const files: Record<string, Buffer> = {
   "spaete-bombe.pdf": secondPage(
     stream("/Filter[/FlateDecode/FlateDecode]", bomb),
   ),
+  // Acht Ebenen, jede zeichnet die nächste zehnmal: 100 Millionen Rechtecke. Text ist keiner darin, deshalb
+  // merkt die Prüfung auf dem Server davon nichts.
+  "verschachtelt.pdf": pdf(
+    document(
+      stream("", Buffer.from(`BT /F 12 Tf 72 760 Td (${LINE}) Tj ET /N Do`)),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</N 5 0 R>>`,
+        extra: Array.from({ length: 9 }, (_, level) =>
+          stream(
+            `/Type/XObject/Subtype/Form/BBox[0 0 600 900]/Resources<</XObject<</N ${level + 6} 0 R>>>>`,
+            Buffer.from(level < 8 ? "/N Do ".repeat(10) : "0 0 5 5 re f"),
+          ),
+        ),
+      },
+    ),
+  ),
+  // Ein schwarzes Bild mit 10.000 mal 8.000 Pixeln über der halben Seite. Im Browser sind das 320 MB.
+  "bildbombe.pdf": pdf(
+    document(
+      stream(
+        "",
+        Buffer.from(
+          `BT /F 12 Tf 72 760 Td (${LINE}) Tj ET q 595 0 0 420 0 0 cm /I Do Q`,
+        ),
+      ),
+      {
+        resources: `/Font<</F ${FONT}>>/XObject<</I 5 0 R>>`,
+        extra: [
+          stream(
+            "/Type/XObject/Subtype/Image/Width 10000/Height 8000/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode",
+            deflateSync(Buffer.alloc((10_000 / 8) * 8_000), { level: 9 }),
+          ),
+        ],
+      },
+    ),
+  ),
   // 2.000 Zeilen übereinander, zusammen rund 150.000 Zeichen.
   "textflut.pdf": secondPage(
     stream(

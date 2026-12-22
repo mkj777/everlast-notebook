@@ -51,6 +51,12 @@ export type Pdf = {
   close: () => void;
 };
 
+/**
+ * Ein Bild kostet entpackt 4 Byte pro Pixel, egal wie klein die Datei ist. Größere lässt pdf.js weg, sonst
+ * nimmt eine Datei mit 1 MB dem Browser mehrere GB. Ein Scan in A3 mit 600 dpi hat 70 Millionen Pixel.
+ */
+const MAX_IMAGE_PIXELS = 75_000_000;
+
 /** Öffnet ein PDF mit allen Seiten. Ihre Größe steht damit fest, bevor die erste zu sehen ist. */
 export async function openPdf(file: Blob): Promise<Pdf> {
   const task = getDocument({
@@ -58,6 +64,7 @@ export async function openPdf(file: Blob): Promise<Pdf> {
     BinaryDataFactory: BundledAssets,
     useWorkerFetch: false,
     cMapPacked: true,
+    maxImageSize: MAX_IMAGE_PIXELS,
     verbosity: 0,
   });
   const close = () => void task.destroy();

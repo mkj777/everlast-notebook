@@ -9,11 +9,11 @@ Ein kleiner NotebookLM: PDFs hochladen, Fragen dazu stellen und Antworten bekomm
 <!-- LOOM: Sobald es das Video gibt, in der Zeile darüber hinter „Zur App“ verlinken. -->
 <!-- BILDER: Hier kommen die Bilder für Desktop und Handy hin. Befehl und Zeilen stehen in scripts/demo/screenshots.ts. -->
 
-- **Was sie kann:** Notebooks mit bis zu 30 PDFs, Fragen und Folgefragen mit geprüften Zitaten, Login, auch am Handy. Steht etwas nicht in den Dateien, sagt sie das.
+- **Was sie kann:** Notebooks mit bis zu 30 PDFs, eine Zusammenfassung jeder Datei, Fragen und Folgefragen mit geprüften Zitaten, Login, auch am Handy. Steht etwas nicht in den Dateien, sagt sie das.
 - **Womit:** TypeScript, Next.js, Supabase, Google Gemini, Vercel.
-- **Wie gebaut:** Claude-Code-Agenten setzen je ein Issue um. Ich gebe Ziel und Umfang vor, entscheide, lese und merge. Jeder PR läuft durch dieselbe Prüfung.
+- **Wie gebaut:** Claude-Code-Agenten setzen je ein Issue um. Ich gebe Ziel und Umfang vor, sehe mir jeden Entwurf an, entscheide und merge. Jeder PR läuft durch dieselbe Prüfung.
 
-Den Testzugang bekommen die Prüfer von mir direkt. Eine Registrierung gibt es nicht. In der App liegt schon das Notebook „Ferienhaus am See“ zum Ausprobieren.
+Den Testzugang bekommen die Prüfer von mir direkt. Eine Registrierung gibt es nicht, ohne Anmeldung zeigt die App nur eine Landingpage. In der App liegt schon das Notebook „Ferienhaus am See“ zum Ausprobieren.
 
 ## Inhalt
 
@@ -33,8 +33,8 @@ Den Testzugang bekommen die Prüfer von mir direkt. Eine Registrierung gibt es n
 
 | Aus der Aufgabe | So gelöst, mit Beleg |
 | --- | --- |
-| ✅ Notebooks anlegen, umbenennen, löschen | Löschen entfernt auch Dateien und Verlauf.<br>[`notebooks.spec.ts`](tests/e2e/notebooks.spec.ts) |
-| ✅ PDFs hochladen und verarbeiten | Prüfen, in Abschnitte teilen, Vektoren berechnen, zusammenfassen.<br>[`upload.spec.ts`](tests/e2e/upload.spec.ts), [`process-source.ts`](src/modules/sources/application/process-source.ts) |
+| ✅ Notebooks anlegen, umbenennen, löschen | Die Übersicht zeigt jedes Notebook mit der ersten Seite seiner Dateien. Löschen entfernt auch Dateien und Verlauf.<br>[`notebooks.spec.ts`](tests/e2e/notebooks.spec.ts), [`overview.spec.ts`](tests/e2e/overview.spec.ts), [`covers.spec.ts`](tests/e2e/covers.spec.ts) |
+| ✅ PDFs hochladen und verarbeiten | Auswählen oder hineinziehen, auch mehrere auf einmal. Die App prüft, teilt in Abschnitte, berechnet Vektoren und fasst zusammen.<br>[`upload.spec.ts`](tests/e2e/upload.spec.ts), [`process-source.ts`](src/modules/sources/application/process-source.ts) |
 | ✅ Antworten mit Zitaten | Der Server prüft jedes Zitat. Ohne Zitat gibt es keine Antwort.<br>[`chat.spec.ts`](tests/e2e/chat.spec.ts), [`citations.ts`](src/modules/conversation/domain/citations.ts) |
 | ✅ Vom Zitat zur Stelle | Das PDF öffnet sich auf der Seite, der Satz ist markiert.<br>[`document.spec.ts`](tests/e2e/document.spec.ts), [`locate-citation.ts`](src/modules/conversation/domain/locate-citation.ts) |
 | ✅ Folgefragen | „Und was kostet das?“ versteht die App aus dem Verlauf.<br>[`chat.spec.ts`](tests/e2e/chat.spec.ts), [`context.ts`](src/modules/conversation/domain/context.ts) |
@@ -43,7 +43,7 @@ Den Testzugang bekommen die Prüfer von mir direkt. Eine Registrierung gibt es n
 | ✅ Verständliche Fehler | Kaputt, ohne Text, mit Passwort, zu groß, keine passende Stelle, KI überlastet.<br>[`upload.spec.ts`](tests/e2e/upload.spec.ts), [`file-entry.ts`](src/app/notebooks/%5Bid%5D/file-entry.ts) |
 | ✅ Am Handy benutzbar | Dateien, Chat und Dokument als eigene Ansichten, die Zurück-Geste funktioniert.<br>[`mobile.spec.ts`](tests/e2e/mobile.spec.ts) |
 
-Was darüber hinausgeht und warum, steht mit allen Kriterien im [PRD](tasks/prd-everlast-notebook.md).
+In der Aufgabe steht: „Was nicht in dieser Liste steht, erwarten wir nicht.“ Deshalb habe ich kurz vor der Abgabe weitere Dateitypen gestrichen ([#32](https://github.com/mkj777/everlast-notebook/issues/32)) und die Abschlussrunde gekürzt, auf einen Durchgang durch die App statt einer Optimierung ([#43](https://github.com/mkj777/everlast-notebook/issues/43)). Was trotzdem über die Liste hinausgeht und warum, steht mit allen Kriterien im [PRD](tasks/prd-everlast-notebook.md).
 
 ## Arbeitsweise mit KI-Agenten
 
@@ -54,16 +54,18 @@ flowchart TB
   issue["Issue: Ziel, Warum, Fertig wenn"] --> agent["Ein Agent, eigener Branch,<br>PR als Entwurf"]
   agent --> check{"scripts/check.sh"}
   check -->|rot| agent
-  check -->|"grün, ready for review"| review["Ein Review in der CI<br>Opus 5.6, kommentiert nur"]
+  check -->|grün| draft{"Ich sehe mir<br>den Entwurf an"}
+  draft -->|passt noch nicht| agent
+  draft -->|ready for review| review["Ein Review in der CI<br>Opus 5.6, kommentiert nur"]
   review -->|Funde| fixer["Ein Fixer, Sonnet 5.6<br>check.sh vor dem Push"]
-  fixer --> max["Ich lese und merge"]
-  review -->|keine Funde| max
-  max --> live["Live auf Vercel"]
+  fixer --> merge["Ich entscheide und merge"]
+  review -->|keine Funde| merge
+  merge --> live["Live auf Vercel"]
 ```
 
 - **Ziel vorgeben:** Am Anfang stand das [PRD](tasks/prd-everlast-notebook.md) mit prüfbaren Kriterien. Ein Issue nennt Ziel, Warum, was gleich bleiben muss und „Fertig, wenn“. Den Weg wählt der Agent.
 - **Umfang schneiden:** Eine Story, ein Issue, ein PR. Was groß oder unsicher war, wurde vorher gemessen, zum Beispiel die Suche ([#5](https://github.com/mkj777/everlast-notebook/issues/5)).
-- **Regeln festhalten:** [`CLAUDE.md`](CLAUDE.md) sagt den Agenten, was man im Code nicht sieht. [`CLAUDE_GLOBAL.md`](CLAUDE_GLOBAL.md) ist meine Arbeitsweise in allen Projekten.
+- **Regeln festhalten:** [`CLAUDE.md`](CLAUDE.md) sagt den Agenten, was man im Code nicht sieht. [`CLAUDE_GLOBAL.md`](CLAUDE_GLOBAL.md) ist meine Arbeitsweise in allen Projekten, hier als Kopie ohne Privates.
 - **Entscheidungen festhalten:** Technische stehen mit Gründen und Messwerten in [`docs/decisions`](docs/decisions), die Gestaltung im [Design-System](docs/design-system.md), Probleme im [Logbuch](docs/logbuch.md).
 
 **Modell und Aufwand** stehen als Label am Issue:
@@ -79,14 +81,15 @@ flowchart TB
 **Wie ich Ergebnisse prüfe:**
 
 - **Ein Befehl für alle:** [`scripts/check.sh`](scripts/check.sh) läuft beim Agenten, beim Fixer und in der CI. Er prüft auch, was sonst nur in der Doku stünde, etwa die Schichtgrenzen.
+- **In der laufenden App:** Mit der Anleitung [`verify`](.claude/skills/verify/SKILL.md) startet jeder Agent die App, bedient seine Änderung und macht Bilder davon. Nach den Bildern beurteile ich den Entwurf.
 - **Messen statt schätzen:** Jede Änderung an Suche oder Prompt läuft gegen feste Fragen mit bekannten Antworten ([ADR 001](docs/decisions/001-retrieval.md)).
 - **Angreifen:** Drei Audits haben versucht, die App zu brechen ([Sicherheit](#sicherheit)).
-- **Selbst lesen und ausprobieren:** Kein Agent darf mergen. Beim Lesen fiel zum Beispiel ein Fixer auf, der [nebenbei eine neue Regel einführte](docs/logbuch.md#ein-fixer-führte-nebenbei-eine-neue-regel-ein), beim Ausprobieren der Chat, der keine Meinung haben wollte.
+- **Selbst ansehen und ausprobieren:** Kein Agent darf mergen. Beim Gegenlesen fiel zum Beispiel ein Fixer auf, der [nebenbei eine neue Regel einführte](docs/logbuch.md#ein-fixer-führte-nebenbei-eine-neue-regel-ein), beim Ausprobieren der Chat, der keine Meinung haben wollte.
 
 <details>
 <summary>Der Review-Ablauf im Einzelnen</summary>
 
-- Jeder PR bekommt von selbst genau ein Review. Ein weiteres startet das Label `review-again`.
+- Sobald ich einen PR auf „ready for review“ stelle, startet genau ein Review. Ein weiteres startet das Label `review-again`. Am Anfang stellten die Agenten ihre PRs selbst um, inzwischen sehe ich mir zuerst das Ergebnis an.
 - Der Fixer behebt die Funde. Seine Änderungen laufen vor dem Push durch `scripts/check.sh`, reine Änderungen an der Doku nur durch den Abgleich der Design-Tokens. Schlägt das fehl, bessert er einmal nach, danach wird nichts gepusht. Bis [PR #65](https://github.com/mkj777/everlast-notebook/pull/65) pushte er oft ungeprüft.
 - Fällt ein Review aus, steht der Grund als Kommentar im PR.
 - Das Modell läuft nie auf einem Runner, der das Token zum Pushen hat. Workflows und `CLAUDE.md` darf der Fixer nicht ändern.
@@ -376,7 +379,7 @@ Beide fragen nach Adresse, E-Mail und Passwort und zeigen davon nichts an, auch 
 
 ## Grenzen und nächste Schritte
 
-- **Nur PDFs mit Text.** Einen Scan lehnt die App mit einem Hinweis ab, Texterkennung (OCR) gibt es nicht. Markdown, Textdateien und Word stehen als [#32](https://github.com/mkj777/everlast-notebook/issues/32) auf der Liste.
+- **Nur PDFs mit Text.** Einen Scan lehnt die App mit einem Hinweis ab, Texterkennung (OCR) gibt es nicht. Markdown, Textdateien und Word sind ein möglicher nächster Schritt. Sie bräuchten eigene Anzeigen, eigene Prüfungen beim Hochladen und Zitate ohne Seitenzahl: viel Aufwand und neue Angriffsfläche für etwas, das die Aufgabe nicht verlangt ([#32](https://github.com/mkj777/everlast-notebook/issues/32)).
 - **Größe:** 20 MB, 300 Seiten und 3 Millionen Zeichen pro PDF, 30 Dateien pro Notebook. So weit ist gemessen.
 - **Antworten:** Jede ist belegt, aber nicht jede ist richtig. Manche Vergleiche bleiben ohne Antwort, und eine englische Frage zu einem deutschen PDF kann auf Deutsch beantwortet werden. Die Antwort erscheint am Stück, nicht Wort für Wort.
 - **Limits:** 30 Fragen pro Minute und Konto, 100 für alle. Den Testzugang teilen sich mehrere Personen, sie sehen auch dieselben Notebooks.

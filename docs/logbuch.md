@@ -6,6 +6,14 @@ Ein Eintrag nennt Problem, Ursache, Lösung und Beleg. ⭐ steht an Einträgen, 
 
 ## 22.12.2026
 
+### Neuladen am Handy warf einen aus dem Notebook
+
+- **Problem:** Zitat antippen, mit „Zurück“ in den Chat, Seite neu laden: Statt des Notebooks erschien die Übersicht. Jedes Mal, aber nur am Handy. Gefunden hat es der letzte Durchgang durch die fertige App.
+- **Ursache:** Das offene Dokument hat am Handy einen eigenen Eintrag im Verlauf, erkennbar an einer Marke. Bei „Zurück“ rendert der Router von Next.js, bevor unser Code davon erfährt. Dieser hielt das Dokument noch für offen und setzte die Marke auf den Eintrag des Notebooks. Nach dem Neuladen räumte die App den vermeintlichen Rest weg und ging einen Schritt zu weit zurück.
+- **Lösung:** Beim Schließen verschwindet die Marke auch von dem Eintrag, auf dem man landet. Der erste Versuch, nur früher zuzuhören, half nicht: Der Router war immer noch schneller.
+- **Warum es kein Test fand:** Zurück und Neuladen waren beide getestet, aber nie nacheinander.
+- **Beleg:** `tests/e2e/mobile.spec.ts`, [PR #69](https://github.com/mkj777/everlast-notebook/pull/69)
+
 ### Die Anmeldung war die einzige Seite aus einer anderen App
 
 - **Problem:** Landingpage und Übersicht liegen offen auf dem schwarzen Grund. Dazwischen lag die Anmeldung mit zwei grauen Kästen und ohne Kopfzeile. Prüfer sehen genau diese drei Seiten zuerst.

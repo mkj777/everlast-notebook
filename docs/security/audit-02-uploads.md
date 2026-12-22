@@ -73,7 +73,7 @@ Die App kann keine Konten löschen, das geht nur im Dashboard von Supabase. Dabe
 | Bereich | Wie | Ergebnis |
 | --- | --- | --- |
 | Upload-URL | Token gelesen, für anderen Pfad, mit `..` im Pfad, zum Lesen und ein zweites Mal benutzt | gilt nur für einen Pfad und ohne Überschreiben. Die zwei Stunden legt Supabase fest. Nach dem Start der Prüfung, einem Fehler oder dem Löschen nimmt die Datenbank über sie nichts mehr an |
-| Lese-URL | Token gelesen, für andere Datei und zum Hochladen benutzt | 120 s, nur diese Datei. Es gibt sie nur für eigene, geprüfte Dateien |
+| Lese-URL | Token gelesen, für andere Datei und zum Hochladen benutzt | 120 s, nur diese Datei. Die App gibt sie nur für eigene, geprüfte Dateien heraus. Über die Storage-API kann ein Nutzer für seine eigenen Dateien auch selbst eine ausstellen, mit eigener Dauer |
 | Fremde Pfade | hochladen, lesen, auflisten, verschieben und kopieren als anderer Nutzer | nichts davon geht (`data-isolation.test.ts`). Zu Storage-Meldungen siehe Fund 9 in Audit 1 |
 | Größe | größer als angekündigt, ohne Längenangabe, als fortsetzbarer Upload, über 20 MB | abgelehnt, beim Storage und noch einmal auf dem Server |
 | Typ | `text/html`, `application/pdf; text/html`, zwei Typen in einem Header, HTML mit der Endung `.pdf` | abgelehnt vom Storage oder an den ersten Bytes. Ausgeliefert wird jede Datei als PDF |

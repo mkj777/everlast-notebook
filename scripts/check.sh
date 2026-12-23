@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Der eine Prüfbefehl, lokal und in der CI. Endet beim ersten Fehler mit einem
 # Exit-Code ungleich 0. Kein Schritt wird übersprungen, wenn ein Werkzeug fehlt.
-# Einzige Ausnahme: Der Test der Fixer-Skripte läuft nicht unter Windows, nur in der CI.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PATH="$PWD/node_modules/.bin:$PATH"
@@ -14,16 +13,6 @@ step() { printf '\n==> %s\n' "$1"; }
 step "Workflows (actionlint mit shellcheck)"
 # MSYS_NO_PATHCONV: Git Bash unter Windows soll die Pfade im Container nicht umschreiben.
 MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT_IMAGE" -color
-
-step "Skripte des Review-Workflows"
-bash .github/scripts/review.test.sh
-case "$(uname -s)" in
-  MINGW* | MSYS* | CYGWIN*)
-    # Der Test legt Dateien an, deren Namen Windows nicht erlaubt (Anführungszeichen, Zeilenumbruch).
-    echo "NICHT GELAUFEN: .github/scripts/fixer.test.sh läuft nicht unter Windows. Die CI führt ihn unter Linux aus."
-    ;;
-  *) bash .github/scripts/fixer.test.sh ;;
-esac
 
 step "Lint und Formatierung (ESLint, Prettier)"
 eslint . --max-warnings 0

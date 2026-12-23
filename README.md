@@ -102,7 +102,7 @@ flowchart TB
 - Fällt ein Review aus, steht der Grund als Kommentar im PR.
 - Das Modell läuft nie auf einem Runner, der das Token zum Pushen hat. Workflows und `CLAUDE.md` darf der Fixer nicht ändern.
 
-Die Workflows liegen unter [`.github/workflows`](.github/workflows).
+Review und Fixer liegen in [claude-review](https://github.com/mkj777/claude-review) und gelten für mehrere meiner Repos. Hier steht nur, [wann ein Review startet und was der Fixer bestehen muss](.github/workflows/claude-review.yml).
 
 </details>
 
@@ -326,7 +326,6 @@ node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.li
 pnpm measure
 ```
 
-- Der Test der Fixer-Skripte unter `.github/scripts/` braucht Dateinamen, die Windows nicht erlaubt. Unter Windows meldet der Befehl das, und die CI führt den Test aus.
 - actionlint und shellcheck für die Workflows kommen aus einem Docker-Image mit fester Version. Ohne Docker schlägt der Check fehl.
 
 </details>
